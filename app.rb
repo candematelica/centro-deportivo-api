@@ -54,6 +54,10 @@ get '/version' do
   json({ version: Version.current })
 end
 
+get '/' do
+  json({ equipo: 'viento' })
+end
+
 post '/reset' do
   status 200
 end
