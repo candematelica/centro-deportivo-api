@@ -1,6 +1,7 @@
 class Sistema
-  def initialize(repositorio_usuarios)
+  def initialize(repositorio_usuarios, repositorio_actividades)
     @repositorio_usuarios = repositorio_usuarios
+    @repositorio_actividades = repositorio_actividades
   end
 
   def crear_usuario(email, nombre, username)
@@ -11,5 +12,11 @@ class Sistema
 
   def usuarios
     @repositorio_usuarios.all
+  end
+
+  def crear_actividad(nombre, participantes, precio)
+    actividad = Actividad.new(nombre, participantes, precio)
+    @repositorio_actividades.save(actividad)
+    actividad
   end
 end
