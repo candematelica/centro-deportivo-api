@@ -35,5 +35,7 @@ Style/NumericPredicate:
   Enabled: false  
 Style/GuardClause:
   Enabled: false
+Spec/ExampleLength:
+  Max: 10
 
    

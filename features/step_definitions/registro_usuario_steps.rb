@@ -9,8 +9,8 @@ end
 Cuando('completo el proceso con el nombre {string} e email {string}') do |nombre, email|
   @datos_registro = {
     username: @nombre_usuario,
-    nombre: nombre,
-    email: email
+    nombre:,
+    email:
   }
 
   post '/usuarios', @datos_registro.to_json, { 'CONTENT_TYPE' => 'application/json' }
