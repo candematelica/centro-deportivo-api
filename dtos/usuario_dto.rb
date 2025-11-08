@@ -8,13 +8,17 @@ class UsuarioDto
     @username = username
   end
 
-  def to_json(*_args)
+  def as_json(*_args)
     {
       id: @id,
       nombre: @nombre,
       username: @username,
       email: @email
-    }.to_json
+    }
+  end
+
+  def to_json(*_args)
+    as_json.to_json
   end
 
   def self.from_usuario(usuario)

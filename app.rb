@@ -67,7 +67,7 @@ get '/usuarios' do
   logger.debug("GET /usuarios: #{@params}")
   usuarios = sistema.usuarios
   respuesta = []
-  usuarios.map { |u| respuesta << { email: u.email, id: u.id } }
+  usuarios.map { |u| respuesta << UsuarioDto.from_usuario(u).as_json }
   status 200
   json(respuesta)
 end

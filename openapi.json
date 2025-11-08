@@ -6,11 +6,11 @@
             "description": ""
         },
         {
-            "url": "https://api.9521.com.ar/NOMBRE_EQUIPO-test",
+            "url": "https://api.9521.com.ar/viento-test",
             "description": ""
         },
         {
-            "url": "https://api.9521.com.ar/NOMBRE_EQUIPO-prod",
+            "url": "https://api.9521.com.ar/viento-prod",
             "description": ""
         }
     ],
@@ -90,13 +90,23 @@
             "RequestCrearUsuario": {
                 "type": "object",
                 "properties": {
-                    "email": {
-                        "type": "string",
-                        "example": "juan.perez@mail.com"
-                    }
+                  "email": {
+                    "type": "string",
+                    "example": "juan.perez@mail.com"
+                  },
+                  "username": {
+                    "type": "string",
+                    "example": "juanperez"
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "example": "juan perez"
+                  }
                 },
                 "required": [
-                    "email"
+                    "email",
+                    "username",
+                    "nombre"
                 ]
             },
             "Response201CrearUsuario": {
@@ -109,6 +119,14 @@
                     "email": {
                         "type": "string",
                         "example": "juan.perez@mail.com"
+                    },
+                    "username": {
+                      "type": "string",
+                      "example": "juanperez"
+                    },
+                    "nombre": {
+                      "type": "string",
+                      "example": "juan perez"
                     }
                 }
             },
@@ -124,6 +142,14 @@
                         "email": {
                             "type": "string",
                             "example": "juan.perez@mail.com"
+                        },
+                        "username": {
+                          "type": "string",
+                          "example": "juanperez"
+                        },
+                        "nombre": {
+                          "type": "string",
+                          "example": "juan perez"
                         }
                     }
                 }
