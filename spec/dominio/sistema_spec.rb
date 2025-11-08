@@ -1,6 +1,7 @@
 require 'spec_helper'
 require_relative '../../dominio/sistema'
 require_relative '../../dominio/usuario'
+require_relative '../../dominio/actividad'
 
 describe Sistema do
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
@@ -26,6 +27,16 @@ describe Sistema do
       allow(repositorio_actividades).to receive(:save)
       actividad = sistema.crear_actividad(nombre, participantes, precio)
       expect(actividad).to have_attributes(nombre:, participantes:, precio:)
+    end
+  end
+
+  describe 'buscar_actividades' do
+    it 'devuelve todas las actividades' do
+      actividad1 = Actividad.new('Tenis', 2, 1000.0)
+      actividad2 = Actividad.new('Fútbol 5', 10, 2500.0)
+      allow(repositorio_actividades).to receive(:all).and_return([actividad1, actividad2])
+      actividades = sistema.buscar_actividades
+      expect(actividades).to contain_exactly(actividad1, actividad2)
     end
   end
 end

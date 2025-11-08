@@ -19,4 +19,8 @@ class Sistema
     @repositorio_actividades.save(actividad)
     actividad
   end
+
+  def buscar_actividades
+    @repositorio_actividades.all
+  end
 end

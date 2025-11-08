@@ -88,6 +88,15 @@ post '/actividades' do
   ActividadDto.from_actividad(actividad).to_json
 end
 
+get '/actividades' do
+  logger.debug("GET /actividades: #{@params}")
+  actividades = sistema.buscar_actividades
+  respuesta = []
+  actividades.map { |a| respuesta << ActividadDto.from_actividad(a).as_json }
+  status 200
+  json(respuesta)
+end
+
 get '/openapi.json' do
   status 200
   send_file File.join(__dir__, FILEPATH_RELATIVO_OPENAPI)

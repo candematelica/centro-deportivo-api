@@ -119,6 +119,27 @@
             },
             "required": true
           }
+        },
+        "get": {
+          "summary": "Obtener todas las actividades",
+          "description": "Obtener todas las actividades",
+          "parameters": [],
+          "operationId": "Obtener todas las actividades",
+          "responses": {
+            "200": {
+              "description": "Todas traídas exitosamente",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Response200TodasActividades"
+                  }
+                }
+              }
+            }
+          },
+          "tags": [
+            "actividades"
+          ]
         }
       }
     },
@@ -231,6 +252,31 @@
               "precio": {
                 "type": "float",
                 "example": "1000.0"
+              }
+            }
+          },
+          "Response200TodasActividades": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "example": 1
+                },
+                "nombre": {
+                  "type": "string",
+                  "example": "Fútbol 5"
+                },
+                "participantes": {
+                  "type": "integer",
+                  "example": 10
+                },
+                "precio": {
+                  "type": "number",
+                  "format": "float",
+                  "example": 1000.0
+                }
               }
             }
           }
