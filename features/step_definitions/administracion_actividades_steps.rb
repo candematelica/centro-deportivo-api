@@ -17,3 +17,22 @@ Entonces('la actividad se registra exitosamente') do
   expect(@respuesta_json[:participantes]).to eq(@participantes)
   expect(@respuesta_json[:precio]).to eq(@precio)
 end
+
+Dado('que existe una actividad {string} de {int} participantes y precio {float}') do |nombre, participantes, precio|
+  post '/actividades', { nombre:, participantes:, precio: }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  @respuesta = last_response
+  @respuesta_json = JSON.parse(@respuesta.body, symbolize_names: true) if @respuesta.body
+end
+
+Cuando('consulto las actividades') do
+  get '/actividades'
+  @respuesta = last_response
+  @respuesta_json = JSON.parse(@respuesta.body, symbolize_names: true) if @respuesta.body
+end
+
+Entonces('obtengo la actividad {string} de {int} participantes y precio {float}') do |nombre, participantes, precio|
+  actividad = @respuesta_json.find { |a| a[:nombre] == nombre }
+  expect(actividad).to_not be_nil
+  expect(actividad[:participantes]).to eq(participantes)
+  expect(actividad[:precio]).to eq(precio)
+end
