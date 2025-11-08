@@ -6,6 +6,7 @@ require_relative './config/configuration'
 require_relative './lib/version'
 Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'persistencia', '*.rb')].each { |file| require file }
+Dir[File.join(__dir__, 'dtos', '*.rb')].each { |file| require file }
 
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
@@ -73,9 +74,10 @@ end
 
 post '/usuarios' do
   logger.debug("POST /usuarios: #{@params}")
-  usuario = sistema.crear_usuario(@params[:email])
+  usuario = sistema.crear_usuario(@params[:email], @params[:nombre], @params[:username])
+
   status 201
-  { id: usuario.id, email: usuario.email }.to_json
+  UsuarioDto.from_usuario(usuario).to_json
 end
 
 get '/openapi.json' do
