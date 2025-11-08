@@ -80,6 +80,14 @@ post '/usuarios' do
   UsuarioDto.from_usuario(usuario).to_json
 end
 
+post '/actividades' do
+  logger.debug("POST /actividades: #{@params}")
+  actividad = sistema.crear_actividad(@params[:nombre], @params[:participantes], @params[:precio])
+
+  status 201
+  ActividadDto.from_actividad(actividad).to_json
+end
+
 get '/openapi.json' do
   status 200
   send_file File.join(__dir__, FILEPATH_RELATIVO_OPENAPI)

@@ -16,7 +16,7 @@
     ],
     "info": {
         "description": "Swagger para la OpenAPI del servidor REST",
-        "version": "0.0.8",
+        "version": "0.1.1",
         "title": "Servidor REST",
         "termsOfService": "",
         "contact": {
@@ -27,7 +27,11 @@
         {
             "name": "usuarios",
             "description": "Operaciones sobre las usuarios"
-        }
+        },
+      {
+        "name": "actividades",
+        "description": "Operaciones sobre las actividades"
+      }
     ],
     "paths": {
         "/usuarios": {
@@ -83,7 +87,40 @@
                     "usuarios"
                 ]
             }
+        },
+      "/actividades": {
+        "post": {
+          "summary": "Crear nueva actividad",
+          "description": "Crear nueva actividad",
+          "parameters": [],
+          "operationId": "Crear actividad",
+          "responses": {
+            "201": {
+              "description": "Creación exitosa",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Response201CrearActividad"
+                  }
+                }
+              }
+            }
+          },
+          "tags": [
+            "actividades"
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestCrearActividad"
+                }
+              }
+            },
+            "required": true
+          }
         }
+      }
     },
     "components": {
         "schemas": {
@@ -153,7 +190,50 @@
                         }
                     }
                 }
+            },
+          "RequestCrearActividad": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string",
+                "example": "Fútbol 5"
+              },
+              "participantes": {
+                "type": "integer",
+                "example": "10"
+              },
+              "precio": {
+                "type": "float",
+                "example": "1000.0"
+              }
+            },
+            "required": [
+              "nombre",
+              "participantes",
+              "precio"
+            ]
+          },
+          "Response201CrearActividad": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "example": 1
+              },
+              "nombre": {
+                "type": "string",
+                "example": "Fútbol 5"
+              },
+              "participantes": {
+                "type": "integer",
+                "example": "10"
+              },
+              "precio": {
+                "type": "float",
+                "example": "1000.0"
+              }
             }
+          }
         },
         "requestBodies": {},
         "securitySchemes": {},
