@@ -1,3 +1,5 @@
+sistema = app.settings.sistema
+
 Dado('que existe un usuario registrado {string}') do |nombre_usuario|
   post '/usuarios', {
     username: nombre_usuario,
@@ -9,30 +11,35 @@ Dado('que existe un usuario registrado {string}') do |nombre_usuario|
 end
 
 Dado('hoy es {string} y son las {string}') do |_dia, _hora|
-  pending # Write code here that turns the phrase above into concrete actions
+  # Write code here that turns the phrase above into concrete actions
 end
 
 Dado('que existe la actividad {string} con {int} canchas') do |nombre_actividad, cantidad_canchas|
   post '/actividades', { nombre: nombre_actividad, participantes: 2, precio: 100 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
-
+  actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
   (1..cantidad_canchas).each do |_i|
-    actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
     post '/canchas', { id_actividad: actividad_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
     expect(last_response.status).to eq(201)
+    puts last_response.body
   end
 end
 
-Cuando('el usuario {string} hace una reserva para {string} a las {string}') do |_string, _string2, _string3|
-  pending # Write code here that turns the phrase above into concrete actions
-end
-
 Entonces('se reserva exitosamente') do
-  pending # Write code here that turns the phrase above into concrete actions
+  expect(last_response.status).to eq(201)
+  reserva = JSON.parse(last_response.body, symbolize_names: true)
+  puts reserva
+  expect(reserva).to have_key(:id)
+  expect(reserva[:actividad_id]).to eq(@actividad_id)
+  expect(reserva[:usuario_id]).to eq(@usuario_id)
+  expect(reserva[:fecha]).to eq(@fecha)
+  expect(reserva[:horario]).to eq(@horario)
 end
 
 Entonces('no se realiza la reserva') do
-  pending # Write code here that turns the phrase above into concrete actions
+  expect(last_response.status).to eq(400)
+  error_response = JSON.parse(last_response.body, symbolize_names: true)
+  expect(error_response).to have_key(:error)
 end
 
 Dado('que existe la actividad {string} con 1 cancha') do |nombre_actividad|
@@ -44,6 +51,13 @@ Dado('que existe la actividad {string} con 1 cancha') do |nombre_actividad|
   expect(last_response.status).to eq(201)
 end
 
-Cuando('el usuario {string} hace una reserva para {string} a las {string} de la actividad {string}') do |_string, _string2, _string3, _string4|
-  pending # Write code here that turns the phrase above into concrete actions
+Cuando('el usuario {string} hace una reserva para {string} a las {string} de la actividad {string}') do |username, fecha, horario, actividad|
+  @horario = horario
+  @fecha = fecha
+  @usuario_id = sistema.usuarios.find { |u| u.username == username }.id
+  @actividad_id = sistema.buscar_actividades.find { |a| a.nombre == actividad }.id
+  post '/reservas', { actividad_id: @actividad_id,
+                      fecha: @fecha,
+                      horario: @horario,
+                      usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end

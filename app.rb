@@ -163,6 +163,22 @@ rescue SistemaError => e
   json({ error: mensaje })
 end
 
+post '/reservas' do
+  logger.debug("POST /reservas: #{@params}")
+  reserva = sistema.reservar(
+    @params[:actividad_id],
+    @params[:fecha],
+    @params[:horario],
+    @params[:usuario_id]
+  )
+  status 201
+  ReservaDto.from_reserva(reserva).to_json
+rescue SistemaError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al crear la reserva.'
+  json({ error: mensaje })
+end
+
 def obtener_mensaje_segun_excepcion(error)
   {
     ActividadNoEncontradaError => 'No se encontró la actividad especificada.'
