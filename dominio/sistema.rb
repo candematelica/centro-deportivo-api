@@ -36,4 +36,8 @@ class Sistema
   rescue ObjectNotFound
     raise ActividadNoEncontradaError
   end
+
+  def buscar_canchas
+    @repositorio_canchas.all
+  end
 end

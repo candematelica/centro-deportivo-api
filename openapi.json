@@ -177,6 +177,27 @@
           },
           "required": true
         }
+      },
+      "get": {
+        "summary": "Obtener todas las canchas",
+        "description": "Obtener todas las canchas",
+        "parameters": [],
+        "operationId": "Obtener todas las canchas",
+        "responses": {
+          "200": {
+            "description": "Todas traídas exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response200TodasCanchas"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "canchas"
+        ]
       }
     }
   },
@@ -339,6 +360,22 @@
           "id_actividad": {
             "type": "integer",
             "example": 1
+          }
+        }
+      },
+      "Response200TodasCanchas": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "example": 1
+            },
+            "id_actividad": {
+              "type": "integer",
+              "example": 1
+            }
           }
         }
       }

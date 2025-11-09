@@ -56,4 +56,14 @@ describe Sistema do
       expect { sistema.crear_cancha(id_actividad) }.to raise_error(ActividadNoEncontradaError)
     end
   end
+
+  describe 'buscar_canchas' do
+    it 'devuelve todas las canchas' do
+      cancha1 = Cancha.new(1, 1)
+      cancha2 = Cancha.new(2, 2)
+      allow(repositorio_canchas).to receive(:all).and_return([cancha1, cancha2])
+      canchas = sistema.buscar_canchas
+      expect(canchas).to contain_exactly(cancha1, cancha2)
+    end
+  end
 end

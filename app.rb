@@ -112,6 +112,15 @@ rescue SistemaError => e
   json({ error: mensaje })
 end
 
+get '/canchas' do
+  logger.debug("GET /canchas: #{@params}")
+  canchas = sistema.buscar_canchas
+  respuesta = []
+  canchas.map { |c| respuesta << CanchaDto.from_actividad(c).as_json }
+  status 200
+  json(respuesta)
+end
+
 get '/openapi.json' do
   status 200
   send_file File.join(__dir__, FILEPATH_RELATIVO_OPENAPI)
