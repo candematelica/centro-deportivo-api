@@ -4,6 +4,7 @@ class ActividadNoEncontradaError < SistemaError; end
 class Sistema
   HORA_APERTURA = 8
   HORA_CIERRE = 22
+  RANGO_DIAS_RESERVA = 7
 
   def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha)
     @repositorio_usuarios = repositorio_usuarios
@@ -48,6 +49,14 @@ class Sistema
     validar_actividad_existente(id_actividad)
 
     @repositorio_canchas.find_by_actividad(id_actividad)
+  end
+
+  def buscar_dias_disponibles(id_actividad)
+    validar_actividad_existente(id_actividad)
+
+    fecha_actual = @proveedor_fecha.obtener_fecha_actual
+    proximas_fechas = (0...RANGO_DIAS_RESERVA).map { |i| fecha_actual + i }
+    proximas_fechas.map { |fecha| fecha.strftime('%d-%m-%Y') }
   end
 
   def buscar_horarios_disponibles(id_actividad, _fecha)

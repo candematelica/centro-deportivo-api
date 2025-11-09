@@ -134,12 +134,14 @@ get '/swagger' do
   servir_swagger
 end
 
-get '/reservas/dias-disponibles' do
-  fecha_actual = ProveedorFecha.new.obtener_fecha_actual
-  proximas_fechas = (0..7).map { |i| fecha_actual + i }
-  dias_disponibles = proximas_fechas.map { |fecha| fecha.strftime('%d-%m-%Y') }
+get '/actividades/:id_actividad/dias-disponibles' do
+  dias_disponibles = sistema.buscar_dias_disponibles(params[:id_actividad].to_i)
   status 200
   json(dias_disponibles)
+rescue SistemaError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al buscar dias disponibles.'
+  json({ error: mensaje })
 end
 
 get '/actividades/:id_actividad/horarios-disponibles' do

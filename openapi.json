@@ -204,6 +204,56 @@
         ]
       }
     },
+    "/actividades/{id_actividad}/dias-disponibles": {
+      "get": {
+        "summary": "Obtener días disponibles para reserva",
+        "description": "Obtener días disponibles para reserva",
+        "parameters": [
+          {
+            "name": "id_actividad",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la actividad",
+            "example": 1
+          }
+        ],
+        "operationId": "Obtener días disponibles",
+        "responses": {
+          "200": {
+            "description": "Días traídos exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response200DiasDisponibles"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al buscar días disponibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al buscar dias disponibles."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "actividades"
+        ]
+      }
+    },
     "/actividades/{id_actividad}/horarios-disponibles": {
       "get": {
         "summary": "Obtener horarios disponibles para reserva",
@@ -432,6 +482,13 @@
         "items": {
           "type": "string",
           "example": "09:00"
+        }
+      },
+      "Response200DiasDisponibles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "example": "09-11-2025"
         }
       }
     },
