@@ -2,10 +2,14 @@ class SistemaError < StandardError; end
 class ActividadNoEncontradaError < SistemaError; end
 
 class Sistema
-  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas)
+  HORA_APERTURA = 8
+  HORA_CIERRE = 22
+
+  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_actividades = repositorio_actividades
     @repositorio_canchas = repositorio_canchas
+    @proveedor_fecha = proveedor_fecha
   end
 
   def crear_usuario(email, nombre, username)
@@ -29,15 +33,39 @@ class Sistema
   end
 
   def crear_cancha(id_actividad)
-    @repositorio_actividades.find(id_actividad)
+    validar_actividad_existente(id_actividad)
+
     cancha = Cancha.new(id_actividad)
     @repositorio_canchas.save(cancha)
     cancha
-  rescue ObjectNotFound
-    raise ActividadNoEncontradaError
   end
 
   def buscar_canchas
     @repositorio_canchas.all
+  end
+
+  def buscar_canchas_por_actividad(id_actividad)
+    validar_actividad_existente(id_actividad)
+
+    @repositorio_canchas.find_by_actividad(id_actividad)
+  end
+
+  def buscar_horarios_disponibles(id_actividad, _fecha)
+    validar_actividad_existente(id_actividad)
+
+    horarios_disponibles = []
+    (HORA_APERTURA..HORA_CIERRE).each do |hora|
+      horarios_disponibles << "#{hora.to_s.rjust(2, '0')}:00"
+    end
+
+    horarios_disponibles
+  end
+
+  private
+
+  def validar_actividad_existente(id_actividad)
+    @repositorio_actividades.find(id_actividad)
+  rescue ObjectNotFound
+    raise ActividadNoEncontradaError
   end
 end

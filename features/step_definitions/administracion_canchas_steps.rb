@@ -3,7 +3,7 @@ Dado('que existe la actividad {string}') do |nombre|
   repo_usuarios = RepositorioUsuarios.new
   repo_actividades = RepositorioActividades.new
   repo_canchas = RepositorioCanchas.new
-  @sistema = Sistema.new(repo_usuarios, repo_actividades, repo_canchas)
+  @sistema = Sistema.new(repo_usuarios, repo_actividades, repo_canchas, ProveedorFecha.new)
   @sistema.crear_actividad(@actividad_nombre, 10, 100.0)
 end
 
@@ -24,7 +24,7 @@ Dado('que no existen actividades registradas') do
   repo_usuarios = RepositorioUsuarios.new
   repo_actividades = RepositorioActividades.new
   repo_canchas = RepositorioCanchas.new
-  @sistema = Sistema.new(repo_usuarios, repo_actividades, repo_canchas)
+  @sistema = Sistema.new(repo_usuarios, repo_actividades, repo_canchas, ProveedorFecha.new)
 end
 
 Entonces('la cancha no se registra') do

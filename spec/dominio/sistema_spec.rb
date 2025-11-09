@@ -7,7 +7,8 @@ describe Sistema do
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
   let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
-  let(:sistema) { described_class.new(repositorio_usuarios, repositorio_actividades, repositorio_canchas) }
+  let(:proveedor_fecha) { instance_double('ProveedorFecha') }
+  let(:sistema) { described_class.new(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha) }
 
   describe '#crear_usuario' do
     it 'crea un nuevo usuario y lo guarda en el repositorio' do
@@ -64,6 +65,23 @@ describe Sistema do
       allow(repositorio_canchas).to receive(:all).and_return([cancha1, cancha2])
       canchas = sistema.buscar_canchas
       expect(canchas).to contain_exactly(cancha1, cancha2)
+    end
+  end
+
+  describe 'buscar_horarios_disponibles' do
+    it 'devuelve todos los horarios posibles si no hay reservas' do
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+      expect(sistema.buscar_horarios_disponibles(1, Date.today)).to eq(
+        ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
+      )
+    end
+
+    it 'devuelve un error si la actividad no existe' do
+      id_actividad = 999
+      fecha = Date.today
+      allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
+      expect { sistema.buscar_horarios_disponibles(id_actividad, fecha) }.to raise_error(ActividadNoEncontradaError)
     end
   end
 end

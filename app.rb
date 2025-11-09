@@ -20,7 +20,7 @@ configure do
   set :default_content_type, :json
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
-  set :sistema, Sistema.new(RepositorioUsuarios.new, RepositorioActividades.new, RepositorioCanchas.new)
+  set :sistema, Sistema.new(RepositorioUsuarios.new, RepositorioActividades.new, RepositorioCanchas.new, ProveedorFecha.new)
   set :fecha_actual, ProveedorFecha.new
   customer_logger.info('Iniciando sistema...')
 end
