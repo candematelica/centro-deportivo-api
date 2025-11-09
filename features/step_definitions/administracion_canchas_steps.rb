@@ -2,7 +2,8 @@ Dado('que existe la actividad {string}') do |nombre|
   @actividad_nombre = nombre
   repo_usuarios = RepositorioUsuarios.new
   repo_actividades = RepositorioActividades.new
-  @sistema = Sistema.new(repo_usuarios, repo_actividades)
+  repo_canchas = RepositorioCanchas.new
+  @sistema = Sistema.new(repo_usuarios, repo_actividades, repo_canchas)
   @sistema.crear_actividad(@actividad_nombre, 10, 100.0)
 end
 

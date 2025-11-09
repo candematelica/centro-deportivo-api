@@ -97,6 +97,14 @@ get '/actividades' do
   json(respuesta)
 end
 
+post '/canchas' do
+  logger.debug("POST /canchas: #{@params}")
+  cancha = sistema.crear_cancha(@params[:id_actividad])
+
+  status 201
+  CanchaDto.from_actividad(cancha).to_json
+end
+
 get '/openapi.json' do
   status 200
   send_file File.join(__dir__, FILEPATH_RELATIVO_OPENAPI)

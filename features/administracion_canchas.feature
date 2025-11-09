@@ -1,7 +1,6 @@
 # language: es
 
 Característica: Administración de canchas
-  @wip
   Escenario: US2.1 - Creación exitosa de una cancha
     Dado que existe la actividad "Tenis"
     Cuando registro una cancha para actividad "Tenis"
