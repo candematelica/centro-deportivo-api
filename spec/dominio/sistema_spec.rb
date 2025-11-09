@@ -6,7 +6,8 @@ require_relative '../../dominio/actividad'
 describe Sistema do
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
-  let(:sistema) { described_class.new(repositorio_usuarios, repositorio_actividades) }
+  let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
+  let(:sistema) { described_class.new(repositorio_usuarios, repositorio_actividades, repositorio_canchas) }
 
   describe '#crear_usuario' do
     it 'crea un nuevo usuario y lo guarda en el repositorio' do
@@ -37,6 +38,16 @@ describe Sistema do
       allow(repositorio_actividades).to receive(:all).and_return([actividad1, actividad2])
       actividades = sistema.buscar_actividades
       expect(actividades).to contain_exactly(actividad1, actividad2)
+    end
+  end
+
+  describe 'crear_cancha' do
+    it 'crea una nueva cancha y la persiste' do
+      id_actividad = 1
+      allow(repositorio_actividades).to receive(:find).with(id_actividad).and_return(Actividad.new('Tenis', 2, 1000.0, id_actividad))
+      allow(repositorio_canchas).to receive(:save)
+      cancha = sistema.crear_cancha(id_actividad)
+      expect(cancha).to have_attributes(id_actividad:)
     end
   end
 end

@@ -1,7 +1,8 @@
 class Sistema
-  def initialize(repositorio_usuarios, repositorio_actividades)
+  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_actividades = repositorio_actividades
+    @repositorio_canchas = repositorio_canchas
   end
 
   def crear_usuario(email, nombre, username)
@@ -22,5 +23,11 @@ class Sistema
 
   def buscar_actividades
     @repositorio_actividades.all
+  end
+
+  def crear_cancha(id_actividad)
+    cancha = Cancha.new(id_actividad)
+    @repositorio_canchas.save(cancha)
+    cancha
   end
 end
