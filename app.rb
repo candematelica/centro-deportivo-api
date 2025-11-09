@@ -7,6 +7,7 @@ require_relative './lib/version'
 Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'persistencia', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'dtos', '*.rb')].each { |file| require file }
+Dir[File.join(__dir__, 'proveedor', '*.rb')].each { |file| require file }
 
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
@@ -20,6 +21,7 @@ configure do
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
   set :sistema, Sistema.new(RepositorioUsuarios.new, RepositorioActividades.new, RepositorioCanchas.new)
+  set :fecha_actual, ProveedorFecha.new
   customer_logger.info('Iniciando sistema...')
 end
 
@@ -130,6 +132,14 @@ get '/swagger' do
   content_type 'text/html'
   status 200
   servir_swagger
+end
+
+get '/reservas/dias-disponibles' do
+  fecha_actual = ProveedorFecha.new.obtener_fecha_actual
+  proximas_fechas = (0..7).map { |i| fecha_actual + i }
+  dias_disponibles = proximas_fechas.map { |fecha| fecha.strftime('%d-%m-%Y') }
+  status 200
+  json(dias_disponibles)
 end
 
 def obtener_mensaje_segun_excepcion(error)
