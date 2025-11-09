@@ -1,5 +1,5 @@
 class Reserva
-  attr_reader :actividad_id, :fecha, :horario, :usuario_id, :cancha_id
+  attr_accessor :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :id, :created_on, :updated_on
 
   # rubocop:disable Metrics/ParameterLists
   def initialize(actividad_id, fecha, horario, usuario_id, cancha_id, id = nil)

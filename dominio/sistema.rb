@@ -6,11 +6,12 @@ class Sistema
   HORA_CIERRE = 22
   RANGO_DIAS_RESERVA = 7
 
-  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha)
+  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha, repositorio_reservas)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_actividades = repositorio_actividades
     @repositorio_canchas = repositorio_canchas
     @proveedor_fecha = proveedor_fecha
+    @repositorio_reservas = repositorio_reservas
   end
 
   def crear_usuario(email, nombre, username)
@@ -73,7 +74,11 @@ class Sistema
   def reservar(actividad_id, fecha, horario, usuario_id)
     validar_actividad_existente(actividad_id)
 
-    Reserva.new(actividad_id, fecha, horario, usuario_id, 1)
+    reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, 1)
+
+    @repositorio_reservas.save(reserva)
+
+    reserva
   end
 
   private

@@ -1,14 +1,11 @@
+sistema = app.settings.sistema
+
 Dado('que existe la actividad {string}') do |nombre|
-  @actividad_nombre = nombre
-  repo_usuarios = RepositorioUsuarios.new
-  repo_actividades = RepositorioActividades.new
-  repo_canchas = RepositorioCanchas.new
-  @sistema = Sistema.new(repo_usuarios, repo_actividades, repo_canchas, ProveedorFecha.new)
-  @sistema.crear_actividad(@actividad_nombre, 10, 100.0)
+  sistema.crear_actividad(nombre, 10, 100.0)
 end
 
 Cuando('registro una cancha para actividad {string}') do |nombre_actividad|
-  @id_actividad = @sistema.buscar_actividades.find { |a| a.nombre == nombre_actividad }&.id
+  @id_actividad = sistema.buscar_actividades.find { |a| a.nombre == nombre_actividad }&.id
   post '/canchas', { id_actividad: @id_actividad }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   @respuesta = last_response
   @respuesta_json = JSON.parse(@respuesta.body, symbolize_names: true) if @respuesta.body
@@ -21,10 +18,7 @@ Entonces('la cancha se registra exitosamente') do
 end
 
 Dado('que no existen actividades registradas') do
-  repo_usuarios = RepositorioUsuarios.new
-  repo_actividades = RepositorioActividades.new
-  repo_canchas = RepositorioCanchas.new
-  @sistema = Sistema.new(repo_usuarios, repo_actividades, repo_canchas, ProveedorFecha.new)
+  # Después de cada escenario se resetea, por lo que no es necesario hacer nada.
 end
 
 Entonces('la cancha no se registra') do

@@ -20,8 +20,13 @@ configure do
   set :default_content_type, :json
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
-  set :sistema, Sistema.new(RepositorioUsuarios.new, RepositorioActividades.new, RepositorioCanchas.new, ProveedorFecha.new)
-  set :fecha_actual, ProveedorFecha.new
+  set :sistema, Sistema.new(
+    RepositorioUsuarios.new,
+    RepositorioActividades.new,
+    RepositorioCanchas.new,
+    ProveedorFecha.new,
+    RepositorioReservas.new
+  )
   customer_logger.info('Iniciando sistema...')
 end
 
@@ -65,6 +70,7 @@ post '/reset' do
   RepositorioActividades.new.delete_all
   RepositorioUsuarios.new.delete_all
   RepositorioCanchas.new.delete_all
+  RepositorioReservas.new.delete_all
   status 200
 end
 

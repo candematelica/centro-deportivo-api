@@ -4,12 +4,22 @@ require_relative '../../dominio/usuario'
 require_relative '../../dominio/actividad'
 require_relative '../../dominio/reserva'
 
+# rubocop:disable RSpec/MultipleMemoizedHelpers
 describe Sistema do
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
   let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
   let(:proveedor_fecha) { instance_double('ProveedorFecha') }
-  let(:sistema) { described_class.new(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha) }
+  let(:repositorio_reservas) { instance_double('RepositorioReservas') }
+  let(:sistema) do
+    described_class.new(
+      repositorio_usuarios,
+      repositorio_actividades,
+      repositorio_canchas,
+      proveedor_fecha,
+      repositorio_reservas
+    )
+  end
 
   describe '#crear_usuario' do
     it 'crea un nuevo usuario y lo guarda en el repositorio' do
@@ -111,6 +121,7 @@ describe Sistema do
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+      allow(repositorio_reservas).to receive(:save)
       reserva = sistema.reservar(1, '09-01-2025', '10:00', 1)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1)
     end
@@ -125,3 +136,4 @@ describe Sistema do
     end
   end
 end
+# rubocop:enable RSpec/MultipleMemoizedHelpers
