@@ -70,6 +70,12 @@ class Sistema
     horarios_disponibles
   end
 
+  def reservar(actividad_id, fecha, horario, usuario_id)
+    validar_actividad_existente(actividad_id)
+
+    Reserva.new(actividad_id, fecha, horario, usuario_id, 1)
+  end
+
   private
 
   def validar_actividad_existente(id_actividad)

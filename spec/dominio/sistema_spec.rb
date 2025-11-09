@@ -2,6 +2,7 @@ require 'spec_helper'
 require_relative '../../dominio/sistema'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/actividad'
+require_relative '../../dominio/reserva'
 
 describe Sistema do
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
@@ -101,6 +102,26 @@ describe Sistema do
       id_actividad = 999
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
       expect { sistema.buscar_dias_disponibles(id_actividad) }.to raise_error(ActividadNoEncontradaError)
+    end
+  end
+
+  describe 'reservar' do
+    it 'realiza una reserva correctamente' do
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+      reserva = sistema.reservar(1, '09-01-2025', '10:00', 1)
+      expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1)
+    end
+
+    it 'devuelve un error si la actividad no existe' do
+      id_actividad = 999
+      fecha = '09-01-2025'
+      horario = '10:00'
+      usuario_id = 1
+      allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
+      expect { sistema.reservar(id_actividad, fecha, horario, usuario_id) }.to raise_error(ActividadNoEncontradaError)
     end
   end
 end
