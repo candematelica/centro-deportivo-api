@@ -6,7 +6,7 @@ Característica: Administración de canchas
     Cuando registro una cancha para actividad "Tenis"
     Entonces la cancha se registra exitosamente
 
-  @wip
+
   Escenario: US2.2 - Creación fallida de una cancha sin actividad
     Dado que no existen actividades registradas
     Cuando registro una cancha para actividad "Tenis"

@@ -60,6 +60,9 @@ get '/' do
 end
 
 post '/reset' do
+  RepositorioActividades.new.delete_all
+  RepositorioUsuarios.new.delete_all
+  RepositorioCanchas.new.delete_all
   status 200
 end
 
@@ -100,9 +103,13 @@ end
 post '/canchas' do
   logger.debug("POST /canchas: #{@params}")
   cancha = sistema.crear_cancha(@params[:id_actividad])
-
   status 201
   CanchaDto.from_actividad(cancha).to_json
+
+rescue SistemaError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al crear la cancha.'
+  json({ error: mensaje })
 end
 
 get '/openapi.json' do
@@ -114,4 +121,10 @@ get '/swagger' do
   content_type 'text/html'
   status 200
   servir_swagger
+end
+
+def obtener_mensaje_segun_excepcion(error)
+  {
+    ActividadNoEncontradaError => 'No se encontró la actividad especificada.'
+  }[error.class]
 end

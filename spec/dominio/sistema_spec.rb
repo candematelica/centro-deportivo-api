@@ -49,5 +49,11 @@ describe Sistema do
       cancha = sistema.crear_cancha(id_actividad)
       expect(cancha).to have_attributes(id_actividad:)
     end
+
+    it 'lanza un error si la actividad no existe' do
+      id_actividad = 999
+      allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
+      expect { sistema.crear_cancha(id_actividad) }.to raise_error(ActividadNoEncontradaError)
+    end
   end
 end

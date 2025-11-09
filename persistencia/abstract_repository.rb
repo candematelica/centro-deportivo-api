@@ -1,4 +1,13 @@
 require 'sequel'
+class ObjectNotFound < StandardError
+  attr_reader :model_class, :id
+
+  def initialize(model_class, id)
+    @model_class = model_class
+    @id = id
+    super("#{model_class} with id '#{id}' not found")
+  end
+end
 
 class AbstractRepository
   def save(a_record)
