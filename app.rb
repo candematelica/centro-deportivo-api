@@ -142,6 +142,19 @@ get '/reservas/dias-disponibles' do
   json(dias_disponibles)
 end
 
+get '/actividades/:id_actividad/horarios-disponibles' do
+  id_actividad = params[:id_actividad].to_i
+  fecha = params[:fecha]
+  logger.debug("GET /actividades/#{id_actividad}/horarios-disponibles: #{@params}")
+  horarios_disponibles = sistema.buscar_horarios_disponibles(id_actividad, fecha)
+  status 200
+  json(horarios_disponibles)
+rescue SistemaError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al buscar horarios disponibles.'
+  json({ error: mensaje })
+end
+
 def obtener_mensaje_segun_excepcion(error)
   {
     ActividadNoEncontradaError => 'No se encontró la actividad especificada.'

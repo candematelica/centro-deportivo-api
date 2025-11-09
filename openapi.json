@@ -35,6 +35,10 @@
     {
       "name": "canchas",
       "description": "Operaciones sobre las canchas"
+    },
+    {
+      "name": "reservas",
+      "description": "Operaciones sobre las reservas"
     }
   ],
   "paths": {
@@ -197,6 +201,50 @@
         },
         "tags": [
           "canchas"
+        ]
+      }
+    },
+    "/actividades/{id_actividad}/horarios-disponibles": {
+      "get": {
+        "summary": "Obtener horarios disponibles para reserva",
+        "description": "Obtener horarios disponibles para reserva",
+        "parameters": [
+          {
+            "name": "id_actividad",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la actividad",
+            "example": 1
+          },
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Fecha en formato dd-mm-yyyy",
+            "example": "09-11-2025"
+          }
+        ],
+        "operationId": "Obtener horarios disponibles",
+        "responses": {
+          "200": {
+            "description": "Horarios traídos exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response200HorariosDisponibles"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "actividades"
         ]
       }
     }
@@ -377,6 +425,13 @@
               "example": 1
             }
           }
+        }
+      },
+      "Response200HorariosDisponibles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "example": "09:00"
         }
       }
     },
