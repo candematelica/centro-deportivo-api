@@ -5,7 +5,7 @@ Dado('que soy un usuario registrado') do
     nombre: nombre_usuario,
     email: "#{nombre_usuario}@test.com"
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-
+  @usuario_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
   expect(last_response.status).to eq(201)
 end
 
