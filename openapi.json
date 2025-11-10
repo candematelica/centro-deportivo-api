@@ -96,6 +96,40 @@
         ]
       }
     },
+    "/usuarios/{id_usuario}/reservas": {
+      "get": {
+        "summary": "Obtener reservas de un usuario",
+        "description": "Obtener reservas de un usuario",
+        "parameters": [
+          {
+            "name": "id_usuario",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID del usuario",
+            "example": 1
+          }
+        ],
+        "operationId": "Obtener reservas de un usuario",
+        "responses": {
+          "200": {
+            "description": "Reservas traídas exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response200ReservasUsuario"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "usuarios"
+        ]
+      }
+    },
     "/actividades": {
       "post": {
         "summary": "Crear nueva actividad",
@@ -577,7 +611,7 @@
           "horario": {
             "type": "string",
             "description": "Horario en formato HH:MM",
-            "example": "14:30"
+            "example": "14:00"
           },
           "usuario_id": {
             "type": "integer",
@@ -609,7 +643,7 @@
           },
           "horario": {
             "type": "string",
-            "example": "14:30"
+            "example": "14:00"
           },
           "id_usuario": {
             "type": "integer",
@@ -640,7 +674,39 @@
             },
             "horario": {
               "type": "string",
-              "example": "14:30"
+              "example": "14:00"
+            },
+            "id_usuario": {
+              "type": "integer",
+              "example": 1
+            },
+            "id_cancha": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        }
+      },
+      "Response200ReservasUsuario": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "example": 1
+            },
+            "id_actividad": {
+              "type": "integer",
+              "example": 1
+            },
+            "fecha": {
+              "type": "string",
+              "example": "09-11-2025"
+            },
+            "horario": {
+              "type": "string",
+              "example": "14:00"
             },
             "id_usuario": {
               "type": "integer",

@@ -99,7 +99,16 @@ class CentroDeportivo
   end
 
   def obtener_reservas_de_usuario(usuario_id)
-    @repositorio_reservas.find_by_usuario(usuario_id)
+    reservas_usuario = @repositorio_reservas.find_by_usuario(usuario_id)
+    actividades_ids = reservas_usuario.map(&:actividad_id).uniq
+    actividades = actividades_ids.map { |id| @repositorio_actividades.find(id) }
+    reservas_usuario_actividades = []
+    reservas_usuario.each do |reserva|
+      actividad = actividades.find { |a| a.id == reserva.actividad_id }
+      reserva.actividad = actividad
+      reservas_usuario_actividades << reserva
+    end
+    reservas_usuario_actividades
   end
 
   private

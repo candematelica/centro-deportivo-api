@@ -203,7 +203,8 @@ describe CentroDeportivo do
   describe 'obtener_reservas_de_usuario' do
     it 'devuelve las reservas de un usuario específico' do
       reserva1 = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
-      reserva2 = Reserva.new(2, '10-01-2025', '11:00', 1, 2)
+      reserva2 = Reserva.new(1, '10-01-2025', '11:00', 1, 2)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva1, reserva2])
       reservas = centro_deportivo.obtener_reservas_de_usuario(1)
       expect(reservas).to contain_exactly(reserva1, reserva2)
