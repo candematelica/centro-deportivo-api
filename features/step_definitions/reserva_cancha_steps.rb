@@ -11,7 +11,8 @@ Dado('que existe un usuario registrado {string}') do |nombre_usuario|
 end
 
 Dado('hoy es {string} y son las {string}') do |dia, hora|
-  app.settings.provider_fecha.today = Date.parse(dia)
+  parsed_date = Date.strptime(dia, '%d-%m-%Y')
+  app.settings.provider_fecha.today = parsed_date
   app.settings.provider_fecha.now = Time.parse(hora)
 end
 
@@ -33,7 +34,7 @@ Entonces('se reserva exitosamente') do
   expect(reserva).to have_key(:id)
   expect(reserva[:actividad_id]).to eq(@actividad_id)
   expect(reserva[:usuario_id]).to eq(@usuario_id)
-  expect(reserva[:fecha]).to eq(@fecha)
+  expect(reserva[:fecha]).to eq(@fecha.to_s)
   expect(reserva[:horario]).to eq(@horario)
 end
 
@@ -54,7 +55,7 @@ end
 
 Cuando('el usuario {string} hace una reserva para {string} a las {string} de la actividad {string}') do |username, fecha, horario, actividad|
   @horario = horario
-  @fecha = fecha
+  @fecha = Date.strptime(fecha, '%d-%m-%Y')
   @usuario_id = sistema.usuarios.find { |u| u.username == username }.id
   @actividad_id = sistema.buscar_actividades.find { |a| a.nombre == actividad }.id
   post '/reservas', { actividad_id: @actividad_id,

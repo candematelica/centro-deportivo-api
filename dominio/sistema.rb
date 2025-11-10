@@ -57,8 +57,7 @@ class Sistema
     validar_actividad_existente(id_actividad)
 
     fecha_actual = @proveedor_fecha.obtener_fecha_actual
-    proximas_fechas = (0...RANGO_DIAS_RESERVA).map { |i| fecha_actual + i }
-    proximas_fechas.map { |fecha| fecha.strftime('%d-%m-%Y') }
+    (0...RANGO_DIAS_RESERVA).map { |i| fecha_actual + i }
   end
 
   def buscar_horarios_disponibles(id_actividad, fecha)

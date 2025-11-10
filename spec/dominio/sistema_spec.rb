@@ -137,8 +137,8 @@ describe Sistema do
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_return(Actividad.new('Tenis', 2, 1000.0, id_actividad))
       allow(proveedor_fecha).to receive(:obtener_fecha_actual).and_return(fecha_actual)
       dias_disponibles = sistema.buscar_dias_disponibles(id_actividad)
-      expect(dias_disponibles).to eq(
-        %w[01-01-2024 02-01-2024 03-01-2024 04-01-2024 05-01-2024 06-01-2024 07-01-2024]
+      expect(dias_disponibles.map(&:to_s)).to eq(
+        %w[2024-01-01 2024-01-02 2024-01-03 2024-01-04 2024-01-05 2024-01-06 2024-01-07]
       )
     end
 
