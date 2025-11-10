@@ -276,8 +276,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "Fecha en formato dd-mm-yyyy",
-            "example": "09-11-2025"
+            "description": "Fecha en formato yyyy-mm-dd",
+            "example": "2025-11-30"
           }
         ],
         "operationId": "Obtener horarios disponibles",
@@ -571,8 +571,8 @@
           },
           "fecha": {
             "type": "string",
-            "description": "Fecha en formato dd-mm-yyyy",
-            "example": "09-11-2025"
+            "description": "Fecha en formato yyyy-mm-dd",
+            "example": "2025-11-30"
           },
           "horario": {
             "type": "string",
