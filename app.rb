@@ -189,6 +189,16 @@ get '/reservas' do
   json(respuesta)
 end
 
+get '/usuarios/:id_usuario/reservas' do
+  id_usuario = params[:id_usuario].to_i
+  logger.debug("GET /usuarios/#{id_usuario}/reservas: #{@params}")
+  reservas = centro_deportivo.obtener_reservas_de_usuario(id_usuario)
+  respuesta = []
+  reservas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
+  status 200
+  json(respuesta)
+end
+
 def obtener_mensaje_segun_excepcion(error)
   {
     ActividadNoEncontradaError => 'No se encontró la actividad especificada.',

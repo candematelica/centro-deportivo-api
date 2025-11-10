@@ -14,6 +14,11 @@ class RepositorioReservas < AbstractRepository
     load_collection(found_records)
   end
 
+  def find_by_usuario(usuario_id)
+    found_records = dataset.where(usuario_id:).all
+    load_collection(found_records)
+  end
+
   protected
 
   def load_object(a_hash)

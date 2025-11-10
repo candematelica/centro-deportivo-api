@@ -42,4 +42,19 @@ describe RepositorioReservas, integration: true do
       )
     end
   end
+
+  describe 'find_by_usuario' do
+    it 'deberia recuperar las reservas por usuario_id' do
+      repositorio.save(Reserva.new(1, Date.new(2025, 11, 12), '15:00', 1, 1))
+      repositorio.save(Reserva.new(2, Date.new(2025, 11, 12), '16:00', 1, 2))
+
+      reservas_encontradas = repositorio.find_by_usuario(1)
+
+      expect(reservas_encontradas.size).to eq(2)
+      expect(reservas_encontradas).to include(
+        have_attributes(fecha: Date.new(2025, 11, 12), horario: '15:00'),
+        have_attributes(fecha: Date.new(2025, 11, 12), horario: '16:00')
+      )
+    end
+  end
 end

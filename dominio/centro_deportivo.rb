@@ -98,6 +98,10 @@ class CentroDeportivo
     @repositorio_reservas.all
   end
 
+  def obtener_reservas_de_usuario(usuario_id)
+    @repositorio_reservas.find_by_usuario(usuario_id)
+  end
+
   private
 
   def validar_actividad_existente(id_actividad)

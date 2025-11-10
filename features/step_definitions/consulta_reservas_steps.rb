@@ -3,7 +3,7 @@ Dado('no he realizado reservas') do
 end
 
 Cuando('consulto mi historial de reservas') do
-  get "/reservas/#{@usuario_id}"
+  get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)
   @reservas = JSON.parse(last_response.body, symbolize_names: true)
 end
