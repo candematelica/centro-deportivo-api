@@ -21,14 +21,14 @@ configure do
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
-  set :sistema, Sistema.new(
+  set :centro_deportivo, CentroDeportivo.new(
     RepositorioUsuarios.new,
     RepositorioActividades.new,
     RepositorioCanchas.new,
     settings.provider_fecha,
     RepositorioReservas.new
   )
-  customer_logger.info('Iniciando sistema...')
+  customer_logger.info('Iniciando centro_deportivo...')
 end
 
 def habilitar_cors(response)
@@ -46,8 +46,8 @@ before do
   end
 end
 
-def sistema
-  settings.sistema
+def centro_deportivo
+  settings.centro_deportivo
 end
 
 options '*' do
@@ -77,7 +77,7 @@ end
 
 get '/usuarios' do
   logger.debug("GET /usuarios: #{@params}")
-  usuarios = sistema.usuarios
+  usuarios = centro_deportivo.usuarios
   respuesta = []
   usuarios.map { |u| respuesta << UsuarioDto.from_usuario(u).as_json }
   status 200
@@ -86,7 +86,7 @@ end
 
 post '/usuarios' do
   logger.debug("POST /usuarios: #{@params}")
-  usuario = sistema.crear_usuario(@params[:email], @params[:nombre], @params[:username])
+  usuario = centro_deportivo.crear_usuario(@params[:email], @params[:nombre], @params[:username])
 
   status 201
   UsuarioDto.from_usuario(usuario).to_json
@@ -94,7 +94,7 @@ end
 
 post '/actividades' do
   logger.debug("POST /actividades: #{@params}")
-  actividad = sistema.crear_actividad(@params[:nombre], @params[:participantes], @params[:precio])
+  actividad = centro_deportivo.crear_actividad(@params[:nombre], @params[:participantes], @params[:precio])
 
   status 201
   ActividadDto.from_actividad(actividad).to_json
@@ -102,7 +102,7 @@ end
 
 get '/actividades' do
   logger.debug("GET /actividades: #{@params}")
-  actividades = sistema.buscar_actividades
+  actividades = centro_deportivo.buscar_actividades
   respuesta = []
   actividades.map { |a| respuesta << ActividadDto.from_actividad(a).as_json }
   status 200
@@ -111,11 +111,11 @@ end
 
 post '/canchas' do
   logger.debug("POST /canchas: #{@params}")
-  cancha = sistema.crear_cancha(@params[:id_actividad])
+  cancha = centro_deportivo.crear_cancha(@params[:id_actividad])
   status 201
   CanchaDto.from_actividad(cancha).to_json
 
-rescue SistemaError => e
+rescue CentroDeportivoError => e
   status 400
   mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al crear la cancha.'
   json({ error: mensaje })
@@ -123,7 +123,7 @@ end
 
 get '/canchas' do
   logger.debug("GET /canchas: #{@params}")
-  canchas = sistema.buscar_canchas
+  canchas = centro_deportivo.buscar_canchas
   respuesta = []
   canchas.map { |c| respuesta << CanchaDto.from_actividad(c).as_json }
   status 200
@@ -142,10 +142,10 @@ get '/swagger' do
 end
 
 get '/actividades/:id_actividad/dias-disponibles' do
-  dias_disponibles = sistema.buscar_dias_disponibles(params[:id_actividad].to_i)
+  dias_disponibles = centro_deportivo.buscar_dias_disponibles(params[:id_actividad].to_i)
   status 200
   json(dias_disponibles)
-rescue SistemaError => e
+rescue CentroDeportivoError => e
   status 400
   mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al buscar dias disponibles.'
   json({ error: mensaje })
@@ -155,10 +155,10 @@ get '/actividades/:id_actividad/horarios-disponibles' do
   id_actividad = params[:id_actividad].to_i
   fecha = params[:fecha]
   logger.debug("GET /actividades/#{id_actividad}/horarios-disponibles: #{@params}")
-  horarios_disponibles = sistema.buscar_horarios_disponibles(id_actividad, fecha)
+  horarios_disponibles = centro_deportivo.buscar_horarios_disponibles(id_actividad, fecha)
   status 200
   json(horarios_disponibles)
-rescue SistemaError => e
+rescue CentroDeportivoError => e
   status 400
   mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al buscar horarios disponibles.'
   json({ error: mensaje })
@@ -166,7 +166,7 @@ end
 
 post '/reservas' do
   logger.debug("POST /reservas: #{@params}")
-  reserva = sistema.reservar(
+  reserva = centro_deportivo.reservar(
     @params[:actividad_id],
     @params[:fecha],
     @params[:horario],
@@ -174,7 +174,7 @@ post '/reservas' do
   )
   status 201
   ReservaDto.from_reserva(reserva).to_json
-rescue SistemaError => e
+rescue CentroDeportivoError => e
   status 400
   mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al crear la reserva.'
   json({ error: mensaje })
@@ -182,7 +182,7 @@ end
 
 get '/reservas' do
   logger.debug("GET /reservas: #{@params}")
-  reservas = sistema.obtener_reservas
+  reservas = centro_deportivo.obtener_reservas
   respuesta = []
   reservas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
   status 200

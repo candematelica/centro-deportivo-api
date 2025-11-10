@@ -15,8 +15,8 @@ end
 Dado('he realizado la reserva para {string} el día {string} a las {string}') do |actividad, fecha, horario|
   @horario = horario
   @fecha = Date.strptime(fecha, '%d-%m-%Y')
-  @usuario_id = sistema.usuarios.find { |u| u.username == username }.id
-  @actividad_id = sistema.buscar_actividades.find { |a| a.nombre == actividad }.id
+  @usuario_id = centro_deportivo.usuarios.find { |u| u.username == username }.id
+  @actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
   post '/reservas', { actividad_id: @actividad_id,
                       fecha: @fecha,
                       horario: @horario,

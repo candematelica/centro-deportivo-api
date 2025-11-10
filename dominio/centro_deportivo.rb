@@ -1,8 +1,8 @@
-class SistemaError < StandardError; end
-class ActividadNoEncontradaError < SistemaError; end
-class HorarioNoDisponibleError < SistemaError; end
+class CentroDeportivoError < StandardError; end
+class ActividadNoEncontradaError < CentroDeportivoError; end
+class HorarioNoDisponibleError < CentroDeportivoError; end
 
-class Sistema
+class CentroDeportivo
   HORA_APERTURA = 8
   HORA_CIERRE = 22
   RANGO_DIAS_RESERVA = 7

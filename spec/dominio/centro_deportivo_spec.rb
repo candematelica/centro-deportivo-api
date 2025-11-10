@@ -1,18 +1,18 @@
 require 'spec_helper'
-require_relative '../../dominio/sistema'
+require_relative '../../dominio/centro_deportivo'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/actividad'
 require_relative '../../dominio/reserva'
 require_relative '../../proveedor/proveedor_fecha'
 
 # rubocop:disable RSpec/MultipleMemoizedHelpers
-describe Sistema do
+describe CentroDeportivo do
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
   let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
   let(:proveedor_fecha) { ProveedorFechaTest.new }
   let(:repositorio_reservas) { instance_double('RepositorioReservas') }
-  let(:sistema) do
+  let(:centro_deportivo) do
     described_class.new(
       repositorio_usuarios,
       repositorio_actividades,
@@ -28,7 +28,7 @@ describe Sistema do
       nombre = 'Usuario Ejemplo'
       username = 'usuario123'
       allow(repositorio_usuarios).to receive(:save)
-      usuario = sistema.crear_usuario(email, nombre, username)
+      usuario = centro_deportivo.crear_usuario(email, nombre, username)
       expect(usuario).to have_attributes(email:, nombre:, username:)
     end
   end
@@ -39,7 +39,7 @@ describe Sistema do
       participantes = 2
       precio = 1000.0
       allow(repositorio_actividades).to receive(:save)
-      actividad = sistema.crear_actividad(nombre, participantes, precio)
+      actividad = centro_deportivo.crear_actividad(nombre, participantes, precio)
       expect(actividad).to have_attributes(nombre:, participantes:, precio:)
     end
   end
@@ -49,7 +49,7 @@ describe Sistema do
       actividad1 = Actividad.new('Tenis', 2, 1000.0)
       actividad2 = Actividad.new('Fútbol 5', 10, 2500.0)
       allow(repositorio_actividades).to receive(:all).and_return([actividad1, actividad2])
-      actividades = sistema.buscar_actividades
+      actividades = centro_deportivo.buscar_actividades
       expect(actividades).to contain_exactly(actividad1, actividad2)
     end
   end
@@ -59,14 +59,14 @@ describe Sistema do
       id_actividad = 1
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_return(Actividad.new('Tenis', 2, 1000.0, id_actividad))
       allow(repositorio_canchas).to receive(:save)
-      cancha = sistema.crear_cancha(id_actividad)
+      cancha = centro_deportivo.crear_cancha(id_actividad)
       expect(cancha).to have_attributes(id_actividad:)
     end
 
     it 'lanza un error si la actividad no existe' do
       id_actividad = 999
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
-      expect { sistema.crear_cancha(id_actividad) }.to raise_error(ActividadNoEncontradaError)
+      expect { centro_deportivo.crear_cancha(id_actividad) }.to raise_error(ActividadNoEncontradaError)
     end
   end
 
@@ -75,7 +75,7 @@ describe Sistema do
       cancha1 = Cancha.new(1, 1)
       cancha2 = Cancha.new(2, 2)
       allow(repositorio_canchas).to receive(:all).and_return([cancha1, cancha2])
-      canchas = sistema.buscar_canchas
+      canchas = centro_deportivo.buscar_canchas
       expect(canchas).to contain_exactly(cancha1, cancha2)
     end
   end
@@ -85,7 +85,7 @@ describe Sistema do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids).with([1], Date.today).and_return([])
-      expect(sistema.buscar_horarios_disponibles(1, Date.today)).to eq(
+      expect(centro_deportivo.buscar_horarios_disponibles(1, Date.today)).to eq(
         ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
       )
     end
@@ -94,7 +94,7 @@ describe Sistema do
       id_actividad = 999
       fecha = Date.today
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
-      expect { sistema.buscar_horarios_disponibles(id_actividad, fecha) }.to raise_error(ActividadNoEncontradaError)
+      expect { centro_deportivo.buscar_horarios_disponibles(id_actividad, fecha) }.to raise_error(ActividadNoEncontradaError)
     end
 
     it 'devuelve solo los horarios disponibles si hay reservas para una sola cancha' do
@@ -108,7 +108,7 @@ describe Sistema do
       allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids)
         .with([1], proveedor_fecha.obtener_fecha_actual).and_return(reservas)
 
-      expect(sistema.buscar_horarios_disponibles(1, proveedor_fecha.obtener_fecha_actual)).to eq(
+      expect(centro_deportivo.buscar_horarios_disponibles(1, proveedor_fecha.obtener_fecha_actual)).to eq(
         ['08:00', '09:00', '12:00', '13:00', '14:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
       )
     end
@@ -124,7 +124,7 @@ describe Sistema do
       allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids)
         .with([1, 2], proveedor_fecha.obtener_fecha_actual).and_return(reservas)
 
-      expect(sistema.buscar_horarios_disponibles(1, proveedor_fecha.obtener_fecha_actual)).to eq(
+      expect(centro_deportivo.buscar_horarios_disponibles(1, proveedor_fecha.obtener_fecha_actual)).to eq(
         ['08:00', '09:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
       )
     end
@@ -136,7 +136,7 @@ describe Sistema do
       fecha_actual = Date.new(2024, 1, 1)
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_return(Actividad.new('Tenis', 2, 1000.0, id_actividad))
       allow(proveedor_fecha).to receive(:obtener_fecha_actual).and_return(fecha_actual)
-      dias_disponibles = sistema.buscar_dias_disponibles(id_actividad)
+      dias_disponibles = centro_deportivo.buscar_dias_disponibles(id_actividad)
       expect(dias_disponibles.map(&:to_s)).to eq(
         %w[2024-01-01 2024-01-02 2024-01-03 2024-01-04 2024-01-05 2024-01-06 2024-01-07]
       )
@@ -145,7 +145,7 @@ describe Sistema do
     it 'devuelve un error si la actividad no existe' do
       id_actividad = 999
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
-      expect { sistema.buscar_dias_disponibles(id_actividad) }.to raise_error(ActividadNoEncontradaError)
+      expect { centro_deportivo.buscar_dias_disponibles(id_actividad) }.to raise_error(ActividadNoEncontradaError)
     end
   end
 
@@ -158,7 +158,7 @@ describe Sistema do
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
       allow(repositorio_reservas).to receive(:save)
 
-      reserva = sistema.reservar(1, '09-01-2025', '10:00', 1)
+      reserva = centro_deportivo.reservar(1, '09-01-2025', '10:00', 1)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1)
     end
 
@@ -168,7 +168,7 @@ describe Sistema do
       horario = '10:00'
       usuario_id = 1
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
-      expect { sistema.reservar(id_actividad, fecha, horario, usuario_id) }.to raise_error(ActividadNoEncontradaError)
+      expect { centro_deportivo.reservar(id_actividad, fecha, horario, usuario_id) }.to raise_error(ActividadNoEncontradaError)
     end
 
     it 'devuelve un error si el horario no está disponible' do
@@ -178,15 +178,15 @@ describe Sistema do
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025',
                                                                                      '10:00').and_return([Reserva.new(1, '09-01-2025', '10:00', 2, 1), Reserva.new(1, '09-01-2025', '10:00', 3, 2)])
-      expect { sistema.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(HorarioNoDisponibleError)
+      expect { centro_deportivo.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(HorarioNoDisponibleError)
     end
 
     it 'devuelve un error si el horario no es válido' do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
-      expect { sistema.reservar(1, '09-01-2025', '07:00', 1) }.to raise_error(HorarioNoDisponibleError)
-      expect { sistema.reservar(1, '09-01-2025', '10:30', 1) }.to raise_error(HorarioNoDisponibleError)
-      expect { sistema.reservar(1, '09-01-2025', '23:00', 1) }.to raise_error(HorarioNoDisponibleError)
+      expect { centro_deportivo.reservar(1, '09-01-2025', '07:00', 1) }.to raise_error(HorarioNoDisponibleError)
+      expect { centro_deportivo.reservar(1, '09-01-2025', '10:30', 1) }.to raise_error(HorarioNoDisponibleError)
+      expect { centro_deportivo.reservar(1, '09-01-2025', '23:00', 1) }.to raise_error(HorarioNoDisponibleError)
     end
   end
 
@@ -195,7 +195,7 @@ describe Sistema do
       reserva1 = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
       reserva2 = Reserva.new(2, '10-01-2025', '11:00', 2, 2)
       allow(repositorio_reservas).to receive(:all).and_return([reserva1, reserva2])
-      reservas = sistema.obtener_reservas
+      reservas = centro_deportivo.obtener_reservas
       expect(reservas).to contain_exactly(reserva1, reserva2)
     end
   end

@@ -1,11 +1,11 @@
-sistema = app.settings.sistema
+centro_deportivo = app.settings.centro_deportivo
 
 Dado('que existe la actividad {string}') do |nombre|
-  sistema.crear_actividad(nombre, 10, 100.0)
+  centro_deportivo.crear_actividad(nombre, 10, 100.0)
 end
 
 Cuando('registro una cancha para actividad {string}') do |nombre_actividad|
-  @id_actividad = sistema.buscar_actividades.find { |a| a.nombre == nombre_actividad }&.id
+  @id_actividad = centro_deportivo.buscar_actividades.find { |a| a.nombre == nombre_actividad }&.id
   post '/canchas', { id_actividad: @id_actividad }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   @respuesta = last_response
   @respuesta_json = JSON.parse(@respuesta.body, symbolize_names: true) if @respuesta.body
