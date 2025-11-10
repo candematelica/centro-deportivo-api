@@ -63,3 +63,26 @@ Cuando('el usuario {string} hace una reserva para {string} a las {string} de la 
                       horario: @horario,
                       usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
+
+Dado('que el centro deportivo está configurado en el horario de {string} a {string} horas') do |string, string2|
+  # De momento, esto no es configurable externamente.
+end
+
+Dado('que no existen reservas realizadas para el día {string}') do |string|
+  # De inicio, no hay reservas.
+end
+
+Cuando('se consulta los turnos disponibles para la actividad {string} el día {string}') do |actividad, fecha|
+  actividad_id = sistema.buscar_actividades.find { |a| a.nombre == actividad }.id
+  get("/actividades/#{actividad_id}/horarios-disponibles", { fecha: Date.strptime(fecha, '%d-%m-%Y') })
+  expect(last_response.status).to eq(200)
+  @turnos = JSON.parse(last_response.body, symbolize_names: true)
+end
+
+Entonces('el primer turno disponible es a las {string}') do |horario|
+  expect(@turnos.first).to eq(horario)
+end
+
+Entonces('el último turno disponible es a las {string}') do |horario|
+  expect(@turnos.last).to eq(horario)
+end
