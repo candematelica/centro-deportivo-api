@@ -147,5 +147,15 @@ describe Sistema do
       expect { sistema.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(HorarioNoDisponibleError)
     end
   end
+
+  describe 'obtener_reservas' do
+    it 'devuelve todas las reservas' do
+      reserva1 = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
+      reserva2 = Reserva.new(2, '10-01-2025', '11:00', 2, 2)
+      allow(repositorio_reservas).to receive(:all).and_return([reserva1, reserva2])
+      reservas = sistema.obtener_reservas
+      expect(reservas).to contain_exactly(reserva1, reserva2)
+    end
+  end
 end
 # rubocop:enable RSpec/MultipleMemoizedHelpers

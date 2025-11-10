@@ -24,6 +24,10 @@ class ReservaDto
   end
 
   def to_json(*_args)
+    as_json.to_json
+  end
+
+  def as_json(*_args)
     {
       id: @id,
       actividad_id: @actividad_id,
@@ -31,6 +35,6 @@ class ReservaDto
       horario: @horario,
       usuario_id: @usuario_id,
       cancha_id: @cancha_id
-    }.to_json
+    }
   end
 end

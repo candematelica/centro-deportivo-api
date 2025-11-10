@@ -88,6 +88,10 @@ class Sistema
     reserva
   end
 
+  def obtener_reservas
+    @repositorio_reservas.all
+  end
+
   private
 
   def validar_actividad_existente(id_actividad)

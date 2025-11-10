@@ -179,6 +179,15 @@ rescue SistemaError => e
   json({ error: mensaje })
 end
 
+get '/reservas' do
+  logger.debug("GET /reservas: #{@params}")
+  reservas = sistema.obtener_reservas
+  respuesta = []
+  reservas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
+  status 200
+  json(respuesta)
+end
+
 def obtener_mensaje_segun_excepcion(error)
   {
     ActividadNoEncontradaError => 'No se encontró la actividad especificada.',

@@ -345,6 +345,27 @@
           },
           "required": true
         }
+      },
+      "get": {
+        "summary": "Obtener todas las reservas",
+        "description": "Obtener todas las reservas",
+        "parameters": [],
+        "operationId": "Obtener todas las reservas",
+        "responses": {
+          "200": {
+            "description": "Todas traídas exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response200TodasReservas"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reservas"
+        ]
       }
     }
   },
@@ -597,6 +618,38 @@
           "id_cancha": {
             "type": "integer",
             "example": 1
+          }
+        }
+      },
+      "Response200TodasReservas": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "example": 1
+            },
+            "id_actividad": {
+              "type": "integer",
+              "example": 1
+            },
+            "fecha": {
+              "type": "string",
+              "example": "09-11-2025"
+            },
+            "horario": {
+              "type": "string",
+              "example": "14:30"
+            },
+            "id_usuario": {
+              "type": "integer",
+              "example": 1
+            },
+            "id_cancha": {
+              "type": "integer",
+              "example": 1
+            }
           }
         }
       }
