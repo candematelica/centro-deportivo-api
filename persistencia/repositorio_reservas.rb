@@ -4,6 +4,11 @@ class RepositorioReservas < AbstractRepository
   self.table_name = :reservas
   self.model_class = 'Reserva'
 
+  def find_by_fecha_horario_cancha_ids(cancha_ids, fecha, horario)
+    found_records = dataset.where(cancha_id: cancha_ids, fecha:, horario:).all
+    load_collection(found_records)
+  end
+
   protected
 
   def load_object(a_hash)

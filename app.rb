@@ -181,6 +181,7 @@ end
 
 def obtener_mensaje_segun_excepcion(error)
   {
-    ActividadNoEncontradaError => 'No se encontró la actividad especificada.'
+    ActividadNoEncontradaError => 'No se encontró la actividad especificada.',
+    HorarioNoDisponibleError => 'El horario seleccionado no está disponible.'
   }[error.class]
 end

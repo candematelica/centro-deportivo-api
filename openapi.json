@@ -297,6 +297,55 @@
           "actividades"
         ]
       }
+    },
+    "/reservas": {
+      "post": {
+        "summary": "Crear nueva reserva",
+        "description": "Crear nueva reserva",
+        "parameters": [],
+        "operationId": "Crear reserva",
+        "responses": {
+          "201": {
+            "description": "Creación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response201CrearReserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al crear la reserva",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al crear la reserva."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reservas"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestCrearReserva"
+              }
+            }
+          },
+          "required": true
+        }
+      }
     }
   },
   "components": {
@@ -489,6 +538,66 @@
         "items": {
           "type": "string",
           "example": "09-11-2025"
+        }
+      },
+      "RequestCrearReserva": {
+        "type": "object",
+        "properties": {
+          "actividad_id": {
+            "type": "integer",
+            "description": "ID de la actividad",
+            "example": 1
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha en formato dd-mm-yyyy",
+            "example": "09-11-2025"
+          },
+          "horario": {
+            "type": "string",
+            "description": "Horario en formato HH:MM",
+            "example": "14:30"
+          },
+          "usuario_id": {
+            "type": "integer",
+            "description": "ID del usuario",
+            "example": 1
+          }
+        },
+        "required": [
+          "actividad_id",
+          "fecha",
+          "horario",
+          "usuario_id"
+        ]
+      },
+      "Response201CrearReserva": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "id_actividad": {
+            "type": "integer",
+            "example": 1
+          },
+          "fecha": {
+            "type": "string",
+            "example": "09-11-2025"
+          },
+          "horario": {
+            "type": "string",
+            "example": "14:30"
+          },
+          "id_usuario": {
+            "type": "integer",
+            "example": 1
+          },
+          "id_cancha": {
+            "type": "integer",
+            "example": 1
+          }
         }
       }
     },

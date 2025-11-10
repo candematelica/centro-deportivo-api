@@ -1,5 +1,6 @@
 class SistemaError < StandardError; end
 class ActividadNoEncontradaError < SistemaError; end
+class HorarioNoDisponibleError < SistemaError; end
 
 class Sistema
   HORA_APERTURA = 8
@@ -74,7 +75,13 @@ class Sistema
   def reservar(actividad_id, fecha, horario, usuario_id)
     validar_actividad_existente(actividad_id)
 
-    reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, 1)
+    canchas_ids = @repositorio_canchas.find_by_actividad(actividad_id).map(&:id)
+    reservas_existentes = @repositorio_reservas.find_by_fecha_horario_cancha_ids(canchas_ids, fecha, horario)
+
+    raise HorarioNoDisponibleError if reservas_existentes.size >= canchas_ids.size
+
+    cancha_disponible_id = (canchas_ids - reservas_existentes.map(&:cancha_id)).first
+    reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, cancha_disponible_id)
 
     @repositorio_reservas.save(reserva)
 

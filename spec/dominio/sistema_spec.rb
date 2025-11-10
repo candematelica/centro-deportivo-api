@@ -121,7 +121,9 @@ describe Sistema do
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
       allow(repositorio_reservas).to receive(:save)
+
       reserva = sistema.reservar(1, '09-01-2025', '10:00', 1)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1)
     end
@@ -133,6 +135,16 @@ describe Sistema do
       usuario_id = 1
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
       expect { sistema.reservar(id_actividad, fecha, horario, usuario_id) }.to raise_error(ActividadNoEncontradaError)
+    end
+
+    it 'devuelve un error si el horario no está disponible' do
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1))
+      allow(repositorio_usuarios).to receive(:find).with(2).and_return(Usuario.new('juan@gmail.com', 'Juan', 'juan123', 2))
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025',
+                                                                                     '10:00').and_return([Reserva.new(1, '09-01-2025', '10:00', 2, 1), Reserva.new(1, '09-01-2025', '10:00', 3, 2)])
+      expect { sistema.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(HorarioNoDisponibleError)
     end
   end
 end

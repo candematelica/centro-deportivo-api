@@ -3,9 +3,27 @@ require_relative '../../dominio/usuario'
 require_relative '../../persistencia/repositorio_reservas'
 
 describe RepositorioReservas, integration: true do
+  let(:repositorio) { described_class.new }
+
   it 'deberia guardar y asignar id si el usuario es nuevo' do
     reserva = Reserva.new(1, Date.today, '18:00', 1, 1)
-    described_class.new.save(reserva)
+    repositorio.save(reserva)
     expect(reserva.id).not_to be_nil
+  end
+
+  describe 'find_by_fecha_horario_cancha_ids' do
+    it 'deberia recuperar las reservas por cancha_ids, fecha y horario' do
+      repositorio.save(Reserva.new(1, Date.new(2025, 11, 9), '14:30', 1, 1))
+      repositorio.save(Reserva.new(1, Date.new(2025, 11, 9), '14:30', 2, 2))
+      repositorio.save(Reserva.new(1, Date.new(2025, 11, 9), '14:30', 3, 3))
+
+      reservas_encontradas = repositorio.find_by_fecha_horario_cancha_ids([1, 2], Date.new(2025, 11, 9), '14:30')
+
+      expect(reservas_encontradas.size).to eq(2)
+      expect(reservas_encontradas).to include(
+        have_attributes(usuario_id: 1, cancha_id: 1),
+        have_attributes(usuario_id: 2, cancha_id: 2)
+      )
+    end
   end
 end
