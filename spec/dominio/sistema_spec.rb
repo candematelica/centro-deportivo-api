@@ -3,13 +3,14 @@ require_relative '../../dominio/sistema'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/actividad'
 require_relative '../../dominio/reserva'
+require_relative '../../proveedor/proveedor_fecha'
 
 # rubocop:disable RSpec/MultipleMemoizedHelpers
 describe Sistema do
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
   let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
-  let(:proveedor_fecha) { instance_double('ProveedorFecha') }
+  let(:proveedor_fecha) { ProveedorFechaTest.new }
   let(:repositorio_reservas) { instance_double('RepositorioReservas') }
   let(:sistema) do
     described_class.new(
@@ -83,6 +84,7 @@ describe Sistema do
     it 'devuelve todos los horarios posibles si no hay reservas' do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+      allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids).with([1], Date.today).and_return([])
       expect(sistema.buscar_horarios_disponibles(1, Date.today)).to eq(
         ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
       )
@@ -93,6 +95,38 @@ describe Sistema do
       fecha = Date.today
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
       expect { sistema.buscar_horarios_disponibles(id_actividad, fecha) }.to raise_error(ActividadNoEncontradaError)
+    end
+
+    it 'devuelve solo los horarios disponibles si hay reservas para una sola cancha' do
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+
+      reservas = [Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '10:00', 1, 1),
+                  Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '11:00', 1, 1),
+                  Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '15:00', 1, 1)]
+
+      allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids)
+        .with([1], proveedor_fecha.obtener_fecha_actual).and_return(reservas)
+
+      expect(sistema.buscar_horarios_disponibles(1, proveedor_fecha.obtener_fecha_actual)).to eq(
+        ['08:00', '09:00', '12:00', '13:00', '14:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
+      )
+    end
+
+    it 'devuelve solo los horarios disponibles para múltiples canchas' do
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1), Cancha.new(1, 2)])
+
+      reservas = [Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '10:00', 1, 1),
+                  Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '10:00', 2, 2),
+                  Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '15:00', 1, 1)]
+
+      allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids)
+        .with([1, 2], proveedor_fecha.obtener_fecha_actual).and_return(reservas)
+
+      expect(sistema.buscar_horarios_disponibles(1, proveedor_fecha.obtener_fecha_actual)).to eq(
+        ['08:00', '09:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
+      )
     end
   end
 
@@ -145,6 +179,14 @@ describe Sistema do
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025',
                                                                                      '10:00').and_return([Reserva.new(1, '09-01-2025', '10:00', 2, 1), Reserva.new(1, '09-01-2025', '10:00', 3, 2)])
       expect { sistema.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(HorarioNoDisponibleError)
+    end
+
+    it 'devuelve un error si el horario no es válido' do
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+      expect { sistema.reservar(1, '09-01-2025', '07:00', 1) }.to raise_error(HorarioNoDisponibleError)
+      expect { sistema.reservar(1, '09-01-2025', '10:30', 1) }.to raise_error(HorarioNoDisponibleError)
+      expect { sistema.reservar(1, '09-01-2025', '23:00', 1) }.to raise_error(HorarioNoDisponibleError)
     end
   end
 

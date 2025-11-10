@@ -26,4 +26,20 @@ describe RepositorioReservas, integration: true do
       )
     end
   end
+
+  describe 'find_by_fecha_cancha_ids' do
+    it 'deberia recuperar las reservas por cancha_ids y fecha' do
+      repositorio.save(Reserva.new(1, Date.new(2025, 11, 10), '10:00', 1, 1))
+      repositorio.save(Reserva.new(1, Date.new(2025, 11, 10), '11:00', 2, 2))
+      repositorio.save(Reserva.new(1, Date.new(2025, 11, 11), '12:00', 3, 3))
+
+      reservas_encontradas = repositorio.find_by_fecha_cancha_ids([1, 2], Date.new(2025, 11, 10))
+
+      expect(reservas_encontradas.size).to eq(2)
+      expect(reservas_encontradas).to include(
+        have_attributes(usuario_id: 1, cancha_id: 1),
+        have_attributes(usuario_id: 2, cancha_id: 2)
+      )
+    end
+  end
 end

@@ -20,11 +20,12 @@ configure do
   set :default_content_type, :json
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
+  set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
   set :sistema, Sistema.new(
     RepositorioUsuarios.new,
     RepositorioActividades.new,
     RepositorioCanchas.new,
-    ProveedorFecha.new,
+    settings.provider_fecha,
     RepositorioReservas.new
   )
   customer_logger.info('Iniciando sistema...')

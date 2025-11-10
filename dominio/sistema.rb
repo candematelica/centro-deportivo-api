@@ -61,12 +61,17 @@ class Sistema
     proximas_fechas.map { |fecha| fecha.strftime('%d-%m-%Y') }
   end
 
-  def buscar_horarios_disponibles(id_actividad, _fecha)
+  def buscar_horarios_disponibles(id_actividad, fecha)
     validar_actividad_existente(id_actividad)
 
+    canchas_ids = @repositorio_canchas.find_by_actividad(id_actividad).map(&:id)
+    reservas_existentes = @repositorio_reservas.find_by_fecha_cancha_ids(canchas_ids, fecha)
+
     horarios_disponibles = []
-    (HORA_APERTURA..HORA_CIERRE).each do |hora|
-      horarios_disponibles << "#{hora.to_s.rjust(2, '0')}:00"
+    horarios_validos(fecha).each do |horario|
+      next if reservas_existentes.count { |reserva| reserva.horario == horario } >= canchas_ids.size
+
+      horarios_disponibles << horario
     end
 
     horarios_disponibles
@@ -74,6 +79,8 @@ class Sistema
 
   def reservar(actividad_id, fecha, horario, usuario_id)
     validar_actividad_existente(actividad_id)
+
+    raise HorarioNoDisponibleError unless horarios_validos(fecha).include?(horario)
 
     canchas_ids = @repositorio_canchas.find_by_actividad(actividad_id).map(&:id)
     reservas_existentes = @repositorio_reservas.find_by_fecha_horario_cancha_ids(canchas_ids, fecha, horario)
@@ -98,5 +105,14 @@ class Sistema
     @repositorio_actividades.find(id_actividad)
   rescue ObjectNotFound
     raise ActividadNoEncontradaError
+  end
+
+  def horarios_validos(_fecha)
+    horarios = []
+    (HORA_APERTURA..HORA_CIERRE).each do |hora|
+      horarios << "#{hora.to_s.rjust(2, '0')}:00"
+    end
+
+    horarios
   end
 end

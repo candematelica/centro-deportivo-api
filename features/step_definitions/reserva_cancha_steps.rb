@@ -10,8 +10,9 @@ Dado('que existe un usuario registrado {string}') do |nombre_usuario|
   expect(last_response.status).to eq(201)
 end
 
-Dado('hoy es {string} y son las {string}') do |_dia, _hora|
-  # Write code here that turns the phrase above into concrete actions
+Dado('hoy es {string} y son las {string}') do |dia, hora|
+  app.settings.provider_fecha.today = Date.parse(dia)
+  app.settings.provider_fecha.now = Time.parse(hora)
 end
 
 Dado('que existe la actividad {string} con {int} canchas') do |nombre_actividad, cantidad_canchas|

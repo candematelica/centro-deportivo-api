@@ -22,11 +22,11 @@ class ProveedorFechaTest
     @hora_fija = time
   end
 
-  def fecha_actual
+  def obtener_fecha_actual
     @fecha_fija
   end
 
-  def hora_actual
+  def obtener_hora_actual
     @hora_fija
   end
 end
