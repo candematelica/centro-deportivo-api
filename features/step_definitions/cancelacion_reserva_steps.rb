@@ -1,0 +1,46 @@
+Cuando('cancelo mi reserva de {string} el día {string} a las {string}') do |actividad, fecha, horario|
+  get "/usuarios/#{@usuario_id}/reservas"
+  reservas = JSON.parse(last_response.body, symbolize_names: true)
+  reserva_a_cancelar = reservas.find do |r|
+    r[:actividad][:nombre] == actividad &&
+      r[:fecha] == Date.strptime(fecha, '%d-%m-%Y').to_s &&
+      r[:horario] == horario
+  end
+
+  expect(reserva_a_cancelar).not_to be_nil
+
+  delete "/reservas/#{reserva_a_cancelar[:id]}"
+end
+
+Entonces('se cancela exitosamente') do
+  expect(last_response.status).to eq(204)
+end
+
+Dado('he realizado la reserva para {string} el día {string} a las {string} y la he cancelado') do |actividad, fecha, horario|
+  actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
+
+  post '/reservas', {
+    actividad_id:,
+    fecha: Date.strptime(fecha, '%d-%m-%Y').to_s,
+    horario:,
+    usuario_id: @usuario_id
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+
+  expect(last_response.status).to eq(201)
+
+  delete "/reservas/#{JSON.parse(last_response.body, symbolize_names: true)[:id]}"
+  expect(last_response.status).to eq(204)
+end
+
+Cuando('realizo la reserva para {string} el día {string} a las {string}') do |actividad, fecha, horario|
+  actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
+
+  post '/reservas', {
+    actividad_id:,
+    fecha: Date.strptime(fecha, '%d-%m-%Y').to_s,
+    horario:,
+    usuario_id: @usuario_id
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+
+  expect(last_response.status).to eq(201)
+end
