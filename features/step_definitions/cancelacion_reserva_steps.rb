@@ -8,12 +8,13 @@ Cuando('cancelo mi reserva de {string} el día {string} a las {string}') do |act
   end
 
   expect(reserva_a_cancelar).not_to be_nil
-
-  delete "/reservas/#{reserva_a_cancelar[:id]}"
+  patch "/reservas/#{reserva_a_cancelar[:id]}", {
+    estado: 'Cancelada'
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
 Entonces('se cancela exitosamente') do
-  expect(last_response.status).to eq(204)
+  expect(last_response.status).to eq(200)
 end
 
 Dado('he realizado la reserva para {string} el día {string} a las {string} y la he cancelado') do |actividad, fecha, horario|
@@ -30,8 +31,12 @@ Dado('he realizado la reserva para {string} el día {string} a las {string} y la
 
   expect(last_response.status).to eq(201)
 
-  delete "/reservas/#{JSON.parse(last_response.body, symbolize_names: true)[:id]}"
-  expect(last_response.status).to eq(204)
+  reserva_creada = JSON.parse(last_response.body, symbolize_names: true)
+  reserva_id = reserva_creada[:id]
+  patch "/reservas/#{reserva_id}", {
+    estado: 'Cancelada'
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(200)
 end
 
 Cuando('realizo la reserva para {string} el día {string} a las {string}') do |actividad, fecha, horario|
@@ -47,6 +52,5 @@ Cuando('realizo la reserva para {string} el día {string} a las {string}') do |a
     horario: @horario,
     usuario_id: @usuario_id
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-
   expect(last_response.status).to eq(201)
 end

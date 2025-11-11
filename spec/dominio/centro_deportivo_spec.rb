@@ -211,12 +211,14 @@ describe CentroDeportivo do
     end
   end
 
-  describe 'cancelar_reserva' do
-    it 'cancela una reserva existente' do
+  describe 'actualizar_reserva' do
+    it 'actualiza el estado de una reserva existente' do
       reserva = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
-      allow(repositorio_reservas).to receive(:delete).with(reserva)
-      expect { centro_deportivo.cancelar_reserva(1) }.not_to raise_error
+
+      expect(repositorio_reservas).to receive(:save).with(reserva)
+      expect { centro_deportivo.actualizar_reserva(1, 'Cancelada') }.not_to raise_error
+      expect(reserva.estado).to eq('Cancelada')
     end
   end
 end

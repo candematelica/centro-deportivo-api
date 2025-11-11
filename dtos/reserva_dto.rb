@@ -1,8 +1,8 @@
 class ReservaDto
-  attr_reader :id, :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :actividad
+  attr_reader :id, :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :actividad, :estado, :estado_actualizado_en
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(id, actividad_id, fecha, horario, usuario_id, cancha_id, actividad)
+  def initialize(id, actividad_id, fecha, horario, usuario_id, cancha_id, actividad, estado, estado_actualizado_en)
     @id = id
     @actividad_id = actividad_id
     @fecha = fecha
@@ -10,6 +10,8 @@ class ReservaDto
     @usuario_id = usuario_id
     @cancha_id = cancha_id
     @actividad = actividad
+    @estado = estado
+    @estado_actualizado_en = estado_actualizado_en
   end
 
   # rubocop:enable Metrics/ParameterLists
@@ -22,7 +24,9 @@ class ReservaDto
       reserva.horario,
       reserva.usuario_id,
       reserva.cancha_id,
-      reserva.actividad ? ActividadDto.from_actividad(reserva.actividad).as_json : nil
+      reserva.actividad ? ActividadDto.from_actividad(reserva.actividad).as_json : nil,
+      reserva.estado,
+      reserva.estado_actualizado_en
     )
   end
 
@@ -38,7 +42,9 @@ class ReservaDto
       horario: @horario,
       usuario_id: @usuario_id,
       cancha_id: @cancha_id,
-      actividad: @actividad
+      actividad: @actividad,
+      estado: @estado,
+      estado_actualizado_en: @estado_actualizado_en
     }
   end
 end

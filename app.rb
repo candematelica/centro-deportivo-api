@@ -33,7 +33,7 @@ end
 
 def habilitar_cors(response)
   response.headers['Access-Control-Allow-Origin'] = '*'
-  response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+  response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS, PATCH'
   response.headers['Access-Control-Allow-Headers'] = 'Origin, Content-Type, Accept, Authorization'
 end
 
@@ -60,7 +60,6 @@ def servir_swagger
 end
 
 get '/version' do
-  centro_deportivo.buscar_actividades
   json({ version: Version.current })
 end
 
@@ -190,11 +189,18 @@ get '/reservas' do
   json(respuesta)
 end
 
-delete '/reservas/:id' do
-  id_reserva = params[:id].to_i
-  logger.debug("DELETE /reservas/#{id_reserva}: #{@params}")
-  centro_deportivo.cancelar_reserva(id_reserva)
-  status 204
+patch '/reservas/:id' do
+  id_reserva = params['id'].to_i
+  estado = @params[:estado]
+  logger.debug("PATCH /reservas/#{id_reserva}: #{@params}")
+
+  centro_deportivo.actualizar_reserva(id_reserva, estado)
+
+  status 200
+rescue CentroDeportivoError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al actualizar la reserva.'
+  json({ error: mensaje })
 end
 
 get '/usuarios/:id_usuario/reservas' do

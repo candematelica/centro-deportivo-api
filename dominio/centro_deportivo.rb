@@ -2,6 +2,7 @@ class CentroDeportivoError < StandardError; end
 class ActividadNoEncontradaError < CentroDeportivoError; end
 class HorarioNoDisponibleError < CentroDeportivoError; end
 
+# rubocop:disable Metrics/ClassLength
 class CentroDeportivo
   HORA_APERTURA = 8
   HORA_CIERRE = 22
@@ -77,21 +78,9 @@ class CentroDeportivo
   end
 
   def reservar(actividad_id, fecha, horario, usuario_id)
-    validar_actividad_existente(actividad_id)
-
-    raise HorarioNoDisponibleError unless horarios_validos(fecha).include?(horario)
-
-    canchas_ids = @repositorio_canchas.find_by_actividad(actividad_id).map(&:id)
-    reservas_existentes = @repositorio_reservas.find_by_fecha_horario_cancha_ids(canchas_ids, fecha, horario)
-
-    raise HorarioNoDisponibleError if reservas_existentes.size >= canchas_ids.size
-
-    cancha_disponible_id = (canchas_ids - reservas_existentes.map(&:cancha_id)).first
-    reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, cancha_disponible_id)
-
-    @repositorio_reservas.save(reserva)
-
-    reserva
+    validar_reserva(actividad_id, fecha, horario)
+    cancha_disponible_id = obtener_cancha_disponible(actividad_id, fecha, horario)
+    crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_disponible_id)
   end
 
   def obtener_reservas
@@ -111,9 +100,11 @@ class CentroDeportivo
     reservas_usuario_actividades
   end
 
-  def cancelar_reserva(reserva_id)
+  def actualizar_reserva(reserva_id, nuevo_estado)
     reserva = @repositorio_reservas.find(reserva_id)
-    @repositorio_reservas.delete(reserva)
+    reserva.modificar_estado(nuevo_estado)
+    @repositorio_reservas.save(reserva)
+    reserva
   end
 
   private
@@ -132,4 +123,26 @@ class CentroDeportivo
 
     horarios
   end
+
+  def validar_reserva(actividad_id, fecha, horario)
+    validar_actividad_existente(actividad_id)
+    raise HorarioNoDisponibleError unless horarios_validos(fecha).include?(horario)
+  end
+
+  def obtener_cancha_disponible(actividad_id, fecha, horario)
+    canchas_ids = @repositorio_canchas.find_by_actividad(actividad_id).map(&:id)
+    reservas_existentes = @repositorio_reservas.find_by_fecha_horario_cancha_ids(canchas_ids, fecha, horario)
+    reservas_pendientes = reservas_existentes.select { |reserva| reserva.estado == 'Pendiente' }
+
+    raise HorarioNoDisponibleError if reservas_pendientes.size >= canchas_ids.size
+
+    (canchas_ids - reservas_pendientes.map(&:cancha_id)).first
+  end
+
+  def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id)
+    reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, cancha_id)
+    @repositorio_reservas.save(reserva)
+    reserva
+  end
 end
+# rubocop:enable Metrics/ClassLength
