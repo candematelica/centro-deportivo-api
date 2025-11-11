@@ -16,7 +16,7 @@
   ],
   "info": {
     "description": "Swagger para la OpenAPI del servidor REST",
-    "version": "0.6.1",
+    "version": "0.5.0",
     "title": "Servidor REST",
     "termsOfService": "",
     "contact": {
@@ -401,6 +401,59 @@
           "reservas"
         ]
       }
+    },
+    "/reservas/{id}": {
+      "patch": {
+        "summary": "Actualizar estado de una reserva",
+        "description": "Actualizar estado de una reserva",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la reserva",
+            "example": 1
+          }
+        ],
+        "operationId": "Actualizar reserva",
+        "responses": {
+          "200": {
+            "description": "Actualización exitosa"
+          },
+          "400": {
+            "description": "Error al actualizar la reserva",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al actualizar la reserva."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reservas"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestActualizarReserva"
+              }
+            }
+          },
+          "required": true
+        }
+      }
     }
   },
   "components": {
@@ -718,6 +771,19 @@
             }
           }
         }
+      },
+      "RequestActualizarReserva": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "description": "Nuevo estado de la reserva",
+            "example": "confirmada"
+          }
+        },
+        "required": [
+          "estado"
+        ]
       }
     },
     "requestBodies": {},

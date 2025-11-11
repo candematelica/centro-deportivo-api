@@ -13,4 +13,10 @@ Característica: Cancelación de reservas
   Escenario: US7.2 - Reserva exitosa de turno previamente cancelado con anticipación válida
     Dado he realizado la reserva para "Tenis" el día "03-11-2025" a las "15:00" y la he cancelado
     Cuando realizo la reserva para "Tenis" el día "03-11-2025" a las "15:00"
-    Entonces se reserva exitosamente 
+    Entonces se reserva exitosamente
+
+  Escenario: US7.3 - Reserva cancelada se muestra en la lista de reservas con estado cancelada
+    Dado he realizado la reserva para "Tenis" el día "03-11-2025" a las "15:00"
+    Cuando cancelo mi reserva de "Tenis" el día "03-11-2025" a las "15:00"
+    Y consulto mi historial de reservas
+    Entonces veo la reserva para "Tenis" el día "03-11-2025" a las "15:00" con estado "Cancelada"

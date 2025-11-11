@@ -54,3 +54,16 @@ Cuando('realizo la reserva para {string} el día {string} a las {string}') do |a
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
 end
+
+Entonces('veo la reserva para {string} el día {string} a las {string} con estado {string}') do |actividad, fecha, horario, estado|
+  get "/usuarios/#{@usuario_id}/reservas"
+  expect(last_response.status).to eq(200)
+  reservas = JSON.parse(last_response.body, symbolize_names: true)
+  reserva_encontrada = reservas.find do |r|
+    r[:actividad][:nombre] == actividad &&
+      r[:fecha] == Date.strptime(fecha, '%d-%m-%Y').to_s &&
+      r[:horario] == horario &&
+      r[:estado] == estado
+  end
+  expect(reserva_encontrada).not_to be_nil
+end
