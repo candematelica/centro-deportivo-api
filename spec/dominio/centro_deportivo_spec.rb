@@ -210,5 +210,14 @@ describe CentroDeportivo do
       expect(reservas).to contain_exactly(reserva1, reserva2)
     end
   end
+
+  describe 'cancelar_reserva' do
+    it 'cancela una reserva existente' do
+      reserva = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
+      allow(repositorio_reservas).to receive(:delete).with(reserva)
+      expect { centro_deportivo.cancelar_reserva(1) }.not_to raise_error
+    end
+  end
 end
 # rubocop:enable RSpec/MultipleMemoizedHelpers

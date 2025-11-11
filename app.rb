@@ -189,6 +189,13 @@ get '/reservas' do
   json(respuesta)
 end
 
+delete '/reservas/:id' do
+  id_reserva = params[:id].to_i
+  logger.debug("DELETE /reservas/#{id_reserva}: #{@params}")
+  centro_deportivo.cancelar_reserva(id_reserva)
+  status 204
+end
+
 get '/usuarios/:id_usuario/reservas' do
   id_usuario = params[:id_usuario].to_i
   logger.debug("GET /usuarios/#{id_usuario}/reservas: #{@params}")

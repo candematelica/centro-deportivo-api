@@ -111,6 +111,11 @@ class CentroDeportivo
     reservas_usuario_actividades
   end
 
+  def cancelar_reserva(reserva_id)
+    reserva = @repositorio_reservas.find(reserva_id)
+    @repositorio_reservas.delete(reserva)
+  end
+
   private
 
   def validar_actividad_existente(id_actividad)
