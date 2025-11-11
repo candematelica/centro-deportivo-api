@@ -23,14 +23,12 @@ Dado('que existe la actividad {string} con {int} canchas') do |nombre_actividad,
   (1..cantidad_canchas).each do |_i|
     post '/canchas', { id_actividad: actividad_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
     expect(last_response.status).to eq(201)
-    puts last_response.body
   end
 end
 
 Entonces('se reserva exitosamente') do
   expect(last_response.status).to eq(201)
   reserva = JSON.parse(last_response.body, symbolize_names: true)
-  puts reserva
   expect(reserva).to have_key(:id)
   expect(reserva[:actividad_id]).to eq(@actividad_id)
   expect(reserva[:usuario_id]).to eq(@usuario_id)

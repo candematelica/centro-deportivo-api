@@ -1,34 +1,41 @@
+centro_deportivo = app.settings.centro_deportivo
+
 Dado('no he realizado reservas') do
   # nada
 end
 
 Cuando('consulto mi historial de reservas') do
   get "/usuarios/#{@usuario_id}/reservas"
-  expect(last_response.status).to eq(200)
-  @reservas = JSON.parse(last_response.body, symbolize_names: true)
 end
 
 Entonces('no obtengo reservas') do
-  expect(@reservas).to be_empty
+  reservas = JSON.parse(last_response.body, symbolize_names: true)
+  expect(reservas).to be_empty
 end
 
 Dado('he realizado la reserva para {string} el día {string} a las {string}') do |actividad, fecha, horario|
   @horario = horario
-  @fecha = Date.strptime(fecha, '%d-%m-%Y')
-  @usuario_id = centro_deportivo.usuarios.find { |u| u.username == username }.id
-  @actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
-  post '/reservas', { actividad_id: @actividad_id,
+  @fecha = Date.strptime(fecha, '%d-%m-%Y').to_s
+  @usuario_id = centro_deportivo.usuarios.find { |u| u.username == @nombre_usuario }.id
+  actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
+  post '/reservas', { actividad_id:,
                       fecha: @fecha,
                       horario: @horario,
                       usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
-Entonces('veo la reserva para {string} el día {string} a las {string}') do |_actividad, fecha, horario|
-  expect(@reservas).not_to be_empty
-  reserva_encontrada = @reservas.any? do |reserva|
-    reserva[:actividad_id] == @actividad_id &&
-      reserva[:fecha] == Date.strptime(fecha, '%d-%m-%Y').to_s &&
-      reserva[:horario] == horario
+Entonces('veo la reserva para {string} el día {string} a las {string}') do |nombre, fecha, horario|
+  expect(last_response.status).to eq(200)
+  reservas = JSON.parse(last_response.body, symbolize_names: true)
+
+  # Convertir la fecha del parámetro al mismo formato que se usó al crear la reserva
+  fecha_iso = Date.strptime(fecha, '%d-%m-%Y').to_s
+
+  reserva_encontrada = reservas.find do |reserva|
+    reserva[:fecha] == fecha_iso &&
+      reserva[:horario] == horario &&
+      reserva[:actividad][:nombre] == nombre
   end
-  expect(reserva_encontrada).to be true
+
+  expect(reserva_encontrada).not_to be_nil
 end

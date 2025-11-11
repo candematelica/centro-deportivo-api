@@ -22,8 +22,6 @@ Dado('que no existen actividades registradas') do
 end
 
 Entonces('la cancha no se registra') do
-  puts "Respuesta status: #{@respuesta.status}, body: #{@respuesta.body}"
-  puts "@id_actividad: #{@id_actividad.inspect}"
   expect(@respuesta.status).to eq(400)
   expect(@respuesta_json).to have_key(:error)
 end
