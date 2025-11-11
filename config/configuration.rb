@@ -24,6 +24,12 @@ class Configuration
       database_url = ENV['DEV_DB_URL'] || 'postgres://postgres:example@localhost:5434/postgres'
     end
     Sequel::Model.raise_on_save_failure = true
-    Sequel.connect(database_url)
+    Sequel.connect(
+      database_url,
+      # Debido a la naturaleza serverless del servicio de DB usado,
+      # se validan las conexiones antes de usarlas (y en caso de fallar, se recrean)
+      # para evitar errores por conexiones cerradas.
+      test: true
+    )
   end
 end

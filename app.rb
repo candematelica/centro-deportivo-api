@@ -60,6 +60,7 @@ def servir_swagger
 end
 
 get '/version' do
+  centro_deportivo.buscar_actividades
   json({ version: Version.current })
 end
 
