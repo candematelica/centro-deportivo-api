@@ -66,10 +66,11 @@ class CentroDeportivo
 
     canchas_ids = @repositorio_canchas.find_by_actividad(id_actividad).map(&:id)
     reservas_existentes = @repositorio_reservas.find_by_fecha_cancha_ids(canchas_ids, fecha)
+    reservas_pendientes = reservas_existentes.select { |reserva| reserva.estado == 'Pendiente' }
 
     horarios_disponibles = []
     horarios_validos(fecha).each do |horario|
-      next if reservas_existentes.count { |reserva| reserva.horario == horario } >= canchas_ids.size
+      next if reservas_pendientes.count { |reserva| reserva.horario == horario } >= canchas_ids.size
 
       horarios_disponibles << horario
     end
