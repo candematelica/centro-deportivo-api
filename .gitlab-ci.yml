@@ -2,7 +2,7 @@ image: ruby:3.3.1
 
 services:
   - postgres:9.5
-  - docker:dind  
+  - docker:28-dind
 
 variables:
   POSTGRES_DB: db_test
@@ -48,7 +48,7 @@ security_scan_job:
 
 package_job:
   stage: package
-  image: docker:stable
+  image: docker:28
   before_script:
     - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
   script:
