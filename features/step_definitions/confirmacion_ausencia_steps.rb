@@ -40,7 +40,7 @@ Entonces('el estado de la reserva es {string}') do |string|
   expect(@reserva_actualizada[:estado]).to eq(string)
 end
 
-Entonces('no es posible confirma la ausencia') do
+Entonces('no es posible confirmar la ausencia') do
   expect(last_response.status).to eq(400)
 end
 
