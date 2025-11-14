@@ -217,9 +217,9 @@ end
 put '/reservas/:id/estado/ausente' do
   id_reserva = params['id'].to_i
   logger.debug("PUT /reservas/#{id_reserva}/estado/ausente: #{@params}")
-
+  
   reserva_actualizada = centro_deportivo.confirmar_ausencia(id_reserva)
-
+  
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json
 rescue CentroDeportivoError => e

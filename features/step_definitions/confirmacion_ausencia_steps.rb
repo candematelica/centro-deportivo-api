@@ -7,7 +7,7 @@ def crear_usuario_con_reserva_para(nombre_actividad, fecha, horario)
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
   @usuario = JSON.parse(last_response.body, symbolize_names: true)
-
+  @usuario_id = @usuario[:id]
   post '/actividades', { nombre: nombre_actividad, participantes: 2, precio: 1000.0 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
   @actividad = JSON.parse(last_response.body, symbolize_names: true)

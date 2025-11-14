@@ -17,7 +17,7 @@ Característica: Confirmación de ausencia
     Dado que existe una reserva para la actividad "Tenis" el "02-11-2025" a las "10:00"
     Cuando confirmo la ausencia de esa reserva
     Entonces no es posible confirmar la ausencia
-  @wip
+
   Escenario: US9.3 - Visualización de reserva ausente como usuario
     Dado que soy un usuario registrado
     Y que realicé una reserva para la actividad "Tenis" el "30-10-2025" a las "10:00" y no asistí
