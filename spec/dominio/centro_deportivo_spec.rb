@@ -224,12 +224,21 @@ describe CentroDeportivo do
 
   describe 'confirmar_ausencia' do
     it 'confirma la inasistencia de una reserva' do
-      reserva = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
+      proveedor_fecha.today = Date.new(2025, 11, 2)
+      reserva = Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
 
       expect(repositorio_reservas).to receive(:save).with(reserva)
       centro_deportivo.confirmar_ausencia(1)
       expect(reserva.estado).to eq('ausente')
+    end
+
+    it 'lanza un error si la fecha de la reserva aun no ha pasado' do
+      proveedor_fecha.today = Date.new(2024, 11, 1)
+      reserva = Reserva.new(1, Date.new(2024, 11, 2), '10:00', 1, 1)
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
+
+      expect { centro_deportivo.confirmar_ausencia(1) }.to raise_error(FechaReservaFuturaError)
     end
   end
 end

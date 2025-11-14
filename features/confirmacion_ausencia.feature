@@ -13,7 +13,6 @@ Característica: Confirmación de ausencia
     Cuando confirmo la ausencia de esa reserva
     Entonces el estado de la reserva es "ausente"
 
-    @wip
   Escenario: US9.2 - Confirmación fallida de turno futuro
     Dado que existe una reserva para la actividad "Tenis" el "02-11-2025" a las "10:00"
     Cuando confirmo la ausencia de esa reserva

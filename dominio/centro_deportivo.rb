@@ -1,6 +1,7 @@
 class CentroDeportivoError < StandardError; end
 class ActividadNoEncontradaError < CentroDeportivoError; end
 class HorarioNoDisponibleError < CentroDeportivoError; end
+class FechaReservaFuturaError < CentroDeportivoError; end
 
 # rubocop:disable Metrics/ClassLength
 class CentroDeportivo
@@ -110,6 +111,10 @@ class CentroDeportivo
 
   def confirmar_ausencia(reserva_id)
     reserva = @repositorio_reservas.find(reserva_id)
+    puts reserva.fecha
+    puts @proveedor_fecha.obtener_fecha_actual
+    raise FechaReservaFuturaError if reserva.fecha > @proveedor_fecha.obtener_fecha_actual
+
     reserva.modificar_estado('ausente')
     @repositorio_reservas.save(reserva)
     reserva

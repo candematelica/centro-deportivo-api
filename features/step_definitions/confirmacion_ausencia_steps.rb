@@ -32,7 +32,6 @@ end
 
 Cuando('confirmo la ausencia de esa reserva') do
   put "/reservas/#{@reserva[:id]}/estado/ausente"
-  expect(last_response.status).to eq(200)
   @reserva_actualizada = JSON.parse(last_response.body, symbolize_names: true)
 end
 

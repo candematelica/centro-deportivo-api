@@ -454,6 +454,56 @@
           "required": true
         }
       }
+    },
+    "/reservas/{id}/estado/ausente": {
+      "put": {
+        "summary": "Confirmar ausencia de una reserva",
+        "description": "Confirmar ausencia de una reserva",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la reserva",
+            "example": 1
+          }
+        ],
+        "operationId": "Confirmar ausencia",
+        "responses": {
+          "200": {
+            "description": "Confirmación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response200ConfirmarAusencia"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al confirmar ausencia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "No se puede confirmar ausencia para una reserva futura."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reservas"
+        ]
+      }
     }
   },
   "components": {
@@ -784,6 +834,39 @@
         "required": [
           "estado"
         ]
+      },
+      "Response200ConfirmarAusencia": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "actividad_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2025-11-01"
+          },
+          "horario": {
+            "type": "string",
+            "example": "10:00"
+          },
+          "usuario_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "cancha_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "estado": {
+            "type": "string",
+            "example": "ausente"
+          }
+        }
       }
     },
     "requestBodies": {},
