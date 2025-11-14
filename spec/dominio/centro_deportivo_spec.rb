@@ -221,5 +221,16 @@ describe CentroDeportivo do
       expect(reserva.estado).to eq('Cancelada')
     end
   end
+
+  describe 'confirmar_ausencia' do
+    it 'confirma la inasistencia de una reserva' do
+      reserva = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
+
+      expect(repositorio_reservas).to receive(:save).with(reserva)
+      centro_deportivo.confirmar_ausencia(1)
+      expect(reserva.estado).to eq('ausente')
+    end
+  end
 end
 # rubocop:enable RSpec/MultipleMemoizedHelpers

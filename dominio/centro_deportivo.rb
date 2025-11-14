@@ -108,6 +108,13 @@ class CentroDeportivo
     reserva
   end
 
+  def confirmar_ausencia(reserva_id)
+    reserva = @repositorio_reservas.find(reserva_id)
+    reserva.modificar_estado('ausente')
+    @repositorio_reservas.save(reserva)
+    reserva
+  end
+
   private
 
   def validar_actividad_existente(id_actividad)
