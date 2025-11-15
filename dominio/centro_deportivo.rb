@@ -68,11 +68,11 @@ class CentroDeportivo
 
     canchas_ids = @repositorio_canchas.find_by_actividad(id_actividad).map(&:id)
     reservas_existentes = @repositorio_reservas.find_by_fecha_cancha_ids(canchas_ids, fecha)
-    reservas_pendientes = reservas_existentes.select { |reserva| reserva.estado == 'Pendiente' }
+    reservas_confirmadas = reservas_existentes.select { |reserva| reserva.estado == Reserva::ESTADO_CONFIRMADA }
 
     horarios_disponibles = []
     horarios_validos(fecha).each do |horario|
-      next if reservas_pendientes.count { |reserva| reserva.horario == horario } >= canchas_ids.size
+      next if reservas_confirmadas.count { |reserva| reserva.horario == horario } >= canchas_ids.size
 
       horarios_disponibles << horario
     end
@@ -154,11 +154,11 @@ class CentroDeportivo
   def obtener_cancha_disponible(actividad_id, fecha, horario)
     canchas_ids = @repositorio_canchas.find_by_actividad(actividad_id).map(&:id)
     reservas_existentes = @repositorio_reservas.find_by_fecha_horario_cancha_ids(canchas_ids, fecha, horario)
-    reservas_pendientes = reservas_existentes.select { |reserva| reserva.estado == 'Pendiente' }
+    reservas_confirmadas = reservas_existentes.select { |reserva| reserva.estado == Reserva::ESTADO_CONFIRMADA }
 
-    raise HorarioNoDisponibleError if reservas_pendientes.size >= canchas_ids.size
+    raise HorarioNoDisponibleError if reservas_confirmadas.size >= canchas_ids.size
 
-    (canchas_ids - reservas_pendientes.map(&:cancha_id)).first
+    (canchas_ids - reservas_confirmadas.map(&:cancha_id)).first
   end
 
   def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id)

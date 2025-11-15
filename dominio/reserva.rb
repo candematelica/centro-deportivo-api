@@ -1,6 +1,6 @@
 class Reserva
   ESTADO_ASISTIDA = 'asistida'.freeze
-  ESTADO_CONFIRMADA = 'Pendiente'.freeze
+  ESTADO_CONFIRMADA = 'confirmada'.freeze
 
   attr_accessor :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :actividad, :estado_actualizado_en
   attr_reader :estado

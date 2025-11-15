@@ -216,10 +216,10 @@ describe CentroDeportivo do
       proveedor_fecha.today = Date.new(2025, 1, 11)
 
       reserva_asistida = Reserva.new(1, Date.new(2025, 1, 10), '10:00', 1, 1)
-      reserva_pendiente = Reserva.new(1, Date.new(2025, 1, 12), '11:00', 1, 2)
+      reserva_confirmada = Reserva.new(1, Date.new(2025, 1, 12), '11:00', 1, 2)
 
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
-      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva_asistida, reserva_pendiente])
+      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva_asistida, reserva_confirmada])
       allow(repositorio_reservas).to receive(:save).with(reserva_asistida)
 
       reservas = centro_deportivo.obtener_reservas_de_usuario(1)
