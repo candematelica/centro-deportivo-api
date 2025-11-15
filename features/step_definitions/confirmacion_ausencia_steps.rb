@@ -49,3 +49,10 @@ Dado('que realicé una reserva para la actividad {string} el {string} a las {str
   put "/reservas/#{@reserva[:id]}/estado/ausente"
   expect(last_response.status).to eq(200)
 end
+
+Dado('que realicé una reserva para la actividad {string} el {string} a las {string} y asistí') do |nombre_actividad, fecha, horario|
+  crear_usuario_con_reserva_para(nombre_actividad, fecha, horario)
+
+  fecha = Date.strptime(fecha, '%d-%m-%Y')
+  app.settings.provider_fecha.today = fecha + 2
+end

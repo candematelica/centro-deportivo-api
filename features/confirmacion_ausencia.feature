@@ -23,3 +23,10 @@ Característica: Confirmación de ausencia
     Y que realicé una reserva para la actividad "Tenis" el "30-10-2025" a las "10:00" y no asistí
     Cuando consulto mi historial de reservas
     Entonces veo la reserva para "Tenis" el día "30-10-2025" a las "10:00" con estado "ausente"
+
+  @wip
+  Escenario: US9.4 - Visualización de reserva asistida como usuario
+    Dado que soy un usuario registrado
+    Y que realicé una reserva para la actividad "Tenis" el "30-10-2025" a las "10:00" y asistí
+    Cuando consulto mi historial de reservas
+    Entonces veo la reserva para "Tenis" el día "30-10-2025" a las "10:00" con estado "asistida"
