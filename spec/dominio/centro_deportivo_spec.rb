@@ -235,8 +235,8 @@ describe CentroDeportivo do
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
 
       expect(repositorio_reservas).to receive(:save).with(reserva)
-      expect { centro_deportivo.actualizar_reserva(1, 'Cancelada') }.not_to raise_error
-      expect(reserva.estado).to eq('Cancelada')
+      expect { centro_deportivo.actualizar_reserva(1, Reserva::ESTADO_CANCELADA) }.not_to raise_error
+      expect(reserva.estado).to eq(Reserva::ESTADO_CANCELADA)
     end
   end
 
@@ -266,6 +266,16 @@ describe CentroDeportivo do
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       resultado = centro_deportivo.obtener_usuario(1)
       expect(resultado).to eq(usuario)
+    end
+  end
+
+  describe 'cancelar_reserva' do
+    it 'cancela una reserva existente' do
+      reserva = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
+      expect(repositorio_reservas).to receive(:save).with(reserva)
+      centro_deportivo.cancelar_reserva(1)
+      expect(reserva.estado).to eq(Reserva::ESTADO_CANCELADA)
     end
   end
 

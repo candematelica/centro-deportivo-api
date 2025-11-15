@@ -35,7 +35,7 @@ Dado('he cancelado anticipadamente {int} veces') do |_int|
     crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad[:id])
 
     put "/reservas/#{@reserva[:id]}", {
-      estado: 'Cancelada'
+      estado: 'cancelada'
     }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   end
 end

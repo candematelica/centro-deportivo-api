@@ -123,6 +123,13 @@ class CentroDeportivo
     reserva
   end
 
+  def cancelar_reserva(reserva_id)
+    reserva = @repositorio_reservas.find(reserva_id)
+    reserva.modificar_estado(Reserva::ESTADO_CANCELADA)
+    @repositorio_reservas.save(reserva)
+    reserva
+  end
+
   def obtener_usuario(id_usuario)
     @repositorio_usuarios.find(id_usuario)
   rescue ObjectNotFound

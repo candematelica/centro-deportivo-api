@@ -19,4 +19,4 @@ Característica: Cancelación de reservas
     Dado he realizado la reserva para "Tenis" el día "03-11-2025" a las "15:00"
     Cuando cancelo mi reserva de "Tenis" el día "03-11-2025" a las "15:00"
     Y consulto mi historial de reservas
-    Entonces veo la reserva para "Tenis" el día "03-11-2025" a las "15:00" con estado "Cancelada"
+    Entonces veo la reserva para "Tenis" el día "03-11-2025" a las "15:00" con estado "cancelada"

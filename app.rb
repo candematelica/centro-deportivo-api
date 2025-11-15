@@ -190,20 +190,6 @@ get '/reservas' do
   json(respuesta)
 end
 
-patch '/reservas/:id' do
-  id_reserva = params['id'].to_i
-  estado = @params[:estado]
-  logger.debug("PATCH /reservas/#{id_reserva}: #{@params}")
-
-  centro_deportivo.actualizar_reserva(id_reserva, estado)
-
-  status 200
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al actualizar la reserva.'
-  json({ error: mensaje })
-end
-
 get '/usuarios/:id_usuario/reservas' do
   id_usuario = params[:id_usuario].to_i
   logger.debug("GET /usuarios/#{id_usuario}/reservas: #{@params}")
@@ -237,6 +223,20 @@ put '/reservas/:id/estado/ausente' do
 rescue CentroDeportivoError => e
   status 400
   mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al confirmar la ausencia.'
+  json({ error: mensaje })
+end
+
+put '/reservas/:id/estado/cancelada' do
+  id_reserva = params['id'].to_i
+  logger.debug("PUT /reservas/#{id_reserva}/estado/cancelada: #{@params}")
+
+  reserva_actualizada = centro_deportivo.cancelar_reserva(id_reserva)
+
+  status 200
+  ReservaDto.from_reserva(reserva_actualizada).to_json
+rescue CentroDeportivoError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al cancelar la reserva.'
   json({ error: mensaje })
 end
 

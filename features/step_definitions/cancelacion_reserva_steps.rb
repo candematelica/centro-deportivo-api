@@ -8,9 +8,7 @@ Cuando('cancelo mi reserva de {string} el día {string} a las {string}') do |act
   end
 
   expect(reserva_a_cancelar).not_to be_nil
-  patch "/reservas/#{reserva_a_cancelar[:id]}", {
-    estado: 'Cancelada'
-  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  put "/reservas/#{reserva_a_cancelar[:id]}/estado/cancelada"
 end
 
 Entonces('se cancela exitosamente') do
@@ -33,9 +31,7 @@ Dado('he realizado la reserva para {string} el día {string} a las {string} y la
 
   reserva_creada = JSON.parse(last_response.body, symbolize_names: true)
   reserva_id = reserva_creada[:id]
-  patch "/reservas/#{reserva_id}", {
-    estado: 'Cancelada'
-  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  put "/reservas/#{reserva_id}/estado/cancelada"
   expect(last_response.status).to eq(200)
 end
 
