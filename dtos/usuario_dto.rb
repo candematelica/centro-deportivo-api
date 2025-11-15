@@ -1,13 +1,16 @@
 class UsuarioDto
-  attr_accessor :id, :email, :nombre, :username, :reputacion
+  attr_accessor :id, :email, :nombre, :username, :reputacion, :fin_penalizacion
 
-  def initialize(id, email, nombre, username, reputacion)
+  # rubocop:disable Metrics/ParameterLists
+  def initialize(id, email, nombre, username, reputacion, fin_penalizacion = nil)
     @id = id
     @email = email
     @nombre = nombre
     @username = username
     @reputacion = reputacion
+    @fin_penalizacion = fin_penalizacion
   end
+  # rubocop:enable Metrics/ParameterLists
 
   def as_json(*_args)
     {
@@ -15,7 +18,8 @@ class UsuarioDto
       nombre: @nombre,
       username: @username,
       email: @email,
-      reputacion: @reputacion
+      reputacion: @reputacion,
+      fin_penalizacion: @fin_penalizacion
     }
   end
 
@@ -29,7 +33,8 @@ class UsuarioDto
       usuario.email,
       usuario.nombre,
       usuario.username,
-      usuario.reputacion
+      usuario.reputacion,
+      usuario.fin_penalizacion
     )
   end
 end

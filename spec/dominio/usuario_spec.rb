@@ -24,4 +24,12 @@ describe Usuario do
       expect(usuario2.reputacion).to eq(3.67)
     end
   end
+
+  describe 'penalizacion' do
+    it 'determina si el usuario esta penalizado', :aggregate_failures do
+      expect(described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', 1, 0, 0).penalizado?).to be false
+      expect(described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', 1, 5, 0).penalizado?).to be false
+      expect(described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', 1, 7, 5).penalizado?).to be true
+    end
+  end
 end

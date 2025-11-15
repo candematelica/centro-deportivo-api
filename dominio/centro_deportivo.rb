@@ -9,6 +9,8 @@ class CentroDeportivo
   HORA_APERTURA = 8
   HORA_CIERRE = 22
   RANGO_DIAS_RESERVA = 7
+  REPUTACION_PENALIZACION = 3.8
+  DIAS_PENALIZACION_AUSENCIA = 30
 
   def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha, repositorio_reservas)
     @repositorio_usuarios = repositorio_usuarios
@@ -119,8 +121,13 @@ class CentroDeportivo
     raise FechaReservaFuturaError if reserva.fecha > @proveedor_fecha.obtener_fecha_actual
 
     reserva.modificar_estado('ausente')
-    aumentar_reservas_ausentes(reserva.usuario_id)
+
+    usuario = obtener_usuario(reserva.usuario_id)
+    usuario.incrementar_ausencia(@proveedor_fecha.obtener_fecha_actual)
+
+    @repositorio_usuarios.save(usuario)
     @repositorio_reservas.save(reserva)
+
     reserva
   end
 
@@ -138,13 +145,6 @@ class CentroDeportivo
   end
 
   private
-
-  def aumentar_reservas_ausentes(usuario_id)
-    usuario = obtener_usuario(usuario_id)
-    usuario.reputacion_reservas_ausentes += 1
-    @repositorio_usuarios.save(usuario)
-    usuario
-  end
 
   def aumentar_reservas_totales(usuario_id)
     usuario = obtener_usuario(usuario_id)

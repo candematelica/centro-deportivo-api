@@ -262,6 +262,19 @@ describe CentroDeportivo do
 
       expect { centro_deportivo.confirmar_ausencia(1) }.to raise_error(FechaReservaFuturaError)
     end
+
+    it 'si el usuario alcanza la reputacion de penalizacion se le aplica' do
+      proveedor_fecha.today = Date.new(2025, 11, 2)
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1, 10, 7)
+
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1))
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_usuarios).to receive(:save)
+      allow(repositorio_reservas).to receive(:save)
+
+      centro_deportivo.confirmar_ausencia(1)
+      expect(usuario.fin_penalizacion).to eq(proveedor_fecha.obtener_fecha_actual + 30)
+    end
   end
 
   describe 'obtener_usuario' do
