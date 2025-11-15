@@ -1,4 +1,5 @@
 require 'spec_helper'
+require_relative '../../dominio/usuario'
 
 describe Usuario do
   it 'crea una instancia de Usuario' do

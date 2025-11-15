@@ -271,6 +271,7 @@ describe CentroDeportivo do
       resultado = centro_deportivo.obtener_usuario(1)
       expect(resultado).to eq(usuario)
     end
+  end
 
   describe 'cancelar_reserva' do
     it 'cancela una reserva existente' do
