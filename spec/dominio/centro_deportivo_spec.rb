@@ -153,6 +153,7 @@ describe CentroDeportivo do
     it 'realiza una reserva correctamente' do
       usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_usuarios).to receive(:save)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
@@ -243,8 +244,11 @@ describe CentroDeportivo do
   describe 'confirmar_ausencia' do
     it 'confirma la inasistencia de una reserva' do
       proveedor_fecha.today = Date.new(2025, 11, 2)
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
       reserva = Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_usuarios).to receive(:save)
 
       expect(repositorio_reservas).to receive(:save).with(reserva)
       centro_deportivo.confirmar_ausencia(1)
@@ -267,7 +271,6 @@ describe CentroDeportivo do
       resultado = centro_deportivo.obtener_usuario(1)
       expect(resultado).to eq(usuario)
     end
-  end
 
   describe 'cancelar_reserva' do
     it 'cancela una reserva existente' do

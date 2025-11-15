@@ -119,6 +119,7 @@ class CentroDeportivo
     raise FechaReservaFuturaError if reserva.fecha > @proveedor_fecha.obtener_fecha_actual
 
     reserva.modificar_estado('ausente')
+    aumentar_reservas_ausentes(reserva.usuario_id)
     @repositorio_reservas.save(reserva)
     reserva
   end
@@ -137,6 +138,20 @@ class CentroDeportivo
   end
 
   private
+
+  def aumentar_reservas_ausentes(usuario_id)
+    usuario = obtener_usuario(usuario_id)
+    usuario.reputacion_reservas_ausentes += 1
+    @repositorio_usuarios.save(usuario)
+    usuario
+  end
+
+  def aumentar_reservas_totales(usuario_id)
+    usuario = obtener_usuario(usuario_id)
+    usuario.reputacion_reservas_totales += 1
+    @repositorio_usuarios.save(usuario)
+    usuario
+  end
 
   def validar_actividad_existente(id_actividad)
     @repositorio_actividades.find(id_actividad)
@@ -171,6 +186,7 @@ class CentroDeportivo
   def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id)
     reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, cancha_id)
     @repositorio_reservas.save(reserva)
+    aumentar_reservas_totales(usuario_id)
     reserva
   end
 
