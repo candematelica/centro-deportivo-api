@@ -300,5 +300,14 @@ describe CentroDeportivo do
     allow(repositorio_usuarios).to receive(:find).with(999).and_raise(ObjectNotFound.new(Usuario, 999))
     expect { centro_deportivo.obtener_usuario(999) }.to raise_error(UsuarioNoEncontradoError)
   end
+
+  describe 'obtener_usuario_por_username' do
+    it 'devuelve un usuario existente por su username' do
+      usuario = Usuario.new('test@example.com', 'Test User', 'testuser', 1)
+      allow(repositorio_usuarios).to receive(:find_by_username).with('testuser').and_return(usuario)
+      resultado = centro_deportivo.obtener_usuario_por_username('testuser')
+      expect(resultado).to eq(usuario)
+    end
+  end
 end
 # rubocop:enable RSpec/MultipleMemoizedHelpers

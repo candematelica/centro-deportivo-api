@@ -136,7 +136,57 @@
                   "properties": {
                     "error": {
                       "type": "string",
-                      "example": "Usuario no encontrado"
+                      "example": "Usuario no encontrado."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "usuarios"
+        ]
+      }
+    },
+    "/usuarios/por-username/{username}": {
+      "get": {
+        "summary": "Obtener usuario por username",
+        "description": "Obtener usuario por username",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Username del usuario",
+            "example": "juanperez"
+          }
+        ],
+        "operationId": "Obtener usuario por username",
+        "responses": {
+          "200": {
+            "description": "Usuario traído exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuario no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Usuario no encontrado."
                     }
                   }
                 }

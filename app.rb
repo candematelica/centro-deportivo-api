@@ -93,6 +93,19 @@ post '/usuarios' do
   UsuarioDto.from_usuario(usuario).to_json
 end
 
+get '/usuarios/por-username/:username' do
+  username = params[:username]
+  logger.debug("GET /usuarios/por-username/#{username}: #{@params}")
+  usuario = centro_deportivo.obtener_usuario_por_username(username)
+  status 200
+  UsuarioDto.from_usuario(usuario).to_json
+
+rescue CentroDeportivoError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener el usuario.'
+  json({ error: mensaje })
+end
+
 post '/actividades' do
   logger.debug("POST /actividades: #{@params}")
   actividad = centro_deportivo.crear_actividad(@params[:nombre], @params[:participantes], @params[:precio])
@@ -243,6 +256,7 @@ end
 def obtener_mensaje_segun_excepcion(error)
   {
     ActividadNoEncontradaError => 'No se encontró la actividad especificada.',
-    HorarioNoDisponibleError => 'El horario seleccionado no está disponible.'
+    HorarioNoDisponibleError => 'El horario seleccionado no está disponible.',
+    UsuarioNoEncontradoError => 'No se encontró el usuario especificado.'
   }[error.class]
 end

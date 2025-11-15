@@ -3,6 +3,12 @@ require_relative './abstract_repository'
 class RepositorioUsuarios < AbstractRepository
   self.table_name = :usuarios
   self.model_class = 'Usuario'
+  def find_by_username(username)
+    found_record = dataset.where(username:).first
+    return nil unless found_record
+
+    load_object(found_record)
+  end
 
   protected
 

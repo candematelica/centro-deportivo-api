@@ -28,4 +28,15 @@ describe RepositorioUsuarios, integration: true do
     repositorio.save(juan)
     expect(repositorio.all.size).to be(cantidad_de_usuarios_iniciales + 1)
   end
+
+  it 'deberia buscar por username' do
+    repositorio = described_class.new
+    juan = Usuario.new('juan@test.com', 'Juan', 'juan123')
+    repositorio.save(juan)
+    usuario_encontrado = repositorio.find_by_username('juan123')
+    expect(usuario_encontrado).to have_attributes(
+      id: juan.id, email: 'juan@test.com', nombre: 'Juan',
+      username: 'juan123', reputacion_reservas_totales: 0, reputacion_reservas_ausentes: 0
+    )
+  end
 end

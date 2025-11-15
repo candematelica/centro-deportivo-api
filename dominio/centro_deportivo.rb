@@ -144,6 +144,12 @@ class CentroDeportivo
     raise UsuarioNoEncontradoError
   end
 
+  def obtener_usuario_por_username(username)
+    @repositorio_usuarios.find_by_username(username)
+  rescue ObjectNotFound
+    raise UsuarioNoEncontradoError
+  end
+
   private
 
   def aumentar_reservas_totales(usuario_id)
