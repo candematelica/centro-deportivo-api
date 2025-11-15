@@ -99,6 +99,56 @@
         ]
       }
     },
+    "/usuarios/{id}": {
+      "get": {
+        "summary": "Obtener un usuario por ID",
+        "description": "Obtener un usuario por ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID del usuario",
+            "example": 1
+          }
+        ],
+        "operationId": "Obtener usuario",
+        "responses": {
+          "200": {
+            "description": "Usuario traído exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuario no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Usuario no encontrado"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "usuarios"
+        ]
+      }
+    },
     "/usuarios/{id_usuario}/reservas": {
       "get": {
         "summary": "Obtener reservas de un usuario",
@@ -560,6 +610,17 @@
           "nombre": {
             "type": "string",
             "example": "juan perez"
+          },
+          "reputacion": {
+            "type": "number",
+            "format": "float",
+            "example": 5.0
+          },
+          "fin_penalizacion": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-11-20",
+            "nullable": true
           }
         }
       },
