@@ -3,10 +3,22 @@ require_relative '../../dominio/usuario'
 require_relative '../../persistencia/repositorio_usuarios'
 
 describe RepositorioUsuarios, integration: true do
+  let(:repo) { described_class.new }
+
   it 'deberia guardar y asignar id si el usuario es nuevo' do
     juan = Usuario.new('juan@test.com', 'Juan', 'juan123')
     described_class.new.save(juan)
     expect(juan.id).not_to be_nil
+  end
+
+  it 'deberia recuperar todos los datos del usuario guardado' do
+    juan = Usuario.new('juan@test.com', 'Juan', 'juan123', nil, 5, 2)
+    repo.save(juan)
+    usuario_recuperado = repo.find(juan.id)
+    expect(usuario_recuperado).to have_attributes(
+      id: juan.id, email: 'juan@test.com', nombre: 'Juan',
+      username: 'juan123', reputacion_reservas_totales: 5, reputacion_reservas_ausentes: 2
+    )
   end
 
   it 'deberia recuperar todos' do

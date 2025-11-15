@@ -8,4 +8,19 @@ describe Usuario do
     usuario = described_class.new(email, nombre, username)
     expect(usuario).to have_attributes(email:, nombre:, username:)
   end
+
+  describe 'reputacion' do
+    it 'tiene reputacion inicial de 5 si no tiene reservas' do
+      usuario = described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman')
+      expect(usuario.reputacion).to eq(5)
+    end
+
+    it 'calcula la reputacion correctamente', :aggregate_failures do
+      usuario1 = described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', nil, 10, 4)
+      expect(usuario1.reputacion).to eq(3.4)
+
+      usuario2 = described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', nil, 21, 7)
+      expect(usuario2.reputacion).to eq(3.67)
+    end
+  end
 end
