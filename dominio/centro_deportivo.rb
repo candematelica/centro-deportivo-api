@@ -87,7 +87,9 @@ class CentroDeportivo
   end
 
   def obtener_reservas
-    @repositorio_reservas.all
+    reservas = @repositorio_reservas.all
+    actualizar_estado_asistencia_reservas(reservas)
+    reservas
   end
 
   def obtener_reservas_de_usuario(usuario_id)
@@ -100,6 +102,8 @@ class CentroDeportivo
       reserva.actividad = actividad
       reservas_usuario_actividades << reserva
     end
+
+    actualizar_estado_asistencia_reservas(reservas_usuario_actividades)
     reservas_usuario_actividades
   end
 
@@ -161,6 +165,17 @@ class CentroDeportivo
     reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, cancha_id)
     @repositorio_reservas.save(reserva)
     reserva
+  end
+
+  def actualizar_estado_asistencia_reservas(reservas)
+    fecha_actual = @proveedor_fecha.obtener_fecha_actual
+
+    reservas.each do |reserva|
+      if reserva.estado == Reserva::ESTADO_CONFIRMADA && reserva.fecha < fecha_actual
+        reserva.modificar_estado(Reserva::ESTADO_ASISTIDA, reserva.fecha)
+        @repositorio_reservas.save(reserva)
+      end
+    end
   end
 end
 # rubocop:enable Metrics/ClassLength

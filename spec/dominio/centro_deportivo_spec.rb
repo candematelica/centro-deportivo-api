@@ -192,8 +192,9 @@ describe CentroDeportivo do
 
   describe 'obtener_reservas' do
     it 'devuelve todas las reservas' do
-      reserva1 = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
-      reserva2 = Reserva.new(2, '10-01-2025', '11:00', 2, 2)
+      proveedor_fecha.today = Date.new(2025, 1, 1)
+      reserva1 = Reserva.new(1, Date.new(2025, 1, 9), '10:00', 1, 1)
+      reserva2 = Reserva.new(2, Date.new(2025, 1, 10), '11:00', 2, 2)
       allow(repositorio_reservas).to receive(:all).and_return([reserva1, reserva2])
       reservas = centro_deportivo.obtener_reservas
       expect(reservas).to contain_exactly(reserva1, reserva2)
@@ -202,12 +203,29 @@ describe CentroDeportivo do
 
   describe 'obtener_reservas_de_usuario' do
     it 'devuelve las reservas de un usuario específico' do
-      reserva1 = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
-      reserva2 = Reserva.new(1, '10-01-2025', '11:00', 1, 2)
+      proveedor_fecha.today = Date.new(2025, 1, 1)
+      reserva1 = Reserva.new(1, Date.new(2025, 1, 9), '10:00', 1, 1)
+      reserva2 = Reserva.new(1, Date.new(2025, 1, 10), '11:00', 1, 2)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva1, reserva2])
       reservas = centro_deportivo.obtener_reservas_de_usuario(1)
       expect(reservas).to contain_exactly(reserva1, reserva2)
+    end
+
+    it 'obtiene el estado actualizado de asistencia de las reservas pasadas' do
+      proveedor_fecha.today = Date.new(2025, 1, 11)
+
+      reserva_asistida = Reserva.new(1, Date.new(2025, 1, 10), '10:00', 1, 1)
+      reserva_pendiente = Reserva.new(1, Date.new(2025, 1, 12), '11:00', 1, 2)
+
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva_asistida, reserva_pendiente])
+      allow(repositorio_reservas).to receive(:save).with(reserva_asistida)
+
+      reservas = centro_deportivo.obtener_reservas_de_usuario(1)
+
+      expect(reservas.first.estado).to eq(Reserva::ESTADO_ASISTIDA)
+      expect(reservas.last.estado).to eq(Reserva::ESTADO_CONFIRMADA)
     end
   end
 
