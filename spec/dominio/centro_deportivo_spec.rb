@@ -275,6 +275,24 @@ describe CentroDeportivo do
       centro_deportivo.confirmar_ausencia(1)
       expect(usuario.fin_penalizacion).to eq(proveedor_fecha.obtener_fecha_actual + 30)
     end
+
+    it 'lanza un error si la reserva está en estado ausente' do
+      proveedor_fecha.today = Date.new(2025, 11, 2)
+      reserva = Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1)
+      reserva.modificar_estado(Reserva::ESTADO_AUSENTE)
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
+
+      expect { centro_deportivo.confirmar_ausencia(1) }.to raise_error(NoEsPosibleConfirmarAusencia)
+    end
+
+    it 'lanza un error si la reserva está en estado cancelada' do
+      proveedor_fecha.today = Date.new(2025, 11, 2)
+      reserva = Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1)
+      reserva.modificar_estado(Reserva::ESTADO_CANCELADA)
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
+
+      expect { centro_deportivo.confirmar_ausencia(1) }.to raise_error(NoEsPosibleConfirmarAusencia)
+    end
   end
 
   describe 'obtener_usuario' do

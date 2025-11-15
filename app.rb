@@ -257,6 +257,8 @@ def obtener_mensaje_segun_excepcion(error)
   {
     ActividadNoEncontradaError => 'No se encontró la actividad especificada.',
     HorarioNoDisponibleError => 'El horario seleccionado no está disponible.',
-    UsuarioNoEncontradoError => 'No se encontró el usuario especificado.'
+    UsuarioNoEncontradoError => 'No se encontró el usuario especificado.',
+    FechaReservaFuturaError => 'La fecha de la reserva es futura.',
+    NoEsPosibleConfirmarAusencia => 'No es posible confirmar la ausencia para esta reserva.'
   }[error.class]
 end
