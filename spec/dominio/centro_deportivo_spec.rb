@@ -241,5 +241,19 @@ describe CentroDeportivo do
       expect { centro_deportivo.confirmar_ausencia(1) }.to raise_error(FechaReservaFuturaError)
     end
   end
+
+  describe 'obtener_usuario' do
+    it 'devuelve un usuario existente' do
+      usuario = Usuario.new('test@example.com', 'Test User', 'testuser', 1)
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      resultado = centro_deportivo.obtener_usuario(1)
+      expect(resultado).to eq(usuario)
+    end
+  end
+
+  it 'lanza un error si el usuario no existe' do
+    allow(repositorio_usuarios).to receive(:find).with(999).and_raise(ObjectNotFound.new(Usuario, 999))
+    expect { centro_deportivo.obtener_usuario(999) }.to raise_error(UsuarioNoEncontradoError)
+  end
 end
 # rubocop:enable RSpec/MultipleMemoizedHelpers

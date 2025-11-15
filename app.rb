@@ -214,6 +214,18 @@ get '/usuarios/:id_usuario/reservas' do
   json(respuesta)
 end
 
+get '/usuarios/:id_usuario' do
+  id_usuario = params[:id_usuario].to_i
+  logger.debug("GET /usuarios/#{id_usuario}: #{@params}")
+  usuario = centro_deportivo.obtener_usuario(id_usuario)
+  status 200
+  UsuarioDto.from_usuario(usuario).to_json
+rescue CentroDeportivoError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener el usuario.'
+  json({ error: mensaje })
+end
+
 put '/reservas/:id/estado/ausente' do
   id_reserva = params['id'].to_i
   logger.debug("PUT /reservas/#{id_reserva}/estado/ausente: #{@params}")

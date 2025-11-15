@@ -2,6 +2,7 @@ class CentroDeportivoError < StandardError; end
 class ActividadNoEncontradaError < CentroDeportivoError; end
 class HorarioNoDisponibleError < CentroDeportivoError; end
 class FechaReservaFuturaError < CentroDeportivoError; end
+class UsuarioNoEncontradoError < CentroDeportivoError; end
 
 # rubocop:disable Metrics/ClassLength
 class CentroDeportivo
@@ -116,6 +117,12 @@ class CentroDeportivo
     reserva.modificar_estado('ausente')
     @repositorio_reservas.save(reserva)
     reserva
+  end
+
+  def obtener_usuario(id_usuario)
+    @repositorio_usuarios.find(id_usuario)
+  rescue ObjectNotFound
+    raise UsuarioNoEncontradoError
   end
 
   private
