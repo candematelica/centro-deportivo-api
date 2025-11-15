@@ -54,7 +54,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response201CrearUsuario"
+                  "$ref": "#/components/schemas/Usuario"
                 }
               }
             }
@@ -85,7 +85,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response200TodosUsuarios"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Usuario"
+                  }
                 }
               }
             }
@@ -119,7 +122,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response200ReservasUsuario"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reserva"
+                  }
                 }
               }
             }
@@ -142,7 +148,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response201CrearActividad"
+                  "$ref": "#/components/schemas/Actividad"
                 }
               }
             }
@@ -173,7 +179,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response200TodasActividades"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Actividad"
+                  }
                 }
               }
             }
@@ -196,7 +205,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response201CrearCancha"
+                  "$ref": "#/components/schemas/Cancha"
                 }
               }
             }
@@ -227,7 +236,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response200TodasCanchas"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Cancha"
+                  }
                 }
               }
             }
@@ -344,7 +356,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response201CrearReserva"
+                  "$ref": "#/components/schemas/Reserva"
                 }
               }
             }
@@ -391,49 +403,9 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response200TodasReservas"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "reservas"
-        ]
-      }
-    },
-    "/reservas/{id}": {
-      "patch": {
-        "summary": "Actualizar estado de una reserva",
-        "description": "Actualizar estado de una reserva",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            },
-            "description": "ID de la reserva",
-            "example": 1
-          }
-        ],
-        "operationId": "Actualizar reserva",
-        "responses": {
-          "200": {
-            "description": "Actualización exitosa"
-          },
-          "400": {
-            "description": "Error al actualizar la reserva",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "example": "Error al actualizar la reserva."
-                    }
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reserva"
                   }
                 }
               }
@@ -442,17 +414,7 @@
         },
         "tags": [
           "reservas"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestActualizarReserva"
-              }
-            }
-          },
-          "required": true
-        }
+        ]
       }
     },
     "/reservas/{id}/estado/ausente": {
@@ -478,7 +440,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response200ConfirmarAusencia"
+                  "$ref": "#/components/schemas/Reserva"
                 }
               }
             }
@@ -493,6 +455,56 @@
                     "error": {
                       "type": "string",
                       "example": "No se puede confirmar ausencia para una reserva futura."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
+    "/reservas/{id}/estado/cancelada": {
+      "put": {
+        "summary": "Cancelar una reserva",
+        "description": "Cancelar una reserva",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la reserva",
+            "example": 1
+          }
+        ],
+        "operationId": "Cancelar reserva",
+        "responses": {
+          "200": {
+            "description": "Cancelación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al cancelar reserva",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "No se puede cancelar la reserva."
                     }
                   }
                 }
@@ -530,11 +542,11 @@
           "nombre"
         ]
       },
-      "Response201CrearUsuario": {
+      "Usuario": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
+            "type": "integer",
             "example": 1
           },
           "email": {
@@ -548,30 +560,6 @@
           "nombre": {
             "type": "string",
             "example": "juan perez"
-          }
-        }
-      },
-      "Response200TodosUsuarios": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "integer",
-              "example": 1
-            },
-            "email": {
-              "type": "string",
-              "example": "juan.perez@mail.com"
-            },
-            "username": {
-              "type": "string",
-              "example": "juanperez"
-            },
-            "nombre": {
-              "type": "string",
-              "example": "juan perez"
-            }
           }
         }
       },
@@ -597,7 +585,7 @@
           "precio"
         ]
       },
-      "Response201CrearActividad": {
+      "Actividad": {
         "type": "object",
         "properties": {
           "id": {
@@ -610,36 +598,12 @@
           },
           "participantes": {
             "type": "integer",
-            "example": "10"
+            "example": 10
           },
           "precio": {
-            "type": "float",
-            "example": "1000.0"
-          }
-        }
-      },
-      "Response200TodasActividades": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "integer",
-              "example": 1
-            },
-            "nombre": {
-              "type": "string",
-              "example": "Fútbol 5"
-            },
-            "participantes": {
-              "type": "integer",
-              "example": 10
-            },
-            "precio": {
-              "type": "number",
-              "format": "float",
-              "example": 1000.0
-            }
+            "type": "number",
+            "format": "float",
+            "example": 1000.0
           }
         }
       },
@@ -655,7 +619,7 @@
           "id_actividad"
         ]
       },
-      "Response201CrearCancha": {
+      "Cancha": {
         "type": "object",
         "properties": {
           "id": {
@@ -665,22 +629,6 @@
           "id_actividad": {
             "type": "integer",
             "example": 1
-          }
-        }
-      },
-      "Response200TodasCanchas": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "integer",
-              "example": 1
-            },
-            "id_actividad": {
-              "type": "integer",
-              "example": 1
-            }
           }
         }
       },
@@ -729,99 +677,6 @@
           "usuario_id"
         ]
       },
-      "Response201CrearReserva": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "example": 1
-          },
-          "id_actividad": {
-            "type": "integer",
-            "example": 1
-          },
-          "fecha": {
-            "type": "string",
-            "example": "09-11-2025"
-          },
-          "horario": {
-            "type": "string",
-            "example": "14:00"
-          },
-          "id_usuario": {
-            "type": "integer",
-            "example": 1
-          },
-          "id_cancha": {
-            "type": "integer",
-            "example": 1
-          }
-        }
-      },
-      "Response200TodasReservas": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "integer",
-              "example": 1
-            },
-            "id_actividad": {
-              "type": "integer",
-              "example": 1
-            },
-            "fecha": {
-              "type": "string",
-              "example": "09-11-2025"
-            },
-            "horario": {
-              "type": "string",
-              "example": "14:00"
-            },
-            "id_usuario": {
-              "type": "integer",
-              "example": 1
-            },
-            "id_cancha": {
-              "type": "integer",
-              "example": 1
-            }
-          }
-        }
-      },
-      "Response200ReservasUsuario": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "integer",
-              "example": 1
-            },
-            "id_actividad": {
-              "type": "integer",
-              "example": 1
-            },
-            "fecha": {
-              "type": "string",
-              "example": "09-11-2025"
-            },
-            "horario": {
-              "type": "string",
-              "example": "14:00"
-            },
-            "id_usuario": {
-              "type": "integer",
-              "example": 1
-            },
-            "id_cancha": {
-              "type": "integer",
-              "example": 1
-            }
-          }
-        }
-      },
       "RequestActualizarReserva": {
         "type": "object",
         "properties": {
@@ -835,7 +690,7 @@
           "estado"
         ]
       },
-      "Response200ConfirmarAusencia": {
+      "Reserva": {
         "type": "object",
         "properties": {
           "id": {
@@ -864,7 +719,7 @@
           },
           "estado": {
             "type": "string",
-            "example": "ausente"
+            "example": "confirmada"
           }
         }
       }
