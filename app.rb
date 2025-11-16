@@ -259,6 +259,7 @@ def obtener_mensaje_segun_excepcion(error)
     HorarioNoDisponibleError => 'El horario seleccionado no está disponible.',
     UsuarioNoEncontradoError => 'No se encontró el usuario especificado.',
     FechaReservaFuturaError => 'La fecha de la reserva es futura.',
-    NoEsPosibleConfirmarAusencia => 'No es posible confirmar la ausencia para esta reserva.'
+    NoEsPosibleConfirmarAusencia => 'No es posible confirmar la ausencia para esta reserva.',
+    UsuarioPenalizadoError => 'No es posible realizar la reserva por baja reputación.'
   }[error.class]
 end

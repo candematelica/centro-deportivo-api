@@ -167,9 +167,10 @@ describe CentroDeportivo do
       id_actividad = 999
       fecha = '09-01-2025'
       horario = '10:00'
-      usuario_id = 1
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
-      expect { centro_deportivo.reservar(id_actividad, fecha, horario, usuario_id) }.to raise_error(ActividadNoEncontradaError)
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      expect { centro_deportivo.reservar(id_actividad, fecha, horario, 1) }.to raise_error(ActividadNoEncontradaError)
     end
 
     it 'devuelve un error si el horario no está disponible' do
@@ -183,6 +184,7 @@ describe CentroDeportivo do
     end
 
     it 'devuelve un error si el horario no es válido' do
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(Usuario.new('agustin', 'Agustin', 'agustin123', 1))
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       expect { centro_deportivo.reservar(1, '09-01-2025', '07:00', 1) }.to raise_error(HorarioNoDisponibleError)
@@ -326,6 +328,18 @@ describe CentroDeportivo do
       resultado = centro_deportivo.obtener_usuario_por_username('testuser')
       expect(resultado).to eq(usuario)
     end
+  end
+
+  it 'lanza error si usuario tiene baja reputacion' do
+    usuario = Usuario.new('agustin', 'Agustin', 'agustin123', 1, 10, 7)
+    actividad = Actividad.new('Padel', 4, 1500.0, 1)
+    allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
+    allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+    allow(repositorio_actividades).to receive(:find).with(1)
+    allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+    allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00')
+                                                                             .and_return([])
+    expect { centro_deportivo.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(UsuarioPenalizadoError)
   end
 end
 # rubocop:enable RSpec/MultipleMemoizedHelpers

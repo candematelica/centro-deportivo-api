@@ -40,19 +40,22 @@ Dado('he cancelado anticipadamente {int} veces') do |asistencias_veces|
   end
 end
 
-Dado('he faltado {int} veces') do |asistencias_veces|
-  (1..asistencias_veces).each do |i|
+Dado('he faltado {int} veces') do |inasistencias_veces|
+  reservas_creadas = []
+  (1..inasistencias_veces).each do |i|
     horario = format('%02d:00', 10 + i)
     crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad[:id], horario)
+    reservas_creadas << @reserva[:id] # Guardar el ID de cada reserva creada
+  end
 
-    app.settings.provider_fecha.today = Date.new(2024, 7, 16)
-    put "/reservas/#{@reserva[:id]}/estado/ausente"
+  app.settings.provider_fecha.today = Date.new(2024, 7, 16)
+  reservas_creadas.each do |reserva_id|
+    put "/reservas/#{reserva_id}/estado/ausente"
     expect(last_response.status).to eq(200)
   end
 end
 
 Cuando('consulto mi reputación') do
-  # Dejamos pasar las reservas realizadas
   app.settings.provider_fecha.today = Date.new(2024, 7, 15)
 
   get "/usuarios/#{@usuario_id}"
@@ -80,21 +83,17 @@ Dado('un usuario con una reputación de {float} estrellas') do |reputacion|
   post '/actividades', { nombre: 'Futbol', participantes: 2, precio: 1000.0 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
   actividad = JSON.parse(last_response.body, symbolize_names: true)
-  # Calcular cuántas reservas ausentes necesitamos para obtener la reputación deseada
-  # reputacion = 5 - (ausencias / totales) * 5
-  # Si reputacion = 2.5, entonces ausencias/totales = 0.5, por lo que si totales = 10, ausencias = 5
+  
   total_reservas = 10
   reservas_ausentes = ((5 - reputacion) * total_reservas / 5).to_i
 
   app.settings.provider_fecha.today = Date.new(2024, 7, 10)
 
-  # Crear reservas
   (1..total_reservas).each do |i|
     horario = format('%02d:00', 8 + i)
     crear_cancha_y_reserva_para_usuario(@usuario_id, actividad[:id], horario)
   end
 
-  # Marcar algunas como ausentes
   app.settings.provider_fecha.today = Date.new(2024, 7, 16)
   reservas = app.settings.centro_deportivo.obtener_reservas_de_usuario(@usuario_id)
   (0...reservas_ausentes).each do |i|
@@ -114,4 +113,6 @@ end
 
 Entonces('obtiene un mensaje de error que me lo prohibe') do
   expect(last_response.status).to eq(400)
+  error_response = JSON.parse(last_response.body, symbolize_names: true)
+  expect(error_response[:error]).to eq('No es posible realizar la reserva por baja reputación.')
 end

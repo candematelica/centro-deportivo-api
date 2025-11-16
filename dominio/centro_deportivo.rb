@@ -5,6 +5,8 @@ class FechaReservaFuturaError < CentroDeportivoError; end
 class UsuarioNoEncontradoError < CentroDeportivoError; end
 class NoEsPosibleConfirmarAusencia < CentroDeportivoError; end
 
+class UsuarioPenalizadoError < CentroDeportivoError; end
+
 # rubocop:disable Metrics/ClassLength
 class CentroDeportivo
   HORA_APERTURA = 8
@@ -84,6 +86,7 @@ class CentroDeportivo
   end
 
   def reservar(actividad_id, fecha, horario, usuario_id)
+    verificar_reputacion_usuario(usuario_id)
     validar_reserva(actividad_id, fecha, horario)
     cancha_disponible_id = obtener_cancha_disponible(actividad_id, fecha, horario)
     crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_disponible_id)
@@ -207,6 +210,11 @@ class CentroDeportivo
         @repositorio_reservas.save(reserva)
       end
     end
+  end
+
+  def verificar_reputacion_usuario(usuario_id)
+    usuario = obtener_usuario(usuario_id)
+    raise UsuarioPenalizadoError if usuario.penalizado?
   end
 end
 # rubocop:enable Metrics/ClassLength
