@@ -618,7 +618,7 @@
       }
     },
     "/usuarios/{id_usuario}/despenalizar": {
-      "put": {
+      "post": {
         "summary": "Despenalizar un usuario",
         "description": "Despenalizar un usuario restableciendo su reputación",
         "parameters": [

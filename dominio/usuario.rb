@@ -38,6 +38,9 @@ class Usuario
 
   def incrementar_ausencia(fecha_actual)
     @reputacion_reservas_ausentes += 1
+    # esta validación es utilizada cuando un administrador despenaliza un usuario
+    # para evitar división por cero en el cálculo de reputación
+    @reputacion_reservas_totales += 1 if @reputacion_reservas_totales == 0
 
     @fin_penalizacion = fecha_actual + PENALIZACION_DURACION_DIAS if penalizado?
   end

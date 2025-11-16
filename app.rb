@@ -239,9 +239,9 @@ rescue CentroDeportivoError => e
   json({ error: mensaje })
 end
 
-put '/usuarios/:id_usuario/despenalizar' do
+post '/usuarios/:id_usuario/despenalizar' do
   id_usuario = params['id_usuario'].to_i
-  logger.debug("PUT /usuarios/#{id_usuario}/despenalizar: #{@params}")
+  logger.debug("POST /usuarios/#{id_usuario}/despenalizar: #{@params}")
 
   usuario_despenalizado = centro_deportivo.despenalizar_usuario(id_usuario)
 

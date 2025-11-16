@@ -219,6 +219,18 @@ class CentroDeportivo
     end
   end
 
+  def actualizar_estado_penalizacion_usuarios
+    fecha_actual = @proveedor_fecha.obtener_fecha_actual
+    usuarios = @repositorio_usuarios.all
+
+    usuarios.each do |usuario|
+      next unless usuario.penalizado? && usuario.fin_penalizacion <= fecha_actual
+
+      usuario.despenalizar
+      @repositorio_usuarios.save(usuario)
+    end
+  end
+
   def verificar_reputacion_usuario(usuario_id)
     usuario = obtener_usuario(usuario_id)
     raise UsuarioPenalizadoError if usuario.penalizado?
