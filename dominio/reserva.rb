@@ -3,12 +3,14 @@ class Reserva
   ESTADO_CONFIRMADA = 'confirmada'.freeze
   ESTADO_CANCELADA = 'cancelada'.freeze
   ESTADO_AUSENTE = 'ausente'.freeze
+  RESERVA_ABIERTA = 'abierta'.freeze
+  RESERVA_CERRADA = 'cerrada'.freeze
 
-  attr_accessor :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :actividad, :estado_actualizado_en
+  attr_accessor :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :actividad, :estado_actualizado_en, :tipo
   attr_reader :estado
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(actividad_id, fecha, horario, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
+  def initialize(actividad_id, fecha, horario, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil, tipo = RESERVA_CERRADA)
     @actividad_id = actividad_id
     @fecha = fecha
     @horario = horario
@@ -17,6 +19,7 @@ class Reserva
     @id = id
     @estado = estado
     @estado_actualizado_en = estado_actualizado_en
+    @tipo = tipo
   end
 
   def modificar_estado(nuevo_estado, estado_actualizado_en = Time.now)
