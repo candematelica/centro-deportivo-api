@@ -83,7 +83,7 @@ Dado('un usuario con una reputación de {float} estrellas') do |reputacion|
   post '/actividades', { nombre: 'Futbol', participantes: 2, precio: 1000.0 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
   actividad = JSON.parse(last_response.body, symbolize_names: true)
-  
+
   total_reservas = 10
   reservas_ausentes = ((5 - reputacion) * total_reservas / 5).to_i
 

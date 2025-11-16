@@ -616,6 +616,56 @@
           "reservas"
         ]
       }
+    },
+    "/usuarios/{id_usuario}/despenalizar": {
+      "put": {
+        "summary": "Despenalizar un usuario",
+        "description": "Despenalizar un usuario restableciendo su reputación",
+        "parameters": [
+          {
+            "name": "id_usuario",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID del usuario",
+            "example": 1
+          }
+        ],
+        "operationId": "Despenalizar usuario",
+        "responses": {
+          "200": {
+            "description": "Despenalización exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al despenalizar usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al despenalizar el usuario."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "usuarios"
+        ]
+      }
     }
   },
   "components": {

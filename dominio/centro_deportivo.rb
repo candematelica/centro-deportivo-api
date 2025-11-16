@@ -155,6 +155,13 @@ class CentroDeportivo
     raise UsuarioNoEncontradoError
   end
 
+  def despenalizar_usuario(id_usuario)
+    usuario = obtener_usuario(id_usuario)
+    usuario.despenalizar
+    @repositorio_usuarios.save(usuario)
+    usuario
+  end
+
   private
 
   def aumentar_reservas_totales(usuario_id)

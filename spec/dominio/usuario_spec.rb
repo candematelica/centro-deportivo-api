@@ -32,4 +32,13 @@ describe Usuario do
       expect(described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', 1, 7, 5).penalizado?).to be true
     end
   end
+
+  describe 'despenalizar' do
+    it 'despenaliza al usuario correctamente' do
+      usuario1 = described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', nil, 10, 4)
+      usuario1.despenalizar
+      expect(usuario1.reputacion).to eq(5)
+      expect(usuario1.penalizado?).to be(false)
+    end
+  end
 end

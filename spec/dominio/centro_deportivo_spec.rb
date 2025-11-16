@@ -341,5 +341,16 @@ describe CentroDeportivo do
                                                                              .and_return([])
     expect { centro_deportivo.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(UsuarioPenalizadoError)
   end
+
+  describe 'despenalizar_usuario' do
+    it 'despenaliza a un usuario y resetea su reputación' do
+      usuario = Usuario.new('agustin', 'Agustin', 'agustin123', 1, 10, 8, Date.new(2024, 12, 31))
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      expect(repositorio_usuarios).to receive(:save).with(usuario)
+      usuario_despenalizado = centro_deportivo.despenalizar_usuario(1)
+      expect(usuario_despenalizado.penalizado?).to be false
+      expect(usuario_despenalizado.fin_penalizacion).to be_nil
+    end
+  end
 end
 # rubocop:enable RSpec/MultipleMemoizedHelpers

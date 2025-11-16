@@ -30,6 +30,12 @@ class Usuario
     reputacion < REPUTACION_PENALIZACION
   end
 
+  def despenalizar
+    @reputacion_reservas_totales = 0
+    @reputacion_reservas_ausentes = 0
+    @fin_penalizacion = nil
+  end
+
   def incrementar_ausencia(fecha_actual)
     @reputacion_reservas_ausentes += 1
 

@@ -239,6 +239,20 @@ rescue CentroDeportivoError => e
   json({ error: mensaje })
 end
 
+put '/usuarios/:id_usuario/despenalizar' do
+  id_usuario = params['id_usuario'].to_i
+  logger.debug("PUT /usuarios/#{id_usuario}/despenalizar: #{@params}")
+
+  usuario_despenalizado = centro_deportivo.despenalizar_usuario(id_usuario)
+
+  status 200
+  UsuarioDto.from_usuario(usuario_despenalizado).to_json
+rescue CentroDeportivoError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al despenalizar el usuario.'
+  json({ error: mensaje })
+end
+
 put '/reservas/:id/estado/cancelada' do
   id_reserva = params['id'].to_i
   logger.debug("PUT /reservas/#{id_reserva}/estado/cancelada: #{@params}")
