@@ -34,11 +34,3 @@ Antecedentes:
     Dado un usuario con una reputación de 2.5 estrellas
     Cuando intenta reservar un turno
     Entonces obtiene un mensaje de error que me lo prohibe
-
-    @wip
-  Escenario: US10.2 - Re-habilitación de reservas para usuario penalizado luego de transcurrido el tiempo de bloqueo
-    Dado un usuario con una reputación de 2.5 estrellas
-    Y hoy es "03-11-2025" y son las "12:00"
-    Cuando transcurre el tiempo de penalización
-    Y quiere realizar una reserva para "Tenis" el día "17-12-2025" a las "15:00"
-    Entonces la reserva se realiza exitosamente
