@@ -16,7 +16,7 @@ def crear_cancha_y_reserva_para_usuario(usuario_id, id_actividad, horario)
   @reserva = JSON.parse(last_response.body, symbolize_names: true)
 end
 # rubocop:enable Metrics/AbcSize
-
+#
 Dado('que he asistido {int} veces') do |asistencias_veces|
   app.settings.provider_fecha.now = Time.parse('10:00')
 
@@ -72,10 +72,11 @@ Dado('que nunca he reservado') do
 end
 
 Dado('un usuario con una reputación de {float} estrellas') do |reputacion|
+  @nombre_usuario = 'testuser'
   post '/usuarios', {
     email: 'test@example.com',
     nombre: 'Test User',
-    username: 'testuser'
+    username: @nombre_usuario
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
   @usuario = JSON.parse(last_response.body, symbolize_names: true)
@@ -115,4 +116,29 @@ Entonces('obtiene un mensaje de error que me lo prohibe') do
   expect(last_response.status).to eq(400)
   error_response = JSON.parse(last_response.body, symbolize_names: true)
   expect(error_response[:error]).to eq('No es posible realizar la reserva por baja reputación.')
+end
+
+Cuando('transcurre el tiempo de penalización') do
+  fecha_actual = app.settings.provider_fecha.obtener_fecha_actual
+  app.settings.provider_fecha.today = fecha_actual + 30
+end
+
+Y('quiere realizar una reserva para {string} el día {string} a las {string}') do |actividad, fecha, horario|
+  post '/actividades', { nombre: actividad, participantes: 2, precio: 1000.0 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+  actividad = JSON.parse(last_response.body, symbolize_names: true)
+  @horario = horario
+  @fecha = Date.strptime(fecha, '%d-%m-%Y').to_s
+  post '/reservas', { actividad_id: actividad[:id],
+                      fecha: @fecha,
+                      horario: @horario,
+                      usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+end
+
+Entonces('la reserva se realiza exitosamente') do
+  puts last_response.body
+  expect(last_response.status).to eq(201)
+  reserva = JSON.parse(last_response.body, symbolize_names: true)
+  expect(reserva[:fecha]).to eq(@fecha)
+  expect(reserva[:horario]).to eq(@horario)
 end
