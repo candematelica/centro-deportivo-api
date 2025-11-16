@@ -29,3 +29,9 @@ Antecedentes:
     Dado que nunca he reservado
     Cuando consulto mi reputación
     Entonces obtengo una reputación de 5.0 estrellas
+@wip
+  Escenario: US10.1 - Bloqueo de reserva a usuario con baja reputación
+    Dado un usuario con una reputación de 2.5 estrellas
+    Cuando intenta reservar un turno
+    Entonces obtiene un mensaje de error que me lo prohibe
+

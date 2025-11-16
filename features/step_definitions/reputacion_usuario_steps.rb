@@ -67,3 +67,51 @@ end
 Dado('que nunca he reservado') do
   # Un usuario nuevo no tiene reservas
 end
+
+Dado('un usuario con una reputación de {float} estrellas') do |reputacion|
+  post '/usuarios', {
+    email: 'test@example.com',
+    nombre: 'Test User',
+    username: 'testuser'
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+  @usuario = JSON.parse(last_response.body, symbolize_names: true)
+  @usuario_id = @usuario[:id]
+  post '/actividades', { nombre: 'Futbol', participantes: 2, precio: 1000.0 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+  actividad = JSON.parse(last_response.body, symbolize_names: true)
+  # Calcular cuántas reservas ausentes necesitamos para obtener la reputación deseada
+  # reputacion = 5 - (ausencias / totales) * 5
+  # Si reputacion = 2.5, entonces ausencias/totales = 0.5, por lo que si totales = 10, ausencias = 5
+  total_reservas = 10
+  reservas_ausentes = ((5 - reputacion) * total_reservas / 5).to_i
+
+  app.settings.provider_fecha.today = Date.new(2024, 7, 10)
+
+  # Crear reservas
+  (1..total_reservas).each do |i|
+    horario = format('%02d:00', 8 + i)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, actividad[:id], horario)
+  end
+
+  # Marcar algunas como ausentes
+  app.settings.provider_fecha.today = Date.new(2024, 7, 16)
+  reservas = app.settings.centro_deportivo.obtener_reservas_de_usuario(@usuario_id)
+  (0...reservas_ausentes).each do |i|
+    put "/reservas/#{reservas[i].id}/estado/ausente"
+    expect(last_response.status).to eq(200)
+  end
+end
+
+Cuando('intenta reservar un turno') do
+  post '/reservas', {
+    usuario_id: @usuario_id,
+    fecha: '2024-07-20',
+    horario: '10:00',
+    actividad_id: 1
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+end
+
+Entonces('obtiene un mensaje de error que me lo prohibe') do
+  expect(last_response.status).to eq(400)
+end
