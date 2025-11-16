@@ -150,7 +150,7 @@ describe CentroDeportivo do
   end
 
   describe 'reservar' do
-    it 'realiza una reserva correctamente' do
+    it 'realiza una reserva cerrada correctamente' do
       usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       allow(repositorio_usuarios).to receive(:save)
@@ -159,8 +159,8 @@ describe CentroDeportivo do
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
       allow(repositorio_reservas).to receive(:save)
 
-      reserva = centro_deportivo.reservar(1, '09-01-2025', '10:00', 1)
-      expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1)
+      reserva = centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_CERRADA)
+      expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_CERRADA)
     end
 
     it 'devuelve un error si la actividad no existe' do
@@ -170,7 +170,7 @@ describe CentroDeportivo do
       usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
-      expect { centro_deportivo.reservar(id_actividad, fecha, horario, 1) }.to raise_error(ActividadNoEncontradaError)
+      expect { centro_deportivo.reservar(id_actividad, fecha, horario, 1, Reserva::RESERVA_CERRADA) }.to raise_error(ActividadNoEncontradaError)
     end
 
     it 'devuelve un error si el horario no está disponible' do
@@ -180,16 +180,29 @@ describe CentroDeportivo do
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025',
                                                                                      '10:00').and_return([Reserva.new(1, '09-01-2025', '10:00', 2, 1), Reserva.new(1, '09-01-2025', '10:00', 3, 2)])
-      expect { centro_deportivo.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(HorarioNoDisponibleError)
+      expect { centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
     end
 
     it 'devuelve un error si el horario no es válido' do
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(Usuario.new('agustin', 'Agustin', 'agustin123', 1))
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
-      expect { centro_deportivo.reservar(1, '09-01-2025', '07:00', 1) }.to raise_error(HorarioNoDisponibleError)
-      expect { centro_deportivo.reservar(1, '09-01-2025', '10:30', 1) }.to raise_error(HorarioNoDisponibleError)
-      expect { centro_deportivo.reservar(1, '09-01-2025', '23:00', 1) }.to raise_error(HorarioNoDisponibleError)
+      expect { centro_deportivo.reservar(1, '09-01-2025', '07:00', 1, Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
+      expect { centro_deportivo.reservar(1, '09-01-2025', '10:30', 1, Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
+      expect { centro_deportivo.reservar(1, '09-01-2025', '23:00', 1, Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
+    end
+
+    it 'realiza una reserva abierta correctamente' do
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_usuarios).to receive(:save)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
+      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
+      allow(repositorio_reservas).to receive(:save)
+
+      reserva = centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_ABIERTA)
+      expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_ABIERTA)
     end
   end
 
@@ -339,7 +352,7 @@ describe CentroDeportivo do
     allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
     allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00')
                                                                              .and_return([])
-    expect { centro_deportivo.reservar(1, '09-01-2025', '10:00', 1) }.to raise_error(UsuarioPenalizadoError)
+    expect { centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_CERRADA) }.to raise_error(UsuarioPenalizadoError)
   end
 
   describe 'despenalizar_usuario' do

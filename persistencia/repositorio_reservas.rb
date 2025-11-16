@@ -22,7 +22,7 @@ class RepositorioReservas < AbstractRepository
   protected
 
   def load_object(a_hash)
-    Reserva.new(a_hash[:actividad_id], a_hash[:fecha], a_hash[:horario], a_hash[:usuario_id], a_hash[:cancha_id], a_hash[:id], a_hash[:estado], a_hash[:estado_actualizado_en])
+    Reserva.new(a_hash[:actividad_id], a_hash[:fecha], a_hash[:horario], a_hash[:usuario_id], a_hash[:cancha_id], a_hash[:tipo_reserva], a_hash[:id], a_hash[:estado], a_hash[:estado_actualizado_en])
   end
 
   def changeset(reserva)
@@ -33,7 +33,8 @@ class RepositorioReservas < AbstractRepository
       usuario_id: reserva.usuario_id,
       cancha_id: reserva.cancha_id,
       estado: reserva.estado,
-      estado_actualizado_en: reserva.estado_actualizado_en
+      estado_actualizado_en: reserva.estado_actualizado_en,
+      tipo_reserva: reserva.tipo
     }
   end
 end

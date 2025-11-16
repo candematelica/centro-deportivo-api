@@ -10,7 +10,7 @@ class Reserva
   attr_reader :estado
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(actividad_id, fecha, horario, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil, tipo = RESERVA_CERRADA)
+  def initialize(actividad_id, fecha, horario, usuario_id, cancha_id, tipo = RESERVA_CERRADA, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
     @actividad_id = actividad_id
     @fecha = fecha
     @horario = horario

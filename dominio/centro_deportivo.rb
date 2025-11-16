@@ -6,6 +6,7 @@ class UsuarioNoEncontradoError < CentroDeportivoError; end
 class NoEsPosibleConfirmarAusencia < CentroDeportivoError; end
 
 class UsuarioPenalizadoError < CentroDeportivoError; end
+class ReservaYaConfirmadaError < CentroDeportivoError; end
 
 # rubocop:disable Metrics/ClassLength
 class CentroDeportivo
@@ -85,11 +86,11 @@ class CentroDeportivo
     horarios_disponibles
   end
 
-  def reservar(actividad_id, fecha, horario, usuario_id)
+  def reservar(actividad_id, fecha, horario, usuario_id, tipo_reserva)
     verificar_reputacion_usuario(usuario_id)
     validar_reserva(actividad_id, fecha, horario)
     cancha_disponible_id = obtener_cancha_disponible(actividad_id, fecha, horario)
-    crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_disponible_id)
+    crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_disponible_id, tipo_reserva)
   end
 
   def obtener_reservas
@@ -201,10 +202,22 @@ class CentroDeportivo
     (canchas_ids - reservas_confirmadas.map(&:cancha_id)).first
   end
 
-  def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id)
-    reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, cancha_id)
+  # rubocop:disable Metrics/ParameterLists
+  def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id, tipo)
+    reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, cancha_id, tipo)
     @repositorio_reservas.save(reserva)
     aumentar_reservas_totales(usuario_id)
+    reserva
+  end
+
+  # rubocop:enable Metrics/ParameterLists
+  def sumar_a_reserva_abierta(_actividad_id, reserva_id, usuario_id)
+    reserva = @repositorio_reservas.find(reserva_id)
+
+    raise ReservaYaConfirmadaError unless reserva.tipo == Reserva::RESERVA_ABIERTA
+
+    reserva.agregar_participante(usuario_id)
+    @repositorio_reservas.save(reserva)
     reserva
   end
 

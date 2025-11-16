@@ -184,7 +184,8 @@ post '/reservas' do
     @params[:actividad_id],
     @params[:fecha],
     @params[:horario],
-    @params[:usuario_id]
+    @params[:usuario_id],
+    Reserva::RESERVA_CERRADA # cambiar
   )
   status 201
   ReservaDto.from_reserva(reserva).to_json
