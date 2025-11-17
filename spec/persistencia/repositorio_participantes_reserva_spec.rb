@@ -1,5 +1,5 @@
 require 'integration_helper'
-require_relative '../../dominio/usuario'
+require_relative '../../dominio/participantes_reserva'
 require_relative '../../persistencia/repositorio_participantes_reserva'
 
 describe RepositorioParticipantesReserva, integration: true do
