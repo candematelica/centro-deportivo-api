@@ -129,7 +129,7 @@ class CentroDeportivo
 
   def confirmar_ausencia(reserva_id)
     reserva = @repositorio_reservas.find(reserva_id)
-    raise FechaReservaFuturaError if reserva.fecha > @proveedor_fecha.obtener_fecha_actual
+    raise FechaReservaFuturaError if reserva.turno.fecha > @proveedor_fecha.obtener_fecha_actual
     raise NoEsPosibleConfirmarAusencia unless reserva.estado == Reserva::ESTADO_CONFIRMADA || reserva.estado == Reserva::ESTADO_ASISTIDA
 
     reserva.modificar_estado(Reserva::ESTADO_AUSENTE)
@@ -220,7 +220,8 @@ class CentroDeportivo
   end
 
   def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id, tipo)
-    reserva = Reserva.new(actividad_id, fecha, horario, usuario_id, cancha_id, tipo)
+    turno = Turno.new(horario, fecha)
+    reserva = Reserva.new(actividad_id, turno, usuario_id, cancha_id, tipo)
     @repositorio_reservas.save(reserva)
     aumentar_reservas_totales(usuario_id)
     agregar_participante_a_reserva(reserva.id, usuario_id)
@@ -262,8 +263,8 @@ class CentroDeportivo
     fecha_actual = @proveedor_fecha.obtener_fecha_actual
 
     reservas.each do |reserva|
-      if reserva.estado == Reserva::ESTADO_CONFIRMADA && reserva.fecha < fecha_actual
-        reserva.modificar_estado(Reserva::ESTADO_ASISTIDA, reserva.fecha)
+      if reserva.estado == Reserva::ESTADO_CONFIRMADA && reserva.turno.fecha < fecha_actual
+        reserva.modificar_estado(Reserva::ESTADO_ASISTIDA, reserva.turno.fecha)
         @repositorio_reservas.save(reserva)
       end
     end

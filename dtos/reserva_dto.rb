@@ -21,8 +21,8 @@ class ReservaDto
     new(
       reserva.id,
       reserva.actividad_id,
-      reserva.fecha,
-      reserva.horario,
+      reserva.turno.fecha,
+      reserva.turno.horario,
       reserva.usuario_id,
       reserva.cancha_id,
       reserva.tipo,

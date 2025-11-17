@@ -1,4 +1,5 @@
 require_relative './abstract_repository'
+require_relative '../dominio/turno'
 
 class RepositorioReservas < AbstractRepository
   self.table_name = :reservas
@@ -27,14 +28,15 @@ class RepositorioReservas < AbstractRepository
   protected
 
   def load_object(a_hash)
-    Reserva.new(a_hash[:actividad_id], a_hash[:fecha], a_hash[:horario], a_hash[:usuario_id], a_hash[:cancha_id], a_hash[:tipo_reserva], a_hash[:id], a_hash[:estado], a_hash[:estado_actualizado_en])
+    Reserva.new(a_hash[:actividad_id], Turno.new(a_hash[:horario], a_hash[:fecha]), a_hash[:usuario_id], a_hash[:cancha_id], a_hash[:tipo_reserva], a_hash[:id], a_hash[:estado],
+                a_hash[:estado_actualizado_en])
   end
 
   def changeset(reserva)
     {
       actividad_id: reserva.actividad_id,
-      fecha: reserva.fecha,
-      horario: reserva.horario,
+      fecha: reserva.turno.fecha,
+      horario: reserva.turno.horario,
       usuario_id: reserva.usuario_id,
       cancha_id: reserva.cancha_id,
       estado: reserva.estado,

@@ -3,6 +3,7 @@ require_relative '../../dominio/centro_deportivo'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/actividad'
 require_relative '../../dominio/reserva'
+require_relative '../../dominio/turno'
 require_relative '../../proveedor/proveedor_fecha'
 
 # rubocop:disable RSpec/MultipleMemoizedHelpers
@@ -103,9 +104,9 @@ describe CentroDeportivo do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
 
-      reservas = [Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '10:00', 1, 1),
-                  Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '11:00', 1, 1),
-                  Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '15:00', 1, 1)]
+      reservas = [Reserva.new(1, Turno.new('10:00', proveedor_fecha.obtener_fecha_actual), 1, 1),
+                  Reserva.new(1, Turno.new('11:00', proveedor_fecha.obtener_fecha_actual), 1, 1),
+                  Reserva.new(1, Turno.new('15:00', proveedor_fecha.obtener_fecha_actual), 1, 1)]
 
       allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids)
         .with([1], proveedor_fecha.obtener_fecha_actual).and_return(reservas)
@@ -119,9 +120,9 @@ describe CentroDeportivo do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1), Cancha.new(1, 2)])
 
-      reservas = [Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '10:00', 1, 1),
-                  Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '10:00', 2, 2),
-                  Reserva.new(1, proveedor_fecha.obtener_fecha_actual, '15:00', 1, 1)]
+      reservas = [Reserva.new(1, Turno.new('10:00', proveedor_fecha.obtener_fecha_actual), 1, 1),
+                  Reserva.new(1, Turno.new('10:00', proveedor_fecha.obtener_fecha_actual), 2, 2),
+                  Reserva.new(1, Turno.new('15:00', proveedor_fecha.obtener_fecha_actual), 1, 1)]
 
       allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids)
         .with([1, 2], proveedor_fecha.obtener_fecha_actual).and_return(reservas)
@@ -213,8 +214,8 @@ describe CentroDeportivo do
   describe 'obtener_reservas' do
     it 'devuelve todas las reservas' do
       proveedor_fecha.today = Date.new(2025, 1, 1)
-      reserva1 = Reserva.new(1, Date.new(2025, 1, 9), '10:00', 1, 1)
-      reserva2 = Reserva.new(2, Date.new(2025, 1, 10), '11:00', 2, 2)
+      reserva1 = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
+      reserva2 = Reserva.new(2, Turno.new('11:00', Date.new(2025, 1, 10)), 2, 2)
       allow(repositorio_reservas).to receive(:all).and_return([reserva1, reserva2])
       reservas = centro_deportivo.obtener_reservas
       expect(reservas).to contain_exactly(reserva1, reserva2)
@@ -224,8 +225,8 @@ describe CentroDeportivo do
   describe 'obtener_reservas_de_usuario' do
     it 'devuelve las reservas de un usuario específico' do
       proveedor_fecha.today = Date.new(2025, 1, 1)
-      reserva1 = Reserva.new(1, Date.new(2025, 1, 9), '10:00', 1, 1)
-      reserva2 = Reserva.new(1, Date.new(2025, 1, 10), '11:00', 1, 2)
+      reserva1 = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
+      reserva2 = Reserva.new(1, Turno.new('11:00', Date.new(2025, 1, 10)), 1, 2)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva1, reserva2])
       reservas = centro_deportivo.obtener_reservas_de_usuario(1)
@@ -235,8 +236,8 @@ describe CentroDeportivo do
     it 'obtiene el estado actualizado de asistencia de las reservas pasadas' do
       proveedor_fecha.today = Date.new(2025, 1, 11)
 
-      reserva_asistida = Reserva.new(1, Date.new(2025, 1, 10), '10:00', 1, 1)
-      reserva_confirmada = Reserva.new(1, Date.new(2025, 1, 12), '11:00', 1, 2)
+      reserva_asistida = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 10)), 1, 1)
+      reserva_confirmada = Reserva.new(1, Turno.new('11:00', Date.new(2025, 1, 12)), 1, 2)
 
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva_asistida, reserva_confirmada])
@@ -251,7 +252,7 @@ describe CentroDeportivo do
 
   describe 'actualizar_reserva' do
     it 'actualiza el estado de una reserva existente' do
-      reserva = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
+      reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
 
       expect(repositorio_reservas).to receive(:save).with(reserva)
@@ -264,7 +265,7 @@ describe CentroDeportivo do
     it 'confirma la inasistencia de una reserva' do
       proveedor_fecha.today = Date.new(2025, 11, 2)
       usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
-      reserva = Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1)
+      reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 1)), 1, 1)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       allow(repositorio_usuarios).to receive(:save)
@@ -276,7 +277,7 @@ describe CentroDeportivo do
 
     it 'lanza un error si la fecha de la reserva aun no ha pasado' do
       proveedor_fecha.today = Date.new(2024, 11, 1)
-      reserva = Reserva.new(1, Date.new(2024, 11, 2), '10:00', 1, 1)
+      reserva = Reserva.new(1, Turno.new('10:00', Date.new(2024, 11, 2)), 1, 1)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
 
       expect { centro_deportivo.confirmar_ausencia(1) }.to raise_error(FechaReservaFuturaError)
@@ -286,7 +287,7 @@ describe CentroDeportivo do
       proveedor_fecha.today = Date.new(2025, 11, 2)
       usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1, 10, 7)
 
-      allow(repositorio_reservas).to receive(:find).with(1).and_return(Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1))
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 1)), 1, 1))
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       allow(repositorio_usuarios).to receive(:save)
       allow(repositorio_reservas).to receive(:save)
@@ -297,7 +298,7 @@ describe CentroDeportivo do
 
     it 'lanza un error si la reserva está en estado ausente' do
       proveedor_fecha.today = Date.new(2025, 11, 2)
-      reserva = Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1)
+      reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 1)), 1, 1)
       reserva.modificar_estado(Reserva::ESTADO_AUSENTE)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
 
@@ -306,7 +307,7 @@ describe CentroDeportivo do
 
     it 'lanza un error si la reserva está en estado cancelada' do
       proveedor_fecha.today = Date.new(2025, 11, 2)
-      reserva = Reserva.new(1, Date.new(2025, 1, 1), '10:00', 1, 1)
+      reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 1)), 1, 1)
       reserva.modificar_estado(Reserva::ESTADO_CANCELADA)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
 
@@ -325,7 +326,7 @@ describe CentroDeportivo do
 
   describe 'cancelar_reserva' do
     it 'cancela una reserva existente' do
-      reserva = Reserva.new(1, '09-01-2025', '10:00', 1, 1)
+      reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
       expect(repositorio_reservas).to receive(:save).with(reserva)
       centro_deportivo.cancelar_reserva(1)
@@ -373,8 +374,8 @@ describe CentroDeportivo do
   describe 'obtener_reservas_abiertas' do
     it 'devuelve las reservas abiertas para una actividad específica' do
       actividad = Actividad.new('Tenis', 2, 1000.0, 1)
-      reserva1 = Reserva.new(1, Date.new(2025, 1, 9), '10:00', 1, 1, Reserva::RESERVA_ABIERTA)
-      reserva2 = Reserva.new(1, Date.new(2025, 1, 10), '11:00', 2, 1, Reserva::RESERVA_ABIERTA)
+      reserva1 = Reserva.new(1,  Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1, Reserva::RESERVA_ABIERTA)
+      reserva2 = Reserva.new(1, Turno.new('11:00', Date.new(2025, 1, 10)), 2, 1, Reserva::RESERVA_ABIERTA)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
       allow(repositorio_reservas).to receive(:find_by_actividad_id).with(1).and_return([reserva1, reserva2])
       reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(1)
