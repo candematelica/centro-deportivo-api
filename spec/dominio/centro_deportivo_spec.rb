@@ -162,7 +162,6 @@ describe CentroDeportivo do
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
       allow(repositorio_reservas).to receive(:save)
       allow(repositorio_participante_reserva).to receive(:save)
-
       reserva = centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_CERRADA)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_CERRADA)
     end
