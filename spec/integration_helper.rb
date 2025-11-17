@@ -17,5 +17,6 @@ RSpec.configure do |config|
     RepositorioActividades.new.delete_all
     RepositorioCanchas.new.delete_all
     RepositorioReservas.new.delete_all
+    RepositorioReservasRecurrentes.new.delete_all
   end
 end
