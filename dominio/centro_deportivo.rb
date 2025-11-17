@@ -169,6 +169,17 @@ class CentroDeportivo
     usuario
   end
 
+  def obtener_reservas_abiertas(actividad_id)
+    validar_actividad_existente(actividad_id)
+    reservas_abiertas = @repositorio_reservas.find_by_actividad_id(actividad_id)
+    reservas = []
+    reservas_abiertas.each do |reserva|
+      reserva.tipo == Reserva::RESERVA_ABIERTA &&
+        reserva.estado == Reserva::ESTADO_PENDIENTE
+      reservas << reserva
+    end
+  end
+
   private
 
   def aumentar_reservas_totales(usuario_id)

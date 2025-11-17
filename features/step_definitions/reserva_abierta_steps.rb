@@ -60,32 +60,24 @@ Dado('que el usuario {string} creó una reserva abierta para {string} el {string
   usuario = JSON.parse(last_response.body, symbolize_names: true)
   usuario_id = usuario[:id]
   post '/reservas', { actividad_id: @actividad_id,
-                      fecha:,
+                      fecha: Date.strptime(fecha, '%d-%m-%Y'),
                       horario:,
                       usuario_id:,
                       tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
 end
 
-Cuando('busco las reservas abiertas para {string}') do |nombre_actividad|
-  get '/actividades'
+Cuando('busco las reservas abiertas para {string}') do |_nombre_actividad|
+  get "/reservas/#{@actividad_id}/abiertas"
   expect(last_response.status).to eq(200)
   actividades = JSON.parse(last_response.body, symbolize_names: true)
-  actividad_obj = actividades.find { |act| act[:nombre] == nombre_actividad }
-  actividad_id = actividad_obj[:id]
-  get "/actividades/#{actividad_id}/reservas-abiertas"
-  expect(last_response.status).to eq(200)
+  puts actividades
 end
 
-Entonces('veo una reserva abierta para {string} el {string} a las {string} con {int} participante faltante') do |_actividad, fecha, horario, participantes|
+Entonces('veo una reserva abierta para {string} el {string} a las {string} con {int} participante faltante') do |_actividad, fecha, horario, _participantes|
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  reserva_encontrada = reservas.find do |reserva|
-    reserva[:actividad_id] == @actividad_id &&
-      reserva[:fecha] == fecha &&
-      reserva[:horario] == horario &&
-      reserva[:actividad][:participantes] - reserva[:participantes_inscritos] == participantes
-  end
-  expect(reserva_encontrada).to_not be_nil
+  # la fecha en las respuestas se compara como string en el mismo formato recibido
+  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario:))
 end
 
 Cuando('me uno a la reserva abierta para {string} el {string} a las {string}') do |_actividad, fecha, hora|

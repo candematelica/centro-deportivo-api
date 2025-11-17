@@ -5,6 +5,7 @@ class Reserva
   ESTADO_AUSENTE = 'ausente'.freeze
   RESERVA_ABIERTA = 'abierta'.freeze
   RESERVA_CERRADA = 'cerrada'.freeze
+  ESTADO_PENDIENTE = 'pendiente'.freeze
 
   attr_accessor :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :actividad, :estado_actualizado_en, :tipo
   attr_reader :estado

@@ -269,6 +269,20 @@ rescue CentroDeportivoError => e
   json({ error: mensaje })
 end
 
+get '/reservas/:actividad_id/abiertas' do
+  actividad_id = params[:actividad_id].to_i
+  logger.debug("GET /reservas/#{actividad_id}/abiertas: #{@params}")
+  reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad_id)
+  respuesta = []
+  reservas_abiertas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
+  status 200
+  json(respuesta)
+rescue CentroDeportivoError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener reservas abiertas.'
+  json({ error: mensaje })
+end
+
 def obtener_mensaje_segun_excepcion(error)
   {
     ActividadNoEncontradaError => 'No se encontró la actividad especificada.',

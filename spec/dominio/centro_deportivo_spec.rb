@@ -369,5 +369,17 @@ describe CentroDeportivo do
       expect(usuario_despenalizado.fin_penalizacion).to be_nil
     end
   end
+
+  describe 'obtener_reservas_abiertas' do
+    it 'devuelve las reservas abiertas para una actividad específica' do
+      actividad = Actividad.new('Tenis', 2, 1000.0, 1)
+      reserva1 = Reserva.new(1, Date.new(2025, 1, 9), '10:00', 1, 1, Reserva::RESERVA_ABIERTA)
+      reserva2 = Reserva.new(1, Date.new(2025, 1, 10), '11:00', 2, 1, Reserva::RESERVA_ABIERTA)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
+      allow(repositorio_reservas).to receive(:find_by_actividad_id).with(1).and_return([reserva1, reserva2])
+      reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(1)
+      expect(reservas_abiertas).to contain_exactly(reserva1, reserva2)
+    end
+  end
 end
 # rubocop:enable RSpec/MultipleMemoizedHelpers

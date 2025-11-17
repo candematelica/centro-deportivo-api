@@ -15,7 +15,6 @@ Característica: Reserva abierta de cancha
     Entonces se crea la reserva abierta exitosamente
     Y puedo ver la reserva abierta para "Tenis" el "09-11-2025" a las "15:00" en mis reservas
 
-  @wip
   Escenario: US13.2 - Búsqueda de reservas abiertas
     Dado que el usuario "agus" creó una reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
     Cuando busco las reservas abiertas para "Tenis"
