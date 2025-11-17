@@ -1,10 +1,10 @@
 class ReservaRecurrenteDto
-  attr_accessor :id, :usuario_id, :actividad_id, :dia_semana, :horario
+  attr_accessor :id, :usuario, :actividad, :dia_semana, :horario
 
-  def initialize(id:, usuario_id:, actividad_id:, dia_semana:, horario:)
+  def initialize(id:, usuario:, actividad:, dia_semana:, horario:)
     @id = id
-    @usuario_id = usuario_id
-    @actividad_id = actividad_id
+    @usuario = usuario
+    @actividad = actividad
     @dia_semana = dia_semana
     @horario = horario
   end
@@ -12,8 +12,8 @@ class ReservaRecurrenteDto
   def as_json(*_args)
     {
       id: @id,
-      usuario_id: @usuario_id,
-      actividad_id: @actividad_id,
+      usuario: @usuario,
+      actividad: @actividad,
       dia_semana: @dia_semana,
       horario: @horario
     }
@@ -26,8 +26,8 @@ class ReservaRecurrenteDto
   def self.from_reserva_recurrente(reserva_recurrente)
     new(
       id: reserva_recurrente.id,
-      usuario_id: reserva_recurrente.usuario_id,
-      actividad_id: reserva_recurrente.actividad_id,
+      usuario: UsuarioDto.from_usuario(reserva_recurrente.usuario),
+      actividad: ActividadDto.from_actividad(reserva_recurrente.actividad),
       dia_semana: reserva_recurrente.dia_semana,
       horario: reserva_recurrente.horario
     )

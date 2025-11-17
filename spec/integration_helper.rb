@@ -13,10 +13,19 @@ RSpec.configure do |config|
   end
 
   config.after :each do
-    RepositorioUsuarios.new.delete_all
-    RepositorioActividades.new.delete_all
-    RepositorioCanchas.new.delete_all
-    RepositorioReservas.new.delete_all
-    RepositorioReservasRecurrentes.new.delete_all
+    repositorio_usuarios = RepositorioUsuarios.new
+    repositorio_usuarios.delete_all
+
+    repositorio_actividades = RepositorioActividades.new
+    repositorio_actividades.delete_all
+
+    repositorio_canchas = RepositorioCanchas.new
+    repositorio_canchas.delete_all
+
+    repositorio_reservas = RepositorioReservas.new
+    repositorio_reservas.delete_all
+
+    repositorio_reservas_recurrentes = RepositorioReservasRecurrentes.new(repositorio_usuarios, repositorio_actividades)
+    repositorio_reservas_recurrentes.delete_all
   end
 end

@@ -3,12 +3,26 @@ require_relative '../../dominio/reserva_recurrente'
 require_relative '../../persistencia/repositorio_reservas_recurrentes'
 
 describe RepositorioReservasRecurrentes, integration: true do
-  let(:repositorio) { described_class.new }
+  let(:repositorio_usuarios) { RepositorioUsuarios.new }
+  let(:usuario) do
+    usuario = instance_double('Usuario', id: 1)
+    allow(usuario).to receive(:id).and_return(1)
+    allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+    usuario
+  end
+  let(:repositorio_actividades) { RepositorioActividades.new }
+  let(:actividad) do
+    actividad = instance_double('Actividad', id: 1)
+    allow(actividad).to receive(:id).and_return(1)
+    allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
+    actividad
+  end
+  let(:repositorio) { described_class.new(repositorio_usuarios, repositorio_actividades) }
 
   it 'deberia guardar y asignar id si la reserva recurrente es nueva' do
     reserva_recurrente = ReservaRecurrente.new(
-      usuario_id: 1,
-      actividad_id: 1,
+      usuario:,
+      actividad:,
       dia_semana: ReservaRecurrente::DIA_LUNES,
       horario: '18:00',
       cancha_id: 1
@@ -20,15 +34,15 @@ describe RepositorioReservasRecurrentes, integration: true do
   describe 'find_by_usuario' do
     it 'deberia recuperar las reservas recurrentes por usuario_id' do # rubocop:disable RSpec/ExampleLength
       repositorio.save(ReservaRecurrente.new(
-                         usuario_id: 1,
-                         actividad_id: 1,
+                         usuario:,
+                         actividad:,
                          dia_semana: ReservaRecurrente::DIA_LUNES,
                          horario: '15:00',
                          cancha_id: 1
                        ))
       repositorio.save(ReservaRecurrente.new(
-                         usuario_id: 1,
-                         actividad_id: 2,
+                         usuario:,
+                         actividad:,
                          dia_semana: ReservaRecurrente::DIA_MARTES,
                          horario: '16:00',
                          cancha_id: 2

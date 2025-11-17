@@ -16,13 +16,13 @@ class ReservaRecurrente
     DIA_DOMINGO
   ].freeze
 
-  attr_reader :usuario_id, :actividad_id, :dia_semana, :horario, :cancha_id
+  attr_reader :usuario, :actividad, :dia_semana, :horario, :cancha_id
   attr_accessor :id, :created_on, :updated_on
 
-  def initialize(usuario_id:, actividad_id:, dia_semana:, horario:, cancha_id:, id: nil, created_on: nil, updated_on: nil) # rubocop:disable Metrics/ParameterLists
+  def initialize(usuario:, actividad:, dia_semana:, horario:, cancha_id:)
     @id = id
-    @usuario_id = usuario_id
-    @actividad_id = actividad_id
+    @usuario = usuario
+    @actividad = actividad
     @dia_semana = dia_semana
     @horario = horario
     @cancha_id = cancha_id

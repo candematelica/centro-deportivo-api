@@ -4,20 +4,22 @@ require_relative '../../dominio/reserva_recurrente'
 describe ObtenerReservasRecurrentesDeUsuario do
   let(:reservas_recurrentes_repo) { instance_double('RepositorioReservasRecurrentes') }
   let(:caso_de_uso) { described_class.new(reservas_recurrentes_repo) }
+  let(:usuario) { instance_double('Usuario', id: 1) }
+  let(:actividad) { instance_double('Actividad', id: 1) }
 
   describe '#ejecutar' do
     it 'obtiene todas las reservas recurrentes de un usuario' do # rubocop:disable RSpec/ExampleLength
       reserva1 = instance_double('ReservaRecurrente',
                                  id: 1,
-                                 usuario_id: 1,
-                                 actividad_id: 1,
+                                 usuario:,
+                                 actividad:,
                                  dia_semana: ReservaRecurrente::DIA_LUNES,
                                  horario: '15:00',
                                  cancha_id: 1)
       reserva2 = instance_double('ReservaRecurrente',
                                  id: 2,
-                                 usuario_id: 1,
-                                 actividad_id: 2,
+                                 usuario:,
+                                 actividad:,
                                  dia_semana: ReservaRecurrente::DIA_MARTES,
                                  horario: '16:00',
                                  cancha_id: 2)

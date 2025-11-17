@@ -36,7 +36,7 @@ end
 Entonces('veo la reserva recurrente para {string} los {string} a las {string} con próxima fecha {string}') do |nombre_actividad, dia, horario, _proxima_fecha|
   actividad = buscar_actividad_por_nombre(nombre_actividad)
   reserva_recurrente = JSON.parse(last_response.body).find do |rr|
-    rr['dia_semana'] == obtener_dia_id_interno(dia) && rr['horario'] == horario && rr['actividad_id'] == actividad.id
+    rr['dia_semana'] == obtener_dia_id_interno(dia) && rr['horario'] == horario && rr['actividad']['id'] == actividad.id
   end
 
   expect(reserva_recurrente).not_to be_nil

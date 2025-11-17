@@ -15,7 +15,7 @@ Dir[File.join(__dir__, 'casos_de_uso', '*.rb')].each { |file| require file }
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
 
-configure do
+configure do # rubocop:disable Metrics/BlockLength
   customer_logger = Configuration.logger
   DB = Configuration.db # rubocop:disable  Lint/ConstantDefinitionInBlock
   DB.loggers << customer_logger
@@ -28,23 +28,27 @@ configure do
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
   set :repositorio_usuarios, RepositorioUsuarios.new
-  set :repositorion_reservas_recurrentes, RepositorioReservasRecurrentes.new
+  set :repositorio_reservas_recurrentes, RepositorioReservasRecurrentes.new(
+    settings.repositorio_usuarios,
+    settings.repositorio_actividades
+  )
 
   # Setup CentroDeportivo + Casos de Uso
   set :centro_deportivo, CentroDeportivo.new(
-    RepositorioUsuarios.new,
-    RepositorioActividades.new,
+    settings.repositorio_usuarios,
+    settings.repositorio_actividades,
     RepositorioCanchas.new,
     settings.provider_fecha,
     RepositorioReservas.new,
     RepositorioParticipanteReserva.new
   )
   set :crear_reserva_recurrente, CrearReservaRecurrente.new(settings.provider_fecha,
-                                                            settings.repositorion_reservas_recurrentes,
-                                                            settings.repositorio_actividades)
+                                                            settings.repositorio_reservas_recurrentes,
+                                                            settings.repositorio_actividades,
+                                                            settings.repositorio_usuarios)
 
   set :obtener_reservas_recurrentes_de_usuario, ObtenerReservasRecurrentesDeUsuario.new(
-    settings.repositorion_reservas_recurrentes
+    settings.repositorio_reservas_recurrentes
   )
 end
 
