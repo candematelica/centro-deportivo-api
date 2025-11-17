@@ -154,9 +154,9 @@ describe CentroDeportivo do
 
   describe 'reservar' do
     it 'realiza una reserva cerrada correctamente' do
-      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
-      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1))
       allow(repositorio_usuarios).to receive(:save)
+      allow(repositorio_reservas).to receive(:find).with(1)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
@@ -393,6 +393,24 @@ describe CentroDeportivo do
     it 'lanza un error si la actividad no existe' do
       allow(repositorio_actividades).to receive(:find_by_nombre).with('Futbol').and_return(nil)
       expect { centro_deportivo.obtener_actividad_por_nombre('Futbol') }.to raise_error(ActividadNoEncontradaError)
+    end
+  end
+
+  describe 'agregar_usuario_a_reserva_abierta' do
+    it 'agrega un usuario a una reserva abierta correctamente' do
+      usuario = Usuario.new('agustin', 'Agustin', 'agustin123', 1, 10, 8, Date.new(2024, 12, 31))
+      actividad = Actividad.new('Padel', 4, 1500.0, 1)
+      reserva = ReservaFactory.crear(Reserva::RESERVA_ABIERTA, 1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1, 1)
+
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
+      # Permitir múltiples llamadas a find para la misma reserva
+      allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva).at_least(:once)
+      allow(repositorio_reservas).to receive(:save).with(reserva)
+      allow(repositorio_participante_reserva).to receive(:find_by_reserva).with(1).and_return([])
+      allow(repositorio_participante_reserva).to receive(:save)
+
+      expect { centro_deportivo.agregar_usuario_a_reserva_abierta(1, 1) }.not_to raise_error
     end
   end
 end

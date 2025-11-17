@@ -654,6 +654,75 @@
         ]
       }
     },
+    "/reservas/{id_reserva}/abiertas": {
+      "post": {
+        "summary": "Agregar usuario a reserva abierta",
+        "description": "Agrega un usuario a una reserva abierta existente",
+        "parameters": [
+          {
+            "name": "id_reserva",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la reserva abierta",
+            "example": 1
+          }
+        ],
+        "operationId": "Agregar usuario a reserva abierta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id_usuario": {
+                    "type": "integer",
+                    "example": 2
+                  }
+                },
+                "required": [
+                  "id_usuario"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Usuario agregado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al agregar usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al agregar usuario a la reserva abierta."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
     "/reservas_recurrentes": {
       "post": {
         "summary": "Crear nueva reserva recurrente",

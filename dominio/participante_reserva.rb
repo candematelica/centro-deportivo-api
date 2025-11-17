@@ -1,9 +1,9 @@
 class ParticipanteReserva
-  attr_accessor :reserva_id, :participantes_id, :id, :created_on, :updated_on
+  attr_accessor :reserva, :participante, :id, :created_on, :updated_on
 
-  def initialize(id = nil, reserva_id:, participantes_id:)
+  def initialize(id = nil, reserva:, participante:)
     @id = id
-    @reserva_id = reserva_id
-    @participantes_id = participantes_id
+    @reserva = reserva
+    @participante = participante
   end
 end

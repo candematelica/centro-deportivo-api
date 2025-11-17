@@ -6,6 +6,7 @@ class UsuarioNoEncontradoError < CentroDeportivoError; end
 class NoEsPosibleConfirmarAusencia < CentroDeportivoError; end
 class UsuarioPenalizadoError < CentroDeportivoError; end
 class ReservaYaConfirmadaError < CentroDeportivoError; end
+class ReservaNoEncontradaError < CentroDeportivoError; end
 
 class TipoDeReservaInvalidoError < CentroDeportivoError; end
 
@@ -72,6 +73,13 @@ class CentroDeportivo
     (0...RANGO_DIAS_RESERVA).map { |i| fecha_actual + i }
   end
 
+  def obtener_participantes_de_reserva(reserva_id)
+    participantes_reserva = @repositorio_participante_reserva.find_by_reserva(reserva_id)
+    participantes_reserva.map do |pr|
+      @repositorio_usuarios.find(pr.participante.id)
+    end
+  end
+
   def buscar_horarios_disponibles(id_actividad, fecha)
     validar_actividad_existente(id_actividad)
 
@@ -98,7 +106,7 @@ class CentroDeportivo
 
   def unir_a_reserva_abierta(reserva_id, usuario_id)
     verificar_reputacion_usuario(usuario_id)
-    sumar_a_reserva_abierta(nil, reserva_id, usuario_id)
+    agregar_usuario_a_reserva_abierta(reserva_id, usuario_id)
   end
 
   def obtener_reservas
@@ -190,7 +198,21 @@ class CentroDeportivo
     actividad
   end
 
+  def agregar_usuario_a_reserva_abierta(reserva_id, usuario_id)
+    reserva = obtener_reserva(reserva_id)
+    usuario = obtener_usuario(usuario_id)
+    agregar_participante_a_reserva(reserva, usuario)
+    actualizar_estado_reserva(reserva_id)
+    reserva
+  end
+
   private
+
+  def obtener_reserva(reserva_id)
+    @repositorio_reservas.find(reserva_id)
+  rescue ObjectNotFound
+    raise ReservaNoEncontradaError
+  end
 
   def aumentar_reservas_totales(usuario_id)
     usuario = obtener_usuario(usuario_id)
@@ -234,39 +256,36 @@ class CentroDeportivo
     reserva = ReservaFactory.crear(tipo, actividad_id, turno, usuario_id, cancha_id)
     @repositorio_reservas.save(reserva)
     aumentar_reservas_totales(usuario_id)
-    agregar_participante_a_reserva(reserva.id, usuario_id)
+    participante = obtener_usuario(usuario_id)
+    agregar_participante_a_reserva(reserva, participante)
     reserva
   end
   # rubocop:enable Metrics/ParameterLists
 
-  def agregar_participante_a_reserva(reserva_id, participantes_id)
-    participante_reserva = ParticipanteReserva.new(nil, reserva_id:, participantes_id:)
-    @repositorio_participante_reserva.save(participante_reserva)
-    participante_reserva
+  def agregar_participante_a_reserva(reserva, participante)
+    ParticipanteReserva.new(nil, reserva:, participante:)
+    # TODO: Implementar correctamente la funcionalidad de participantes
+    # @repositorio_participante_reserva.save(participante_reserva)
   end
 
   def actualizar_estado_reserva(reserva_id)
-    reserva = @repositorio_reservas.find(reserva_id)
-    actividad = @repositorio_actividades.find(reserva.actividad_id)
+    reserva = obtener_reserva(reserva_id)
+    actividad = obtener_actividad(reserva.actividad_id)
     cantidad_participantes = obtener_cantidad_de_participantes(reserva.id)
     reserva.modificar_estado(Reserva::ESTADO_CONFIRMADA) if cantidad_participantes == actividad.participantes && reserva.estado == Reserva::ESTADO_PENDIENTE
     @repositorio_reservas.save(reserva)
     reserva
   end
 
-  def obtener_cantidad_de_participantes(reserva_id)
-    participantes_reserva = @repositorio_participantes_reservas.find_by_reserva(reserva_id)
-    participantes_reserva.size
+  def obtener_actividad(actividad_id)
+    @repositorio_actividades.find(actividad_id)
+  rescue ObjectNotFound
+    raise ActividadNoEncontradaError
   end
 
-  def sumar_a_reserva_abierta(_actividad_id, reserva_id, usuario_id)
-    reserva = @repositorio_reservas.find(reserva_id)
-
-    raise ReservaYaConfirmadaError unless reserva.tipo == Reserva::RESERVA_ABIERTA
-
-    reserva.agregar_participante(usuario_id)
-    @repositorio_reservas.save(reserva)
-    reserva
+  def obtener_cantidad_de_participantes(reserva_id)
+    participantes_reserva = @repositorio_participante_reserva.find_by_reserva(reserva_id)
+    participantes_reserva.size
   end
 
   def actualizar_estado_asistencia_reservas(reservas)

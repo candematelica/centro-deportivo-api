@@ -315,6 +315,20 @@ rescue CentroDeportivoError => e
   json({ error: mensaje })
 end
 
+post '/reservas/:id_reserva/abiertas' do
+  # agrega un usuario a una reserva abierta
+  id_reserva = params['id_reserva'].to_i
+  id_usuario = @params[:id_usuario].to_i
+  logger.debug("POST /reservas/#{id_reserva}/abiertas: #{@params}")
+  reserva_actualizada = centro_deportivo.agregar_usuario_a_reserva_abierta(id_reserva, id_usuario)
+  status 200
+  ReservaDto.from_reserva(reserva_actualizada).to_json
+rescue CentroDeportivoError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al agregar usuario a la reserva abierta.'
+  json({ error: mensaje })
+end
+
 register ReservasRecurrentesRoutes
 
 def obtener_mensaje_segun_excepcion(error)
@@ -325,6 +339,8 @@ def obtener_mensaje_segun_excepcion(error)
     FechaReservaFuturaError => 'La fecha de la reserva es futura.',
     NoEsPosibleConfirmarAusencia => 'No es posible confirmar la ausencia para esta reserva.',
     UsuarioPenalizadoError => 'No es posible realizar la reserva por baja reputación.',
-    TipoDeReservaInvalidoError => 'Tipo de reserva no válido.'
+    TipoDeReservaInvalidoError => 'Tipo de reserva no válido.',
+    ReservaYaConfirmadaError => 'La reserva ya ha alcanzado su capacidad máxima.',
+    ReservaNoEncontradaError => 'No se encontró la reserva especificada.'
   }[error.class]
 end
