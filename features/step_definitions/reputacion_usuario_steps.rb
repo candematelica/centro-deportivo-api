@@ -9,7 +9,8 @@ def crear_cancha_y_reserva_para_usuario(usuario_id, id_actividad, horario)
     usuario_id:,
     fecha: '2024-07-14',
     horario:,
-    actividad_id: id_actividad
+    actividad_id: id_actividad,
+    tipo_reserva: 'cerrada'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 
   expect(last_response.status).to eq(201)
@@ -108,7 +109,8 @@ Cuando('intenta reservar un turno') do
     usuario_id: @usuario_id,
     fecha: '2024-07-20',
     horario: '10:00',
-    actividad_id: 1
+    actividad_id: 1,
+    tipo_reserva: 'cerrada'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 

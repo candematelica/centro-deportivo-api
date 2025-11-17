@@ -12,13 +12,15 @@ describe CentroDeportivo do
   let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
   let(:proveedor_fecha) { ProveedorFechaTest.new }
   let(:repositorio_reservas) { instance_double('RepositorioReservas') }
+  let(:repositorio_participante_reserva) { instance_double('RepositorioParticipanteReserva') }
   let(:centro_deportivo) do
     described_class.new(
       repositorio_usuarios,
       repositorio_actividades,
       repositorio_canchas,
       proveedor_fecha,
-      repositorio_reservas
+      repositorio_reservas,
+      repositorio_participante_reserva
     )
   end
 
@@ -158,6 +160,7 @@ describe CentroDeportivo do
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
       allow(repositorio_reservas).to receive(:save)
+      allow(repositorio_participante_reserva).to receive(:save)
 
       reserva = centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_CERRADA)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_CERRADA)
@@ -200,6 +203,7 @@ describe CentroDeportivo do
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
       allow(repositorio_reservas).to receive(:save)
+      allow(repositorio_participante_reserva).to receive(:save)
 
       reserva = centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_ABIERTA)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: '09-01-2025', horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_ABIERTA)

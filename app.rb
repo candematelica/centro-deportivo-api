@@ -27,7 +27,8 @@ configure do
     RepositorioActividades.new,
     RepositorioCanchas.new,
     settings.provider_fecha,
-    RepositorioReservas.new
+    RepositorioReservas.new,
+    RepositorioParticipanteReserva.new
   )
   customer_logger.info('Iniciando centro_deportivo...')
 end
@@ -185,7 +186,7 @@ post '/reservas' do
     @params[:fecha],
     @params[:horario],
     @params[:usuario_id],
-    Reserva::RESERVA_CERRADA # cambiar
+    @params[:tipo_reserva]
   )
   status 201
   ReservaDto.from_reserva(reserva).to_json

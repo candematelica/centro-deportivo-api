@@ -24,7 +24,8 @@ Dado('he realizado la reserva para {string} el día {string} a las {string} y la
     actividad_id:,
     fecha: Date.strptime(fecha, '%d-%m-%Y').to_s,
     horario:,
-    usuario_id: @usuario_id
+    usuario_id: @usuario_id,
+    tipo_reserva: 'cerrada'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 
   expect(last_response.status).to eq(201)
@@ -46,7 +47,8 @@ Cuando('realizo la reserva para {string} el día {string} a las {string}') do |a
     actividad_id: @actividad_id,
     fecha: @fecha,
     horario: @horario,
-    usuario_id: @usuario_id
+    usuario_id: @usuario_id,
+    tipo_reserva: 'cerrada'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
 end

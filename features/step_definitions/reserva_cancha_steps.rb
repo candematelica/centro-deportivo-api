@@ -59,7 +59,8 @@ Cuando('el usuario {string} hace una reserva para {string} a las {string} de la 
   post '/reservas', { actividad_id: @actividad_id,
                       fecha: @fecha,
                       horario: @horario,
-                      usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+                      usuario_id: @usuario_id,
+                      tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
 Dado('que el centro deportivo está configurado en el horario de {string} a {string} horas') do |string, string2|

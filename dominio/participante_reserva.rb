@@ -1,4 +1,4 @@
-class ParticipantesReserva
+class ParticipanteReserva
   attr_accessor :reserva_id, :participantes_id, :id, :created_on, :updated_on
 
   def initialize(id = nil, reserva_id:, participantes_id:)

@@ -24,7 +24,8 @@ Cuando('creo una reserva abierta para {string} el {string} a las {string}') do |
   post '/reservas', { actividad_id: @actividad_id,
                       fecha:,
                       horario:,
-                      usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+                      usuario_id: @usuario_id,
+                      tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
 Entonces('se crea la reserva abierta exitosamente') do
@@ -35,6 +36,7 @@ Entonces('se crea la reserva abierta exitosamente') do
   expect(reserva[:usuario_id]).to eq(@usuario_id)
   expect(reserva[:fecha]).to eq(@fecha.to_s)
   expect(reserva[:horario]).to eq(@horario)
+  expect(reserva[:tipo_reserva]).to eq('abierta')
 end
 
 Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} en mis reservas') do |_actividad, fecha, horario|
@@ -57,7 +59,8 @@ Dado('que el usuario {string} creó una reserva abierta para {string} el {string
   post '/reservas', { actividad_id: @actividad_id,
                       fecha:,
                       horario:,
-                      usuario_id: }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+                      usuario_id:,
+                      tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
 end
 
@@ -132,7 +135,8 @@ Cuando('el usuario {string} hace una reserva para {string} el {string} a las {st
   post '/reservas', { actividad_id:,
                       fecha:,
                       horario: hora,
-                      usuario_id: }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+                      usuario_id:,
+                      tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
 end
 

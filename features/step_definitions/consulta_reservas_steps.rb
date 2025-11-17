@@ -21,7 +21,8 @@ Dado('he realizado la reserva para {string} el día {string} a las {string}') do
   post '/reservas', { actividad_id:,
                       fecha: @fecha,
                       horario: @horario,
-                      usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+                      usuario_id: @usuario_id,
+                      tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
 Entonces('veo la reserva para {string} el día {string} a las {string}') do |nombre, fecha, horario|
