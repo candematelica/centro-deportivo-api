@@ -269,9 +269,9 @@ rescue CentroDeportivoError => e
   json({ error: mensaje })
 end
 
-get '/reservas/:actividad_id/abiertas' do
+get '/actividades/:actividad_id/reservas-abiertas' do
   actividad_id = params[:actividad_id].to_i
-  logger.debug("GET /reservas/#{actividad_id}/abiertas: #{@params}")
+  logger.debug("GET /actividades/#{actividad_id}/reservas-abiertas: #{@params}")
   reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad_id)
   respuesta = []
   reservas_abiertas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }

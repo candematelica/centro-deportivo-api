@@ -68,7 +68,7 @@ Dado('que el usuario {string} creó una reserva abierta para {string} el {string
 end
 
 Cuando('busco las reservas abiertas para {string}') do |_nombre_actividad|
-  get "/reservas/#{@actividad_id}/abiertas"
+  get "/actividades/#{@actividad_id}/reservas-abiertas"
   expect(last_response.status).to eq(200)
   actividades = JSON.parse(last_response.body, symbolize_names: true)
   puts actividades
