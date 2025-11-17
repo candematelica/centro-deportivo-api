@@ -2,6 +2,7 @@ require 'integration_helper'
 require_relative '../../dominio/usuario'
 require_relative '../../persistencia/repositorio_reservas'
 require_relative '../../dominio/reserva'
+require_relative '../../dominio/reserva_factory'
 
 describe RepositorioReservas, integration: true do
   let(:repositorio) { described_class.new }
