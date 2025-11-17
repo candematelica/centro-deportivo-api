@@ -42,12 +42,18 @@ configure do # rubocop:disable Metrics/BlockLength
     RepositorioReservas.new,
     RepositorioParticipanteReserva.new
   )
-  set :crear_reserva_recurrente, CrearReservaRecurrente.new(settings.provider_fecha,
-                                                            settings.repositorio_reservas_recurrentes,
-                                                            settings.repositorio_actividades,
-                                                            settings.repositorio_usuarios)
-
+  set :crear_reserva_recurrente,
+      CrearReservaRecurrente.new(settings.provider_fecha,
+                                 settings.repositorio_reservas_recurrentes,
+                                 settings.repositorio_actividades,
+                                 settings.repositorio_usuarios)
   set :obtener_reservas_recurrentes_de_usuario, ObtenerReservasRecurrentesDeUsuario.new(
+    settings.repositorio_reservas_recurrentes
+  )
+  set :buscar_horarios_recurrentes_disponibles, BuscarHorariosRecurrentesDisponibles.new(
+    settings.provider_fecha,
+    RepositorioCanchas.new,
+    settings.repositorio_actividades,
     settings.repositorio_reservas_recurrentes
   )
 end

@@ -15,6 +15,11 @@ class RepositorioReservasRecurrentes < AbstractRepository
     load_collection(found_records)
   end
 
+  def find_by_dia_semana_y_canchas(dia_semana, canchas)
+    found_records = dataset.where(dia_semana:, cancha_id: canchas.map(&:id)).all
+    load_collection(found_records)
+  end
+
   protected
 
   def load_object(a_hash)

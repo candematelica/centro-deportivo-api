@@ -17,6 +17,7 @@ class CentroDeportivo
   RANGO_DIAS_RESERVA = 7
   REPUTACION_PENALIZACION = 3.8
   DIAS_PENALIZACION_AUSENCIA = 30
+
   # rubocop:disable Metrics/ParameterLists
   def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha, repositorio_reservas, repositorio_participante_reserva)
     @repositorio_usuarios = repositorio_usuarios

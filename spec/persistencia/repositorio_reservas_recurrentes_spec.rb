@@ -57,4 +57,64 @@ describe RepositorioReservasRecurrentes, integration: true do
       )
     end
   end
+
+  describe 'find_by_dia_semana_y_canchas' do
+    it 'deberia recuperar las reservas recurrentes por dia de semana y canchas' do # rubocop:disable RSpec/ExampleLength
+      cancha1 = instance_double('Cancha', id: 1)
+      cancha2 = instance_double('Cancha', id: 2)
+
+      # A incluir
+      repositorio.save(ReservaRecurrente.new(
+                         usuario:,
+                         actividad:,
+                         dia_semana: ReservaRecurrente::DIA_LUNES,
+                         horario: '15:00',
+                         cancha_id: 1
+                       ))
+      repositorio.save(ReservaRecurrente.new(
+                         usuario:,
+                         actividad:,
+                         dia_semana: ReservaRecurrente::DIA_LUNES,
+                         horario: '16:00',
+                         cancha_id: 2
+                       ))
+
+      repositorio.save(ReservaRecurrente.new(
+                         usuario:,
+                         actividad:,
+                         dia_semana: ReservaRecurrente::DIA_MARTES,
+                         horario: '17:00',
+                         cancha_id: 1
+                       ))
+      repositorio.save(ReservaRecurrente.new(
+                         usuario:,
+                         actividad:,
+                         dia_semana: ReservaRecurrente::DIA_LUNES,
+                         horario: '18:00',
+                         cancha_id: 3
+                       ))
+
+      reservas_encontradas = repositorio.find_by_dia_semana_y_canchas(ReservaRecurrente::DIA_LUNES, [cancha1, cancha2])
+
+      expect(reservas_encontradas.size).to eq(2)
+      expect(reservas_encontradas).to include(
+        have_attributes(dia_semana: ReservaRecurrente::DIA_LUNES, horario: '15:00', cancha_id: 1),
+        have_attributes(dia_semana: ReservaRecurrente::DIA_LUNES, horario: '16:00', cancha_id: 2)
+      )
+    end
+
+    it 'deberia retornar un arreglo vacio si no hay reservas para el dia y canchas especificadas' do
+      repositorio.save(ReservaRecurrente.new(
+                         usuario:,
+                         actividad:,
+                         dia_semana: ReservaRecurrente::DIA_MARTES,
+                         horario: '15:00',
+                         cancha_id: 1
+                       ))
+
+      reservas_encontradas = repositorio.find_by_dia_semana_y_canchas(ReservaRecurrente::DIA_LUNES, [instance_double('Cancha', id: 1), instance_double('Cancha', id: 2)])
+
+      expect(reservas_encontradas).to be_empty
+    end
+  end
 end
