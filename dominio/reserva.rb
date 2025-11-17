@@ -13,7 +13,7 @@ class Reserva
   attr_reader :estado
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(actividad_id, turno, usuario_id, cancha_id, tipo = RESERVA_CERRADA, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
+  def initialize(actividad_id, turno, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
     @actividad_id = actividad_id
     @turno = turno
     @usuario_id = usuario_id
@@ -21,7 +21,6 @@ class Reserva
     @id = id
     @estado = estado
     @estado_actualizado_en = estado_actualizado_en
-    @tipo = tipo
   end
 
   def modificar_estado(nuevo_estado, estado_actualizado_en = Time.now)
@@ -37,4 +36,28 @@ class Reserva
     @turno.horario
   end
   # rubocop:enable Metrics/ParameterLists
+end
+
+class ReservaAbierta < Reserva
+  # rubocop:disable Metrics/ParameterLists
+  def initialize(actividad_id, turno, usuario_id, cancha_id, id = nil, estado = ESTADO_PENDIENTE, estado_actualizado_en = nil)
+    super(actividad_id, turno, usuario_id, cancha_id, id, estado, estado_actualizado_en)
+  end
+  # rubocop:enable Metrics/ParameterLists
+
+  def tipo
+    RESERVA_ABIERTA
+  end
+end
+
+class ReservaCerrada < Reserva
+  # rubocop :disable Metrics/ParameterLists
+  def initialize(actividad_id, turno, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
+    super(actividad_id, turno, usuario_id, cancha_id, id, estado, estado_actualizado_en)
+  end
+  # rubocop :enable Metrics/ParameterLists
+
+  def tipo
+    RESERVA_CERRADA
+  end
 end

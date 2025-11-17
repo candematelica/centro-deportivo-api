@@ -7,6 +7,8 @@ class NoEsPosibleConfirmarAusencia < CentroDeportivoError; end
 class UsuarioPenalizadoError < CentroDeportivoError; end
 class ReservaYaConfirmadaError < CentroDeportivoError; end
 
+class TipoDeReservaInvalidoError < CentroDeportivoError; end
+
 # rubocop:disable Metrics/ClassLength
 class CentroDeportivo
   HORA_APERTURA = 8
@@ -221,7 +223,7 @@ class CentroDeportivo
 
   def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id, tipo)
     turno = Turno.new(horario, fecha)
-    reserva = Reserva.new(actividad_id, turno, usuario_id, cancha_id, tipo)
+    reserva = ReservaFactory.crear(tipo, actividad_id, turno, usuario_id, cancha_id)
     @repositorio_reservas.save(reserva)
     aumentar_reservas_totales(usuario_id)
     agregar_participante_a_reserva(reserva.id, usuario_id)

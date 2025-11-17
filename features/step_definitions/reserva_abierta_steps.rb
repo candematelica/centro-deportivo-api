@@ -70,8 +70,6 @@ end
 Cuando('busco las reservas abiertas para {string}') do |_nombre_actividad|
   get "/actividades/#{@actividad_id}/reservas-abiertas"
   expect(last_response.status).to eq(200)
-  actividades = JSON.parse(last_response.body, symbolize_names: true)
-  puts actividades
 end
 
 Entonces('veo una reserva abierta para {string} el {string} a las {string} con {int} participante faltante') do |_actividad, fecha, horario, _participantes|

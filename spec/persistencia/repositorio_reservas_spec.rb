@@ -14,9 +14,9 @@ describe RepositorioReservas, integration: true do
 
   describe 'find_by_fecha_horario_cancha_ids' do
     it 'deberia recuperar las reservas por cancha_ids, fecha y horario' do
-      repositorio.save(Reserva.new(1, Turno.new('14:30', Date.new(2025, 11, 9)), 1, 1))
-      repositorio.save(Reserva.new(1, Turno.new('14:30', Date.new(2025, 11, 9)), 2, 2))
-      repositorio.save(Reserva.new(1, Turno.new('14:30', Date.new(2025, 11, 9)), 3, 3))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('14:30', Date.new(2025, 11, 9)), 1, 1))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('14:30', Date.new(2025, 11, 9)), 2, 2))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('14:30', Date.new(2025, 11, 9)), 3, 3))
 
       reservas_encontradas = repositorio.find_by_fecha_horario_cancha_ids([1, 2], Date.new(2025, 11, 9), '14:30')
 
@@ -30,9 +30,9 @@ describe RepositorioReservas, integration: true do
 
   describe 'find_by_fecha_cancha_ids' do
     it 'deberia recuperar las reservas por cancha_ids y fecha' do
-      repositorio.save(Reserva.new(1, Turno.new('10:00', Date.new(2025, 11, 10)), 1, 1))
-      repositorio.save(Reserva.new(1, Turno.new('11:00', Date.new(2025, 11, 10)), 2, 2))
-      repositorio.save(Reserva.new(1, Turno.new('12:00', Date.new(2025, 11, 11)), 3, 3))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('10:00', Date.new(2025, 11, 10)), 1, 1))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('11:00', Date.new(2025, 11, 10)), 2, 2))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('12:00', Date.new(2025, 11, 11)), 3, 3))
 
       reservas_encontradas = repositorio.find_by_fecha_cancha_ids([1, 2], Date.new(2025, 11, 10))
 
@@ -46,8 +46,8 @@ describe RepositorioReservas, integration: true do
 
   describe 'find_by_usuario' do
     it 'deberia recuperar las reservas por usuario_id' do
-      repositorio.save(Reserva.new(1, Turno.new('15:00', Date.new(2025, 11, 12)), 1, 1))
-      repositorio.save(Reserva.new(2, Turno.new('16:00', Date.new(2025, 11, 12)), 1, 2))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('15:00', Date.new(2025, 11, 12)), 1, 1))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 2, Turno.new('16:00', Date.new(2025, 11, 12)), 1, 2))
 
       reservas_encontradas = repositorio.find_by_usuario(1)
 
@@ -61,9 +61,9 @@ describe RepositorioReservas, integration: true do
 
   describe 'find_by_actividad_id' do
     it 'debería recuperar las reservas por actividad_id' do
-      repositorio.save(Reserva.new(1, Turno.new('18:00', Date.new(2025, 11, 13)), 1, 1))
-      repositorio.save(Reserva.new(1, Turno.new('19:00', Date.new(2025, 11, 14)), 2, 2))
-      repositorio.save(Reserva.new(2, Turno.new('20:00', Date.new(2025, 11, 15)), 3, 3))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('18:00', Date.new(2025, 11, 13)), 1, 1))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('19:00', Date.new(2025, 11, 14)), 2, 2))
+      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 2, Turno.new('20:00', Date.new(2025, 11, 15)), 3, 3))
 
       reservas_encontradas = repositorio.find_by_actividad_id(1)
 
