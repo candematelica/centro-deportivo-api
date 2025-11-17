@@ -1,11 +1,11 @@
 def obtener_dia_id_interno(dia_texto)
   {
-    'Lunes' => 'lunes',
-    'Martes' => 'martes',
-    'Miércoles' => 'miercoles',
-    'Jueves' => 'jueves',
-    'Viernes' => 'viernes',
-    'Sábado' => 'sabado',
-    'Domingo' => 'domingo'
+    'lunes' => 'lunes',
+    'martes' => 'martes',
+    'miércoles' => 'miercoles',
+    'jueves' => 'jueves',
+    'viernes' => 'viernes',
+    'sábado' => 'sabado',
+    'domingo' => 'domingo'
   }[dia_texto]
 end

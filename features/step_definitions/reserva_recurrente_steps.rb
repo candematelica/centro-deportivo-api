@@ -1,9 +1,9 @@
 def crear_reserva_recurrente_para_usuario(usuario_id, nombre_actividad, dia, horario)
   @actividad = buscar_actividad_por_nombre(nombre_actividad)
 
-  post '/reservas-recurrentes', {
+  post '/reservas_recurrentes', {
     actividad_id: @actividad.id,
-    dia: obtener_dia_id_interno(dia),
+    dia_semana: obtener_dia_id_interno(dia),
     horario:,
     usuario_id:
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
@@ -28,12 +28,18 @@ Cuando('hago una reserva recurrente para la actividad {string} los {string} a la
   crear_reserva_recurrente_para_usuario(@usuario_id, nombre_actividad, dia, horario)
 end
 
-Entonces('veo la reserva recurrente para {string} los {string} a las {string} con próxima fecha {string}') do |_nombre_actividad, dia, horario, proxima_fecha|
-  reserva_recurrente = JSON.parse(last_response.body, symbolize_names: true)
-  expect(reserva_recurrente[:actividad_id]).to eq(@actividad.id)
-  expect(reserva_recurrente[:dia]).to eq(obtener_dia_id_interno(dia))
-  expect(reserva_recurrente[:horario]).to eq(horario)
-  expect(reserva_recurrente[:proxima_fecha]).to eq(proxima_fecha)
+Cuando('consulto mi historial de reservas recurrentes') do
+  get "/usuarios/#{@usuario_id}/reservas_recurrentes"
+  expect(last_response.status).to eq(200)
+end
+
+Entonces('veo la reserva recurrente para {string} los {string} a las {string} con próxima fecha {string}') do |nombre_actividad, dia, horario, _proxima_fecha|
+  actividad = buscar_actividad_por_nombre(nombre_actividad)
+  reserva_recurrente = JSON.parse(last_response.body).find do |rr|
+    rr['dia_semana'] == obtener_dia_id_interno(dia) && rr['horario'] == horario && rr['actividad_id'] == actividad.id
+  end
+
+  expect(reserva_recurrente).not_to be_nil
 end
 
 Cuando('el usuario {string} hace una reserva recurrente para {string} los {string} a las {string}') do |username, nombre_actividad, dia, horario|

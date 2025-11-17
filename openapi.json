@@ -236,6 +236,43 @@
         ]
       }
     },
+    "/usuarios/{id_usuario}/reservas_recurrentes": {
+      "get": {
+        "summary": "Obtener reservas recurrentes de un usuario",
+        "description": "Obtener reservas recurrentes de un usuario",
+        "parameters": [
+          {
+            "name": "id_usuario",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID del usuario",
+            "example": 1
+          }
+        ],
+        "operationId": "Obtener reservas recurrentes de un usuario",
+        "responses": {
+          "200": {
+            "description": "Reservas recurrentes traídas exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReservaRecurrente"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "usuarios"
+        ]
+      }
+    },
     "/actividades": {
       "post": {
         "summary": "Crear nueva actividad",
@@ -617,6 +654,55 @@
         ]
       }
     },
+    "/reservas_recurrentes": {
+      "post": {
+        "summary": "Crear nueva reserva recurrente",
+        "description": "Crear nueva reserva recurrente",
+        "parameters": [],
+        "operationId": "Crear reserva recurrente",
+        "responses": {
+          "201": {
+            "description": "Creación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaRecurrente"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al crear la reserva recurrente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al crear la reserva recurrente."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reservas"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestCrearReservaRecurrente"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/usuarios/{id_usuario}/despenalizar": {
       "post": {
         "summary": "Despenalizar un usuario",
@@ -881,6 +967,65 @@
           "estado": {
             "type": "string",
             "example": "confirmada"
+          }
+        }
+      },
+      "RequestCrearReservaRecurrente": {
+        "type": "object",
+        "properties": {
+          "actividad_id": {
+            "type": "integer",
+            "description": "ID de la actividad",
+            "example": 1
+          },
+          "dia_semana": {
+            "type": "integer",
+            "description": "Día de la semana (0=Domingo, 1=Lunes, ..., 6=Sábado)",
+            "example": 1,
+            "minimum": 0,
+            "maximum": 6
+          },
+          "horario": {
+            "type": "string",
+            "description": "Horario en formato HH:MM",
+            "example": "14:00"
+          },
+          "usuario_id": {
+            "type": "integer",
+            "description": "ID del usuario",
+            "example": 1
+          }
+        },
+        "required": [
+          "actividad_id",
+          "dia_semana",
+          "horario",
+          "usuario_id"
+        ]
+      },
+      "ReservaRecurrente": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "actividad_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "dia_semana": {
+            "type": "integer",
+            "description": "Día de la semana (0=Domingo, 1=Lunes, ..., 6=Sábado)",
+            "example": 1
+          },
+          "horario": {
+            "type": "string",
+            "example": "14:00"
+          },
+          "usuario_id": {
+            "type": "integer",
+            "example": 1
           }
         }
       }

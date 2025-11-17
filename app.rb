@@ -9,6 +9,8 @@ Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'persistencia', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'dtos', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'proveedor', '*.rb')].each { |file| require file }
+Dir[File.join(__dir__, 'routes', '*.rb')].each { |file| require file }
+Dir[File.join(__dir__, 'casos_de_uso', '*.rb')].each { |file| require file }
 
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
@@ -22,6 +24,13 @@ configure do
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
+
+  # Setup Repositorios
+  set :repositorio_actividades, RepositorioActividades.new
+  set :repositorio_usuarios, RepositorioUsuarios.new
+  set :repositorion_reservas_recurrentes, RepositorioReservasRecurrentes.new
+
+  # Setup CentroDeportivo + Casos de Uso
   set :centro_deportivo, CentroDeportivo.new(
     RepositorioUsuarios.new,
     RepositorioActividades.new,
@@ -30,7 +39,13 @@ configure do
     RepositorioReservas.new,
     RepositorioParticipanteReserva.new
   )
-  customer_logger.info('Iniciando centro_deportivo...')
+  set :crear_reserva_recurrente, CrearReservaRecurrente.new(settings.provider_fecha,
+                                                            settings.repositorion_reservas_recurrentes,
+                                                            settings.repositorio_actividades)
+
+  set :obtener_reservas_recurrentes_de_usuario, ObtenerReservasRecurrentesDeUsuario.new(
+    settings.repositorion_reservas_recurrentes
+  )
 end
 
 def habilitar_cors(response)
@@ -282,6 +297,8 @@ rescue CentroDeportivoError => e
   mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener reservas abiertas.'
   json({ error: mensaje })
 end
+
+register ReservasRecurrentesRoutes
 
 def obtener_mensaje_segun_excepcion(error)
   {

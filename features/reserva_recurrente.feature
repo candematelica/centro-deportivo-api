@@ -7,12 +7,11 @@ Característica: Reserva de cancha recurrente
     Y que existe un usuario registrado "cande"
     Y hoy es "03-11-2025" y son las "12:00"
 
-  @wip
   Escenario: US15.1 - Reserva recurrente de cancha exitosa
     Dado que soy un usuario registrado
     Y que existe la actividad "Tenis" con 1 cancha
     Cuando hago una reserva recurrente para la actividad "Tenis" los "lunes" a las "15:00"
-    Y consulto mi historial de reservas
+    Y consulto mi historial de reservas recurrentes
     Entonces veo la reserva recurrente para "Tenis" los "lunes" a las "15:00" con próxima fecha "10-11-2025"
 
   @wip
