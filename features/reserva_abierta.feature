@@ -9,7 +9,6 @@ Característica: Reserva abierta de cancha
     Y hoy es "03-11-2025" y son las "12"
 
 
-  @wip
   Escenario: US13.1 - Creación exitosa de reserva abierta
     Dado que no existen turnos reservados
     Cuando creo una reserva abierta para "Tenis" el "09-11-2025" a las "15:00"

@@ -21,6 +21,9 @@ Dado('que no existen turnos reservados') do
 end
 
 Cuando('creo una reserva abierta para {string} el {string} a las {string}') do |_actividad, fecha, horario|
+  @fecha = fecha
+  @horario = horario
+  # @tipo_reserva = 'abierta'
   post '/reservas', { actividad_id: @actividad_id,
                       fecha:,
                       horario:,
@@ -31,22 +34,22 @@ end
 Entonces('se crea la reserva abierta exitosamente') do
   expect(last_response.status).to eq(201)
   reserva = JSON.parse(last_response.body, symbolize_names: true)
+  @reserva_id = reserva[:id]
   expect(reserva).to have_key(:id)
   expect(reserva[:actividad_id]).to eq(@actividad_id)
   expect(reserva[:usuario_id]).to eq(@usuario_id)
   expect(reserva[:fecha]).to eq(@fecha.to_s)
   expect(reserva[:horario]).to eq(@horario)
-  expect(reserva[:tipo_reserva]).to eq('abierta')
+  expect(reserva[:tipo]).to eq('abierta')
 end
 
-Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} en mis reservas') do |_actividad, fecha, horario|
+Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} en mis reservas') do |_actividad, _fecha, _horario|
   get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
   reserva_encontrada = reservas.find do |reserva|
     reserva[:actividad_id] == @actividad_id &&
-      reserva[:fecha] == fecha &&
-      reserva[:horario] == horario
+      reserva[:id] == @reserva_id
   end
   expect(reserva_encontrada).to_not be_nil
 end
