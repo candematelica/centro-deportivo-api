@@ -171,8 +171,8 @@ class CentroDeportivo
     usuario
   end
 
-  def obtener_reservas_abiertas(actividad_id)
-    validar_actividad_existente(actividad_id)
+  def obtener_reservas_abiertas(actividad)
+    actividad_id = obtener_actividad_por_nombre(actividad).id
     reservas_abiertas = @repositorio_reservas.find_by_actividad_id(actividad_id)
     reservas = []
     reservas_abiertas.each do |reserva|
@@ -180,6 +180,14 @@ class CentroDeportivo
         reserva.estado == Reserva::ESTADO_PENDIENTE
       reservas << reserva
     end
+    reservas
+  end
+
+  def obtener_actividad_por_nombre(nombre)
+    actividad = @repositorio_actividades.find_by_nombre(nombre)
+    raise ActividadNoEncontradaError unless actividad
+
+    actividad
   end
 
   private

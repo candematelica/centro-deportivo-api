@@ -139,6 +139,19 @@ get '/actividades' do
   json(respuesta)
 end
 
+get '/actividades/:actividad' do
+  actividad_id = params[:actividad]
+  logger.debug("GET /actividades/#{actividad_id}: #{@params}")
+  actividad = centro_deportivo.obtener_actividad_por_nombre(actividad_id)
+  status 200
+  ActividadDto.from_actividad(actividad).to_json
+
+rescue CentroDeportivoError => e
+  status 400
+  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener la actividad.'
+  json({ error: mensaje })
+end
+
 post '/canchas' do
   logger.debug("POST /canchas: #{@params}")
   cancha = centro_deportivo.crear_cancha(@params[:id_actividad])
@@ -284,10 +297,10 @@ rescue CentroDeportivoError => e
   json({ error: mensaje })
 end
 
-get '/actividades/:actividad_id/reservas-abiertas' do
-  actividad_id = params[:actividad_id].to_i
-  logger.debug("GET /actividades/#{actividad_id}/reservas-abiertas: #{@params}")
-  reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad_id)
+get '/actividades/:actividad/reservas-abiertas' do
+  actividad = params[:actividad]
+  logger.debug("GET /actividades/#{actividad}/reservas-abiertas: #{@params}")
+  reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad)
   respuesta = []
   reservas_abiertas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
   status 200

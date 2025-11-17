@@ -375,10 +375,24 @@ describe CentroDeportivo do
       actividad = Actividad.new('Tenis', 2, 1000.0, 1)
       reserva1 = Reserva.new(1,  Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1, Reserva::RESERVA_ABIERTA)
       reserva2 = Reserva.new(1, Turno.new('11:00', Date.new(2025, 1, 10)), 2, 1, Reserva::RESERVA_ABIERTA)
-      allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
+      allow(repositorio_actividades).to receive(:find_by_nombre).with('Tenis').and_return(actividad)
       allow(repositorio_reservas).to receive(:find_by_actividad_id).with(1).and_return([reserva1, reserva2])
-      reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(1)
+      reservas_abiertas = centro_deportivo.obtener_reservas_abiertas('Tenis')
       expect(reservas_abiertas).to contain_exactly(reserva1, reserva2)
+    end
+  end
+
+  describe 'obtener_actividad_por_nombre' do
+    it 'devuelve una actividad existente por su nombre' do
+      actividad = Actividad.new('Tenis', 2, 1000.0, 1)
+      allow(repositorio_actividades).to receive(:find_by_nombre).with('Tenis').and_return(actividad)
+      resultado = centro_deportivo.obtener_actividad_por_nombre('Tenis')
+      expect(resultado).to eq(actividad)
+    end
+
+    it 'lanza un error si la actividad no existe' do
+      allow(repositorio_actividades).to receive(:find_by_nombre).with('Futbol').and_return(nil)
+      expect { centro_deportivo.obtener_actividad_por_nombre('Futbol') }.to raise_error(ActividadNoEncontradaError)
     end
   end
 end

@@ -54,11 +54,15 @@ Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} 
   expect(reserva_encontrada).to_not be_nil
 end
 
-Dado('que el usuario {string} creó una reserva abierta para {string} el {string} a las {string}') do |username, _actividad, fecha, horario|
+Dado('que el usuario {string} creó una reserva abierta para {string} el {string} a las {string}') do |username, actividad, fecha, horario|
   get "/usuarios/por-username/#{username}"
   expect(last_response.status).to eq(200)
   usuario = JSON.parse(last_response.body, symbolize_names: true)
   usuario_id = usuario[:id]
+  get "/actividades/#{actividad}"
+  expect(last_response.status).to eq(200)
+  actividad_obj = JSON.parse(last_response.body, symbolize_names: true)
+  @actividad_id = actividad_obj[:id]
   post '/reservas', { actividad_id: @actividad_id,
                       fecha: Date.strptime(fecha, '%d-%m-%Y'),
                       horario:,
@@ -67,8 +71,8 @@ Dado('que el usuario {string} creó una reserva abierta para {string} el {string
   expect(last_response.status).to eq(201)
 end
 
-Cuando('busco las reservas abiertas para {string}') do |_nombre_actividad|
-  get "/actividades/#{@actividad_id}/reservas-abiertas"
+Cuando('busco las reservas abiertas para {string}') do |nombre_actividad|
+  get "/actividades/#{nombre_actividad}/reservas-abiertas"
   expect(last_response.status).to eq(200)
 end
 
