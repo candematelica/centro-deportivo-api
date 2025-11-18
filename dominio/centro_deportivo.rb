@@ -1,3 +1,6 @@
+require_relative '../errors/base'
+require_relative '../errors/reservas_errors'
+
 class ActividadNoEncontradaError < CentroDeportivoError; end
 class FechaReservaFuturaError < CentroDeportivoError; end
 class UsuarioNoEncontradoError < CentroDeportivoError; end
