@@ -26,6 +26,15 @@ class RepositorioReservas < AbstractRepository
     load_collection(found_records)
   end
 
+  def find_by_confirmadas_en_dia_y_canchas(dia_semana, canchas)
+    cancha_ids = canchas.map(&:id)
+    found_records = dataset
+                    .where(cancha_id: cancha_ids, estado: Reserva::ESTADO_CONFIRMADA)
+                    .where(Sequel.lit('EXTRACT(DOW FROM fecha) = ?', dia_semana_a_pg_int(dia_semana)))
+                    .all
+    load_collection(found_records)
+  end
+
   protected
 
   def load_object(row)
@@ -53,5 +62,23 @@ class RepositorioReservas < AbstractRepository
       estado_actualizado_en: reserva.estado_actualizado_en,
       tipo_reserva: reserva.tipo
     }
+  end
+
+  private
+
+  DIAS_SEMANA_A_PG = {
+    'domingo' => 0,
+    'lunes' => 1,
+    'martes' => 2,
+    'miercoles' => 3,
+    'jueves' => 4,
+    'viernes' => 5,
+    'sabado' => 6
+  }.freeze
+
+  def dia_semana_a_pg_int(dia_semana)
+    DIAS_SEMANA_A_PG.fetch(dia_semana) do
+      raise ArgumentError, "Día de semana inválido: #{dia_semana}"
+    end
   end
 end

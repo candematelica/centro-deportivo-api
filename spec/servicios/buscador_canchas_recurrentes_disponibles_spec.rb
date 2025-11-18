@@ -1,0 +1,65 @@
+require_relative '../../servicios/buscador_canchas_recurrentes_disponibles'
+
+describe BuscadorCanchasRecurrentesDisponibles do
+  let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
+  let(:repositorio_reservas) { instance_double('RepositorioReservas') }
+  let(:repositorio_reservas_recurrentes) { instance_double('RepositorioReservasRecurrentes') }
+  let(:actividad) { instance_double('Actividad', id: 1) }
+  let(:canchas) { [instance_double('Cancha', id: 1), instance_double('Cancha', id: 2)] }
+
+  def registrar_doubles(reservas, reservas_recurrentes) # rubocop:disable Metrics/AbcSize
+    allow(repositorio_canchas).to receive(:find_by_actividad).with(actividad.id).and_return(canchas)
+    allow(repositorio_reservas).to receive(:find_by_confirmadas_en_dia_y_canchas)
+      .with(DiaSemana::LUNES, canchas).and_return(reservas)
+    allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
+      .with(DiaSemana::LUNES, canchas).and_return(reservas_recurrentes)
+  end
+
+  it 'devuelve todas las canchas disponibles para un horario dado' do
+    registrar_doubles([], [])
+
+    expect(described_class.new(
+      repositorio_canchas,
+      repositorio_reservas,
+      repositorio_reservas_recurrentes,
+      DiaSemana::LUNES,
+      actividad
+    ).buscar('10:00')).to match_array(canchas)
+  end
+
+  it 'excluye canchas con reservas existentes para un horario dado' do
+    registrar_doubles([instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 1)], [])
+
+    expect(described_class.new(
+      repositorio_canchas,
+      repositorio_reservas,
+      repositorio_reservas_recurrentes,
+      DiaSemana::LUNES,
+      actividad
+    ).buscar('10:00')).to match_array([canchas[1]])
+  end
+
+  it 'excluye canchas con reservas recurrentes existentes para un horario dado' do
+    registrar_doubles([], [instance_double('ReservaRecurrente', horario: '10:00', cancha_id: 2)])
+
+    expect(described_class.new(
+      repositorio_canchas,
+      repositorio_reservas,
+      repositorio_reservas_recurrentes,
+      DiaSemana::LUNES,
+      actividad
+    ).buscar('10:00')).to match_array([canchas[0]])
+  end
+
+  it 'excluye canchas con reservas y reservas recurrentes existentes para un horario dado' do
+    registrar_doubles(
+      [instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 1)],
+      [instance_double('ReservaRecurrente', horario: '10:00', cancha_id: 2)]
+    )
+
+    expect(described_class.new(
+      repositorio_canchas, repositorio_reservas,
+      repositorio_reservas_recurrentes, DiaSemana::LUNES, actividad
+    ).buscar('10:00')).to be_empty
+  end
+end
