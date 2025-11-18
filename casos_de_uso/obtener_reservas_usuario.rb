@@ -8,6 +8,7 @@ class ObtenerReservasUsuario
   end
 
   def ejecutar(usuario_id)
+    puts "Obteniendo reservas para el usuario con ID: #{usuario_id}"
     buscar_reservas_realizadas(usuario_id) + buscar_reservas_participadas(usuario_id)
   end
 

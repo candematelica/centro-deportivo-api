@@ -106,11 +106,6 @@ class CentroDeportivo
     crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_disponible_id, tipo_reserva)
   end
 
-  def unir_a_reserva_abierta(reserva_id, usuario_id)
-    verificar_reputacion_usuario(usuario_id)
-    agregar_usuario_a_reserva_abierta(reserva_id, usuario_id)
-  end
-
   def obtener_reservas
     reservas = @repositorio_reservas.all
     actualizar_estado_asistencia_reservas(reservas)
@@ -185,9 +180,7 @@ class CentroDeportivo
     reservas_abiertas = @repositorio_reservas.find_by_actividad_id(actividad_id)
     reservas = []
     reservas_abiertas.each do |reserva|
-      reserva.tipo == Reserva::RESERVA_ABIERTA &&
-        reserva.estado == Reserva::ESTADO_PENDIENTE
-      reservas << reserva
+      reservas << reserva if reserva.tipo == Reserva::RESERVA_ABIERTA && reserva.estado == Reserva::ESTADO_INCOMPLETA
     end
     reservas
   end
@@ -216,6 +209,21 @@ class CentroDeportivo
         @repositorio_reservas.save(reserva)
       end
     end
+  end
+
+  # ERAN PRIVADAS VERIFICAR REFACTOR
+  def verificar_reputacion_usuario(usuario_id)
+    usuario = obtener_usuario(usuario_id)
+    raise UsuarioPenalizadoError if usuario.penalizado?
+  end
+
+  def actualizar_estado_reserva(reserva_id)
+    reserva = obtener_reserva(reserva_id)
+    actividad = obtener_actividad(reserva.actividad_id)
+    cantidad_participantes = obtener_cantidad_de_participantes(reserva.id)
+    reserva.modificar_estado(Reserva::ESTADO_CONFIRMADA) if cantidad_participantes == actividad.participantes && reserva.estado == Reserva::ESTADO_INCOMPLETA
+    @repositorio_reservas.save(reserva)
+    reserva
   end
 
   private
@@ -276,18 +284,8 @@ class CentroDeportivo
   # rubocop:enable Metrics/ParameterLists
 
   def agregar_participante_a_reserva(reserva, participante)
-    ParticipanteReserva.new(nil, reserva:, participante:)
-    # TODO: Implementar correctamente la funcionalidad de participantes
-    # @repositorio_participante_reserva.save(participante_reserva)
-  end
-
-  def actualizar_estado_reserva(reserva_id)
-    reserva = obtener_reserva(reserva_id)
-    actividad = obtener_actividad(reserva.actividad_id)
-    cantidad_participantes = obtener_cantidad_de_participantes(reserva.id)
-    reserva.modificar_estado(Reserva::ESTADO_CONFIRMADA) if cantidad_participantes == actividad.participantes && reserva.estado == Reserva::ESTADO_PENDIENTE
-    @repositorio_reservas.save(reserva)
-    reserva
+    participante_reserva = ParticipanteReserva.new(nil, reserva:, participante:)
+    @repositorio_participante_reserva.save(participante_reserva)
   end
 
   def obtener_actividad(actividad_id)
@@ -311,11 +309,6 @@ class CentroDeportivo
       usuario.despenalizar
       @repositorio_usuarios.save(usuario)
     end
-  end
-
-  def verificar_reputacion_usuario(usuario_id)
-    usuario = obtener_usuario(usuario_id)
-    raise UsuarioPenalizadoError if usuario.penalizado?
   end
 end
 # rubocop:enable Metrics/ClassLength

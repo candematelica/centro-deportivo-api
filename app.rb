@@ -75,6 +75,14 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades,
     settings.centro_deportivo
   )
+
+  set :agregar_usuario_a_reserva_abierta, AgregarUsuarioReservaAbierta.new(
+    settings.repositorio_reservas,
+    settings.repositorio_usuarios,
+    settings.repositorio_participaciones,
+    settings.repositorio_actividades,
+    settings.centro_deportivo
+  )
 end
 
 def habilitar_cors(response)
@@ -238,6 +246,7 @@ end
 get '/usuarios/:id_usuario/reservas' do
   id_usuario = params[:id_usuario].to_i
   logger.debug("GET /usuarios/#{id_usuario}/reservas: #{@params}")
+  puts "Obteniendo reservas para el usuario con ID: #{id_usuario}"
   reservas = settings.obtener_reservas_usuario.ejecutar(id_usuario)
   respuesta = []
   reservas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
@@ -298,9 +307,8 @@ post '/reservas/:reserva_id/abiertas' do
   # agrega un usuario a una reserva abierta
   id_reserva = params['reserva_id'].to_i
   id_usuario = @params[:usuario_id].to_i
-  puts "id_reserva: #{id_reserva}, id_usuario: #{id_usuario}"
   logger.debug("POST /reservas/#{id_reserva}/abiertas: #{@params}")
-  reserva_actualizada = centro_deportivo.agregar_usuario_a_reserva_abierta(id_reserva, id_usuario)
+  reserva_actualizada = settings.agregar_usuario_a_reserva_abierta.ejecutar(id_reserva, id_usuario)
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json
 end

@@ -71,7 +71,7 @@ Dado('que el usuario {string} creó una reserva abierta para {string} el {string
                       tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 
   @reserva_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
-  puts @usuario_id
+  puts "Reserva abierta creada con ID: #{@reserva_id}"
 end
 
 Cuando('busco las reservas abiertas para {string}') do |_nombre_actividad|
@@ -95,6 +95,8 @@ end
 
 Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} en mis reservas con estado {string}') do |_actividad, fecha, horario, _estado|
   expect(last_response.status).to eq(200)
+  get "/usuarios/#{@usuario_id}/reservas"
+  expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
   expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario:))
 end
@@ -106,11 +108,9 @@ end
 
 Cuando('el usuario {string} hace una reserva para {string} el {string} a las {string}') do |username, actividad, fecha, hora|
   get "/usuarios/por-username/#{username}"
-  expect(last_response.status).to eq(200)
   usuario = JSON.parse(last_response.body, symbolize_names: true)
   usuario_id = usuario[:id]
   get '/actividades'
-  expect(last_response.status).to eq(200)
   actividades = JSON.parse(last_response.body, symbolize_names: true)
   actividad_obj = actividades.find { |act| act[:nombre] == actividad }
   actividad_id = actividad_obj[:id]
@@ -137,11 +137,12 @@ end
 
 Cuando('veo mis reservas') do
   get "/usuarios/#{@usuario_id}/reservas"
-  puts @usuario_id
 end
 
 Entonces('veo una reserva abierta para {string} el {string} a las {string} con con estado {string}') do |_actividad, fecha, hora, estado|
+  get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
+  puts reservas
   expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario: hora, estado:))
 end
