@@ -9,7 +9,7 @@ describe ReservaFactory do
 
     expect(reserva).to be_a(ReservaAbierta)
     expect(reserva).to have_attributes(actividad_id: 1, turno:, usuario_id: 42, cancha_id: 1)
-    expect(reserva.estado).to eq(Reserva::ESTADO_PENDIENTE)
+    expect(reserva.estado).to eq(Reserva::ESTADO_INCOMPLETA)
   end
 
   it 'crea una reserva cerrada correctamente' do

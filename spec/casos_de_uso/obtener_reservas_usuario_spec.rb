@@ -37,6 +37,20 @@ describe ObtenerReservasUsuario do
       expect(resultado).to contain_exactly(reserva_realizada, reserva_participada)
     end
 
+    it 'obtiene las reservas participadas por un usuario cuando no tiene reservas realizadas' do
+      usuario = instance_double('Usuario', id: 2)
+      reserva_participada = instance_double('Reserva', id: 2, actividad_id: 20)
+      allow(reserva_participada).to receive(:actividad=)
+      allow(repositorios[:reservas]).to receive(:find_by_usuario).with(2).and_return([])
+      allow(repositorios[:participaciones]).to receive(:find_by_usuario).with(2).and_return([instance_double('ParticipanteReserva', reserva: reserva_participada, participante: usuario)])
+      allow(repositorios[:reservas]).to receive(:find).with(2).and_return(reserva_participada)
+      allow(repositorios[:actividades]).to receive(:find).with(20).and_return(instance_double('Actividad', id: 20))
+      allow(centro_deportivo).to receive(:actualizar_estado_asistencia_reservas).and_return(nil)
+
+      resultado = caso_de_uso.ejecutar(2)
+      expect(resultado).to contain_exactly(reserva_participada)
+    end
+
     private
 
     def configurar_mocks_para_reservas(usuario_id, reserva_realizada, reserva_participada, actividad_tenis, actividad_futbol)
