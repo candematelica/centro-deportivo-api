@@ -377,7 +377,7 @@ describe CentroDeportivo do
       reserva2 = Reserva.new(1, Turno.new('11:00', Date.new(2025, 1, 10)), 2, 1, Reserva::RESERVA_ABIERTA)
       allow(repositorio_actividades).to receive(:find_by_nombre).with('Tenis').and_return(actividad)
       allow(repositorio_reservas).to receive(:find_by_actividad_id).with(1).and_return([reserva1, reserva2])
-      reservas_abiertas = centro_deportivo.obtener_reservas_abiertas('Tenis')
+      reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(1)
       expect(reservas_abiertas).to contain_exactly(reserva1, reserva2)
     end
   end

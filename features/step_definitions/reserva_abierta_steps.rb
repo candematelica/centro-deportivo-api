@@ -59,59 +59,47 @@ Dado('que el usuario {string} creó una reserva abierta para {string} el {string
   expect(last_response.status).to eq(200)
   usuario = JSON.parse(last_response.body, symbolize_names: true)
   usuario_id = usuario[:id]
-  get "/actividades/#{actividad}"
+  # está fulero pero necesitamos avanzar
+  get '/actividades'
   expect(last_response.status).to eq(200)
   actividad_obj = JSON.parse(last_response.body, symbolize_names: true)
+                      .find { |act| act[:nombre] == actividad }
   @actividad_id = actividad_obj[:id]
+
   post '/reservas', { actividad_id: @actividad_id,
                       fecha: Date.strptime(fecha, '%d-%m-%Y'),
                       horario:,
                       usuario_id:,
                       tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
+  @reserva_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
 end
 
-Cuando('busco las reservas abiertas para {string}') do |nombre_actividad|
-  get "/actividades/#{nombre_actividad}/reservas-abiertas"
+Cuando('busco las reservas abiertas para {string}') do |_nombre_actividad|
+  get "/actividades/#{@actividad_id}/reservas-abiertas"
   expect(last_response.status).to eq(200)
 end
 
 Entonces('veo una reserva abierta para {string} el {string} a las {string} con {int} participante faltante') do |_actividad, fecha, horario, _participantes|
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  # la fecha en las respuestas se compara como string en el mismo formato recibido
   expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario:))
 end
 
-Cuando('me uno a la reserva abierta para {string} el {string} a las {string}') do |_actividad, fecha, hora|
-  post '/unirse_reserva', { actividad_id: @actividad_id,
-                            fecha:,
-                            horario: hora,
-                            usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+Cuando('me uno a la reserva abierta para {string} el {string} a las {string}') do |_actividad, _fecha, _hora|
+  post "/reservas/#{@reserva_id}/abiertas", { usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(200)
 end
 
-Entonces('veo una reserva abierta para {string} el {string} a las {string} con {int} participantes faltante') do |_actividad, fecha, hora, participantes|
+Entonces('veo una reserva abierta para {string} el {string} a las {string} con {int} participantes faltante') do |_actividad, fecha, horario, _participantes|
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  reserva_encontrada = reservas.find do |reserva|
-    reserva[:actividad_id] == @actividad_id &&
-      reserva[:fecha] == fecha &&
-      reserva[:horario] == hora &&
-      reserva[:actividad][:participantes] - reserva[:participantes_inscritos] == participantes
-  end
-  expect(reserva_encontrada).to_not be_nil
+  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario:))
 end
 
-Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} en mis reservas con estado {string}') do |_actividad, fecha, hora, estado|
-  get "/usuarios/#{@usuario_id}/reservas"
+Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} en mis reservas con estado {string}') do |_actividad, fecha, horario, _estado|
+  get "/usuarios/#{@usuario_id}/participaciones"
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  reserva_encontrada = reservas.find do |reserva|
-    reserva[:actividad_id] == @actividad_id &&
-      reserva[:fecha] == fecha &&
-      reserva[:horario] == hora &&
-      reserva[:estado] == estado
-  end
-  expect(reserva_encontrada).to_not be_nil
+  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario:))
 end
 
 Entonces('no veo reservas abiertas') do

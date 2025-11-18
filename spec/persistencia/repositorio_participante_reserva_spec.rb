@@ -29,4 +29,14 @@ describe RepositorioParticipanteReserva, integration: true do
     expect(participantes.size).to eq(2)
     expect(participantes.map(&:id)).to contain_exactly(participante_reserva1.id, participante_reserva2.id)
   end
+
+  it 'find_by_usuario deberia recuperar las reservas de un participante' do
+    reserva = ReservaFactory.crear(Reserva::RESERVA_ABIERTA, 1, Turno.new('11:00', Date.today), 2, 1)
+    repositorio_reservas.save(reserva)
+    repositorio.save(ParticipanteReserva.new(reserva:, participante: Usuario.new('user1@example.com', 'user1', 'User One', 1)))
+
+    reservas_encontradas = repositorio.find_by_usuario('1')
+
+    expect(reservas_encontradas.size).to eq(1)
+  end
 end

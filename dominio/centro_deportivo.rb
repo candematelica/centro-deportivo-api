@@ -181,8 +181,7 @@ class CentroDeportivo
     usuario
   end
 
-  def obtener_reservas_abiertas(actividad)
-    actividad_id = obtener_actividad_por_nombre(actividad).id
+  def obtener_reservas_abiertas(actividad_id)
     reservas_abiertas = @repositorio_reservas.find_by_actividad_id(actividad_id)
     reservas = []
     reservas_abiertas.each do |reserva|
@@ -251,6 +250,7 @@ class CentroDeportivo
     raise HorarioNoDisponibleError if reservas_confirmadas.size >= canchas_ids.size
 
     (canchas_ids - reservas_confirmadas.map(&:cancha_id)).first
+    # busco la libre (que no tenga confirmada ni pendiente, si no encuentro busco solo las que no estén confirmadas)
   end
 
   def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id, tipo)

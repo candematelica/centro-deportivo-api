@@ -27,5 +27,8 @@ RSpec.configure do |config|
 
     repositorio_reservas_recurrentes = RepositorioReservasRecurrentes.new(repositorio_usuarios, repositorio_actividades)
     repositorio_reservas_recurrentes.delete_all
+
+    repositorio_participante_reserva = RepositorioParticipanteReserva.new
+    repositorio_participante_reserva.delete_all
   end
 end

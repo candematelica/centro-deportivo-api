@@ -269,20 +269,22 @@ put '/reservas/:id/estado/cancelada' do
   ReservaDto.from_reserva(reserva_actualizada).to_json
 end
 
-get '/actividades/:actividad/reservas-abiertas' do
-  actividad = params[:actividad]
-  logger.debug("GET /actividades/#{actividad}/reservas-abiertas: #{@params}")
-  reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad)
+get '/actividades/:actividad_id/reservas-abiertas' do
+  actividad_id = params['actividad_id']
+
+  logger.debug("GET /actividades/#{actividad_id}/reservas-abiertas: #{@params}")
+  reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad_id)
   respuesta = []
   reservas_abiertas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
   status 200
   json(respuesta)
 end
 
-post '/reservas/:id_reserva/abiertas' do
+post '/reservas/:reserva_id/abiertas' do
   # agrega un usuario a una reserva abierta
-  id_reserva = params['id_reserva'].to_i
-  id_usuario = @params[:id_usuario].to_i
+  id_reserva = params['reserva_id'].to_i
+  id_usuario = @params[:usuario_id].to_i
+  puts "id_reserva: #{id_reserva}, id_usuario: #{id_usuario}"
   logger.debug("POST /reservas/#{id_reserva}/abiertas: #{@params}")
   reserva_actualizada = centro_deportivo.agregar_usuario_a_reserva_abierta(id_reserva, id_usuario)
   status 200
