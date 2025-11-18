@@ -263,13 +263,46 @@ class CentroDeportivo
 
   def obtener_cancha_disponible(actividad_id, fecha, horario)
     canchas_ids = @repositorio_canchas.find_by_actividad(actividad_id).map(&:id)
-    reservas_existentes = @repositorio_reservas.find_by_fecha_horario_cancha_ids(canchas_ids, fecha, horario)
-    reservas_confirmadas = reservas_existentes.select { |reserva| reserva.estado == Reserva::ESTADO_CONFIRMADA }
+    fecha_parseada = Date.parse(fecha)
+    reservas_existentes = @repositorio_reservas.find_by_fecha_horario_cancha_ids(canchas_ids, fecha_parseada, horario)
+
+    reservas_confirmadas, reservas_incompletas = clasificar_reservas(reservas_existentes)
 
     raise HorarioNoDisponibleError if reservas_confirmadas.size >= canchas_ids.size
 
-    (canchas_ids - reservas_confirmadas.map(&:cancha_id)).first
-    # busco la libre (que no tenga confirmada ni pendiente, si no encuentro busco solo las que no estén confirmadas)
+    obtener_cancha_libre_o_cancelar_incompleta(canchas_ids, reservas_confirmadas, reservas_incompletas)
+  end
+
+  def clasificar_reservas(reservas_existentes)
+    confirmadas = reservas_existentes.select { |reserva| reserva.estado == Reserva::ESTADO_CONFIRMADA }
+    incompletas = reservas_existentes.select { |reserva| reserva.estado == Reserva::ESTADO_INCOMPLETA }
+    [confirmadas, incompletas]
+  end
+
+  def obtener_cancha_libre_o_cancelar_incompleta(canchas_ids, reservas_confirmadas, reservas_incompletas)
+    cancha_libre = buscar_cancha_completamente_libre(canchas_ids, reservas_confirmadas, reservas_incompletas)
+
+    return cancha_libre if cancha_libre
+
+    buscar_cancha_con_reserva_incompleta(canchas_ids, reservas_confirmadas, reservas_incompletas)
+  end
+
+  def buscar_cancha_completamente_libre(canchas_ids, reservas_confirmadas, reservas_incompletas)
+    (canchas_ids - reservas_confirmadas.map(&:cancha_id) - reservas_incompletas.map(&:cancha_id)).first
+  end
+
+  def buscar_cancha_con_reserva_incompleta(canchas_ids, reservas_confirmadas, reservas_incompletas)
+    cancha_libre = (canchas_ids - reservas_confirmadas.map(&:cancha_id)).first
+    cancelar_reserva_incompleta_en_cancha(cancha_libre, reservas_incompletas) if cancha_libre
+    cancha_libre
+  end
+
+  def cancelar_reserva_incompleta_en_cancha(cancha_id, reservas_incompletas)
+    reserva_a_cancelar = reservas_incompletas.find { |reserva| reserva.cancha_id == cancha_id }
+    return unless reserva_a_cancelar
+
+    reserva_a_cancelar.modificar_estado(Reserva::ESTADO_CANCELADA)
+    @repositorio_reservas.save(reserva_a_cancelar)
   end
 
   def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id, tipo)

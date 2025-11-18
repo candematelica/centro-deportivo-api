@@ -246,7 +246,6 @@ end
 get '/usuarios/:id_usuario/reservas' do
   id_usuario = params[:id_usuario].to_i
   logger.debug("GET /usuarios/#{id_usuario}/reservas: #{@params}")
-  puts "Obteniendo reservas para el usuario con ID: #{id_usuario}"
   reservas = settings.obtener_reservas_usuario.ejecutar(id_usuario)
   respuesta = []
   reservas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }

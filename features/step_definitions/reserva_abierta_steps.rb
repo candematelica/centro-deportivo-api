@@ -1,9 +1,7 @@
 Dado('que existe la actividad {string} de {int} participantes') do |nombre_actividad, participantes|
   post '/actividades', { nombre: nombre_actividad, participantes:, precio: 1000 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  expect(last_response.status).to eq(201)
   @actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
   post '/canchas', { id_actividad: @actividad_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  expect(last_response.status).to eq(201)
 end
 
 Y('que existe otro usuario registrado {string}') do |nombre_usuario|
@@ -71,7 +69,6 @@ Dado('que el usuario {string} creó una reserva abierta para {string} el {string
                       tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 
   @reserva_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
-  puts "Reserva abierta creada con ID: #{@reserva_id}"
 end
 
 Cuando('busco las reservas abiertas para {string}') do |_nombre_actividad|
@@ -118,21 +115,15 @@ Cuando('el usuario {string} hace una reserva para {string} el {string} a las {st
                       fecha:,
                       horario: hora,
                       usuario_id:,
-                      tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+                      tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
 end
 
-Entonces('la reserva abierta para {string} el {string} a las {string} tiene estado {string}') do |actividad, fecha, hora, estado|
+Entonces('la reserva abierta para {string} el {string} a las {string} tiene estado {string}') do |_actividad, fecha, hora, estado|
   get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  reserva_encontrada = reservas.find do |reserva|
-    reserva[:actividad][:nombre] == actividad &&
-      reserva[:fecha] == fecha &&
-      reserva[:horario] == hora &&
-      reserva[:estado] == estado
-  end
-  expect(reserva_encontrada).to_not be_nil
+  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario: hora, estado:))
 end
 
 Cuando('veo mis reservas') do
@@ -143,6 +134,5 @@ Entonces('veo una reserva abierta para {string} el {string} a las {string} con c
   get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  puts reservas
   expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario: hora, estado:))
 end

@@ -34,16 +34,14 @@ Característica: Reserva abierta de cancha
     Cuando me uno a la reserva abierta para "Tenis Parejas" el "03-11-2025" a las "15:00"
     Y veo mis reservas
     Entonces veo una reserva abierta para "Tenis Parejas" el "03-11-2025" a las "15:00" con con estado "incompleta"
-
-
+      
   Escenario: US13.4 - Completar reserva abierta
     Dado que el usuario "agus" creó una reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
     Cuando me uno a la reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
     Y busco las reservas abiertas para "Tenis"
     Entonces no veo reservas abiertas
     Y puedo ver la reserva abierta para "Tenis" el "03-11-2025" a las "15:00" en mis reservas con estado "confirmada"
-  
-  @wip
+    
   Escenario: US13.5 - Una reserva cerrada puede ocupar el turno de una reserva abierta incompleta
     Dado que el usuario "agus" creó una reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
     Cuando el usuario "dani" hace una reserva para "Tenis" el "03-11-2025" a las "15:00"

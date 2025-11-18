@@ -159,7 +159,7 @@ describe CentroDeportivo do
       allow(repositorio_reservas).to receive(:find).with(1)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
-      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
+      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], Date.parse('09-01-2025'), '10:00').and_return([])
       allow(repositorio_reservas).to receive(:save)
       allow(repositorio_participante_reserva).to receive(:save)
       reserva = centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_CERRADA)
@@ -181,7 +181,7 @@ describe CentroDeportivo do
       allow(repositorio_usuarios).to receive(:find).with(2).and_return(Usuario.new('juan@gmail.com', 'Juan', 'juan123', 2))
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
-      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025',
+      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], Date.parse('09-01-2025'),
                                                                                      '10:00').and_return([Reserva.new(1, '09-01-2025', '10:00', 2, 1), Reserva.new(1, '09-01-2025', '10:00', 3, 2)])
       expect { centro_deportivo.reservar(1, '09-01-2025', '10:00', 1, Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
     end
@@ -201,7 +201,7 @@ describe CentroDeportivo do
       allow(repositorio_usuarios).to receive(:save)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
-      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], '09-01-2025', '10:00').and_return([])
+      allow(repositorio_reservas).to receive(:find_by_fecha_horario_cancha_ids).with([1], Date.parse('09-01-2025'), '10:00').and_return([])
       allow(repositorio_reservas).to receive(:save)
       allow(repositorio_participante_reserva).to receive(:save)
 
