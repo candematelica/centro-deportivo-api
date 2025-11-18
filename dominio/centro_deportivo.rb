@@ -68,7 +68,7 @@ class CentroDeportivo
     @repositorio_canchas.find_by_actividad(id_actividad)
   end
 
-  def buscar_dias_disponibles(id_actividad)
+  def buscar_fechas_disponibles(id_actividad)
     validar_actividad_existente(id_actividad)
 
     fecha_actual = @proveedor_fecha.obtener_fecha_actual
