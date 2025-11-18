@@ -7,7 +7,6 @@ class Reserva
   ESTADO_AUSENTE = 'ausente'.freeze
   RESERVA_ABIERTA = 'abierta'.freeze
   RESERVA_CERRADA = 'cerrada'.freeze
-  ESTADO_PENDIENTE = 'pendiente'.freeze
   ESTADO_INCOMPLETA = 'incompleta'.freeze
   ESTADO_COMPLETA = 'completa'.freeze # revisar estado cofirmada, pediente y completa
 
@@ -42,7 +41,7 @@ end
 
 class ReservaAbierta < Reserva
   # rubocop:disable Metrics/ParameterLists
-  def initialize(actividad_id, turno, usuario_id, cancha_id, id = nil, estado = ESTADO_PENDIENTE, estado_actualizado_en = nil)
+  def initialize(actividad_id, turno, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
     super(actividad_id, turno, usuario_id, cancha_id, id, estado, estado_actualizado_en)
   end
   # rubocop:enable Metrics/ParameterLists

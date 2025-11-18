@@ -65,9 +65,9 @@ describe BuscadorCanchasDisponibles do
     end
   end
 
-  describe 'buscar_pendientes' do
-    it 'devuelve canchas con reservas pendientes para un horario dado' do
-      registrar_doubles([instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 1, estado: Reserva::ESTADO_PENDIENTE)], [])
+  describe 'buscar_incompletas' do
+    it 'devuelve canchas con reservas incompletas para un horario dado' do
+      registrar_doubles([instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 1, estado: Reserva::ESTADO_INCOMPLETA)], [])
 
       expect(described_class.new(
         repositorio_canchas,
@@ -75,10 +75,10 @@ describe BuscadorCanchasDisponibles do
         repositorio_reservas_recurrentes,
         Date.new(2025, 11, 17),
         actividad
-      ).buscar_pendientes('10:00')).to match_array([canchas[0]])
+      ).buscar_incompletas('10:00')).to match_array([canchas[0]])
     end
 
-    it 'no devuelve canchas sin reservas pendientes para un horario dado' do
+    it 'no devuelve canchas sin reservas incompletas para un horario dado' do
       registrar_doubles([], [])
 
       expect(described_class.new(
@@ -87,7 +87,7 @@ describe BuscadorCanchasDisponibles do
         repositorio_reservas_recurrentes,
         Date.new(2025, 11, 17),
         actividad
-      ).buscar_pendientes('10:00')).to be_empty
+      ).buscar_incompletas('10:00')).to be_empty
     end
 
     it 'no devuelve canchas con reservas confirmadas para un horario dado' do
@@ -99,7 +99,7 @@ describe BuscadorCanchasDisponibles do
         repositorio_reservas_recurrentes,
         Date.new(2025, 11, 17),
         actividad
-      ).buscar_pendientes('10:00')).to be_empty
+      ).buscar_incompletas('10:00')).to be_empty
     end
   end
 end
