@@ -61,6 +61,7 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades,
     settings.repositorio_reservas_recurrentes
   )
+  set :obtener_dias_disponibles_de_actividad, ObtenerDiasDisponiblesDeActividad.new
 end
 
 def habilitar_cors(response)
@@ -320,3 +321,4 @@ error do |error|
 end
 
 register ReservasRecurrentesRoutes
+register ActividadesRoutes

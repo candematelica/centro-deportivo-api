@@ -387,6 +387,69 @@
         ]
       }
     },
+    "/actividades/{id_actividad}/dias-disponibles": {
+      "get": {
+        "summary": "Obtener días disponibles de la semana",
+        "description": "Obtener los días de la semana que tienen horarios disponibles para reservas recurrentes",
+        "parameters": [
+          {
+            "name": "id_actividad",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la actividad",
+            "example": 1
+          }
+        ],
+        "operationId": "Obtener días disponibles",
+        "responses": {
+          "200": {
+            "description": "Días disponibles traídos exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "lunes",
+                      "martes",
+                      "miercoles",
+                      "jueves",
+                      "viernes",
+                      "sabado",
+                      "domingo"
+                    ],
+                    "example": "lunes"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al buscar días disponibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al buscar días disponibles."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "actividades"
+        ]
+      }
+    },
     "/actividades/{id_actividad}/fechas-disponibles": {
       "get": {
         "summary": "Obtener fechas disponibles para reserva",
