@@ -1,7 +1,7 @@
 def crear_reserva_recurrente_para_usuario(usuario_id, nombre_actividad, dia, horario)
   @actividad = buscar_actividad_por_nombre(nombre_actividad)
 
-  post '/reservas_recurrentes', {
+  post '/reservas-recurrentes', {
     actividad_id: @actividad.id,
     dia_semana: obtener_dia_id_interno(dia),
     horario:,
@@ -29,7 +29,7 @@ Cuando('hago una reserva recurrente para la actividad {string} los {string} a la
 end
 
 Cuando('consulto mi historial de reservas recurrentes') do
-  get "/usuarios/#{@usuario_id}/reservas_recurrentes"
+  get "/usuarios/#{@usuario_id}/reservas-recurrentes"
   expect(last_response.status).to eq(200)
 end
 

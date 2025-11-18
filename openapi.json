@@ -236,7 +236,7 @@
         ]
       }
     },
-    "/usuarios/{id_usuario}/reservas_recurrentes": {
+    "/usuarios/{id_usuario}/reservas-recurrentes": {
       "get": {
         "summary": "Obtener reservas recurrentes de un usuario",
         "description": "Obtener reservas recurrentes de un usuario",
@@ -471,6 +471,79 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Response200HorariosDisponibles"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "actividades"
+        ]
+      }
+    },
+    "/actividades/{actividad_id}/horarios-recurrentes-disponibles": {
+      "get": {
+        "summary": "Obtener horarios disponibles para reservas recurrentes",
+        "description": "Obtener horarios disponibles para crear reservas recurrentes según día de la semana",
+        "parameters": [
+          {
+            "name": "actividad_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la actividad",
+            "example": 1
+          },
+          {
+            "name": "dia_semana",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lunes",
+                "martes",
+                "miercoles",
+                "jueves",
+                "viernes",
+                "sabado",
+                "domingo"
+              ]
+            },
+            "description": "Día de la semana",
+            "example": "lunes"
+          }
+        ],
+        "operationId": "Obtener horarios recurrentes disponibles",
+        "responses": {
+          "200": {
+            "description": "Horarios recurrentes disponibles traídos exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "example": "09:00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al buscar horarios disponibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al buscar horarios recurrentes disponibles."
+                    }
+                  }
                 }
               }
             }
@@ -723,7 +796,7 @@
         ]
       }
     },
-    "/reservas_recurrentes": {
+    "/reservas-recurrentes": {
       "post": {
         "summary": "Crear nueva reserva recurrente",
         "description": "Crear nueva reserva recurrente",

@@ -1,7 +1,13 @@
 module ReservasRecurrentesRoutes
-  def self.registered(app) # rubocop:disable Metrics/AbcSize
-    app.post '/reservas_recurrentes' do
-      app.logger.debug("POST /reservas_recurrentes: #{@params}")
+  def self.registered(app)
+    register_post_reservas_recurrentes(app)
+    register_get_reservas_recurrentes_usuario(app)
+    register_get_horarios_recurrentes_disponibles(app)
+  end
+
+  def self.register_post_reservas_recurrentes(app) # rubocop:disable Metrics/AbcSize
+    app.post '/reservas-recurrentes' do
+      app.logger.debug("POST /reservas-recurrentes: #{@params}")
 
       reserva_recurrente = app.settings.crear_reserva_recurrente.ejecutar(
         params[:usuario_id].to_i,
@@ -12,15 +18,13 @@ module ReservasRecurrentesRoutes
 
       status 201
       ReservaRecurrenteDto.from_reserva_recurrente(reserva_recurrente).to_json
-    rescue CentroDeportivoError => e
-      status 400
-      mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al crear la reserva recurrente.'
-      json({ error: mensaje })
     end
+  end
 
-    app.get '/usuarios/:id_usuario/reservas_recurrentes' do
+  def self.register_get_reservas_recurrentes_usuario(app)
+    app.get '/usuarios/:id_usuario/reservas-recurrentes' do
       id_usuario = params[:id_usuario].to_i
-      app.logger.debug("GET /usuarios/#{id_usuario}/reservas_recurrentes: #{@params}")
+      app.logger.debug("GET /usuarios/#{id_usuario}/reservas-recurrentes: #{@params}")
 
       reservas_recurrentes = app.settings.obtener_reservas_recurrentes_de_usuario.ejecutar(id_usuario)
       respuesta = reservas_recurrentes.map do |rr|
@@ -29,10 +33,23 @@ module ReservasRecurrentesRoutes
 
       status 200
       json(respuesta)
-    rescue CentroDeportivoError => e
-      status 400
-      mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener las reservas recurrentes del usuario.'
-      json({ error: mensaje })
+    end
+  end
+
+  def self.register_get_horarios_recurrentes_disponibles(app)
+    app.get '/actividades/:actividad_id/horarios-recurrentes-disponibles' do
+      actividad_id = params[:actividad_id].to_i
+      dia_semana = params[:dia_semana]
+
+      app.logger.debug("GET /actividades/#{actividad_id}/horarios-recurrentes-disponibles: #{@params}")
+
+      horarios_disponibles = app.settings.buscar_horarios_recurrentes_disponibles.ejecutar(
+        actividad_id,
+        dia_semana
+      )
+
+      status 200
+      json(horarios_disponibles)
     end
   end
 end
