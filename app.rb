@@ -292,7 +292,7 @@ put '/reservas/:id/estado/cancelada' do
 end
 
 get '/actividades/:actividad_id/reservas-abiertas' do
-  actividad_id = params['actividad_id']
+  actividad_id = params['actividad_id'].to_i
 
   logger.debug("GET /actividades/#{actividad_id}/reservas-abiertas: #{@params}")
   reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad_id)
@@ -303,7 +303,6 @@ get '/actividades/:actividad_id/reservas-abiertas' do
 end
 
 post '/reservas/:reserva_id/abiertas' do
-  # agrega un usuario a una reserva abierta
   id_reserva = params['reserva_id'].to_i
   id_usuario = @params[:usuario_id].to_i
   logger.debug("POST /reservas/#{id_reserva}/abiertas: #{@params}")

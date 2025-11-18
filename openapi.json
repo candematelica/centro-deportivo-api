@@ -617,12 +617,77 @@
         ]
       }
     },
+    "/actividades/{actividad_id}/reservas-abiertas": {
+      "get": {
+        "summary": "Obtener reservas abiertas de una actividad",
+        "description": "Obtiene todas las reservas abiertas incompletas para una actividad específica",
+        "parameters": [
+          {
+            "name": "actividad_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la actividad",
+            "example": 1
+          }
+        ],
+        "operationId": "Obtener reservas abiertas",
+        "responses": {
+          "200": {
+            "description": "Reservas abiertas obtenidas exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reserva"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al obtener reservas abiertas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "No se encontró la actividad especificada."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "actividades"
+        ]
+      }
+    },
     "/reservas": {
       "post": {
         "summary": "Crear nueva reserva",
         "description": "Crear nueva reserva",
-        "parameters": [],
         "operationId": "Crear reserva",
+        "tags": [
+          "reservas"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestCrearReserva"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Creación exitosa",
@@ -650,19 +715,6 @@
               }
             }
           }
-        },
-        "tags": [
-          "reservas"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestCrearReserva"
-              }
-            }
-          },
-          "required": true
         }
       },
       "get": {
@@ -814,13 +866,13 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "id_usuario": {
+                  "usuario_id": {
                     "type": "integer",
                     "example": 2
                   }
                 },
                 "required": [
-                  "id_usuario"
+                  "usuario_id"
                 ]
               }
             }
@@ -1120,13 +1172,23 @@
             "type": "integer",
             "description": "ID del usuario",
             "example": 1
+          },
+          "tipo_reserva": {
+            "type": "string",
+            "description": "Tipo de reserva",
+            "enum": [
+              "abierta",
+              "cerrada"
+            ],
+            "example": "cerrada"
           }
         },
         "required": [
           "actividad_id",
           "fecha",
           "horario",
-          "usuario_id"
+          "usuario_id",
+          "tipo_reserva"
         ]
       },
       "RequestActualizarReserva": {

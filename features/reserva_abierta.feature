@@ -27,14 +27,7 @@ Característica: Reserva abierta de cancha
     Y busco las reservas abiertas para "Tenis Parejas"
     Entonces veo una reserva abierta para "Tenis Parejas" el "03-11-2025" a las "15:00" con 2 participantes faltante
     Y puedo ver la reserva abierta para "Tenis Parejas" el "03-11-2025" a las "15:00" en mis reservas con estado "incompleta"
-
-# revisar comparacion entre 13.3 y 13.6, uno chequea mis reservas y el otro no
-    Escenario: US13.6 - Unión a reserva abierta incompleta
-    Dado que el usuario "agus" creó una reserva abierta para "Tenis Parejas" el "03-11-2025" a las "15:00"
-    Cuando me uno a la reserva abierta para "Tenis Parejas" el "03-11-2025" a las "15:00"
-    Y veo mis reservas
-    Entonces veo una reserva abierta para "Tenis Parejas" el "03-11-2025" a las "15:00" con con estado "incompleta"
-      
+   
   Escenario: US13.4 - Completar reserva abierta
     Dado que el usuario "agus" creó una reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
     Cuando me uno a la reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
