@@ -1,0 +1,1 @@
+class CentroDeportivoError < StandardError; end

@@ -9,6 +9,7 @@ Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'persistencia', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'dtos', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'proveedor', '*.rb')].each { |file| require file }
+Dir[File.join(__dir__, 'errors', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'routes', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'casos_de_uso', '*.rb')].each { |file| require file }
 
@@ -49,7 +50,8 @@ configure do # rubocop:disable Metrics/BlockLength
       CrearReservaRecurrente.new(settings.provider_fecha,
                                  settings.repositorio_reservas_recurrentes,
                                  settings.repositorio_actividades,
-                                 settings.repositorio_usuarios)
+                                 settings.repositorio_usuarios,
+                                 settings.repositorio_canchas)
   set :obtener_reservas_recurrentes_de_usuario, ObtenerReservasRecurrentesDeUsuario.new(
     settings.repositorio_reservas_recurrentes
   )

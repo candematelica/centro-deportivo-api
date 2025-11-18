@@ -1,6 +1,4 @@
-class CentroDeportivoError < StandardError; end
 class ActividadNoEncontradaError < CentroDeportivoError; end
-class HorarioNoDisponibleError < CentroDeportivoError; end
 class FechaReservaFuturaError < CentroDeportivoError; end
 class UsuarioNoEncontradoError < CentroDeportivoError; end
 class NoEsPosibleConfirmarAusencia < CentroDeportivoError; end
