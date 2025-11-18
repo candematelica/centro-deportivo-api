@@ -1,21 +1,23 @@
 class ReservaRecurrenteDto
-  attr_accessor :id, :usuario, :actividad, :dia_semana, :horario
+  attr_accessor :id, :usuario, :actividad, :dia_semana, :horario, :cancha_id
 
-  def initialize(id:, usuario:, actividad:, dia_semana:, horario:)
+  def initialize(id:, usuario:, actividad:, dia_semana:, horario:, cancha_id:) # rubocop:disable Metrics/ParameterLists
     @id = id
     @usuario = usuario
     @actividad = actividad
     @dia_semana = dia_semana
     @horario = horario
+    @cancha_id = cancha_id
   end
 
   def as_json(*_args)
     {
       id: @id,
-      usuario: @usuario,
-      actividad: @actividad,
+      usuario: @usuario.as_json,
+      actividad: @actividad.as_json,
       dia_semana: @dia_semana,
-      horario: @horario
+      horario: @horario,
+      cancha_id: @cancha_id
     }
   end
 
@@ -29,7 +31,8 @@ class ReservaRecurrenteDto
       usuario: UsuarioDto.from_usuario(reserva_recurrente.usuario),
       actividad: ActividadDto.from_actividad(reserva_recurrente.actividad),
       dia_semana: reserva_recurrente.dia_semana,
-      horario: reserva_recurrente.horario
+      horario: reserva_recurrente.horario,
+      cancha_id: reserva_recurrente.cancha_id
     )
   end
 end
