@@ -10,10 +10,10 @@ class ObtenerReservasUsuario
   def ejecutar(usuario_id)
     reservas_realizadas = buscar_reservas_realizadas(usuario_id)
     reservas_participadas = buscar_reservas_participadas(usuario_id)
-    
+
     ids_realizadas = reservas_realizadas.map(&:id)
     reservas_participadas_unicas = reservas_participadas.reject { |r| ids_realizadas.include?(r.id) }
-    
+
     reservas_realizadas + reservas_participadas_unicas
   end
 
@@ -26,7 +26,7 @@ class ObtenerReservasUsuario
     reservas_usuario_actividades = []
     reservas_usuario.each do |reserva|
       actividad = actividades.find { |a| a.id == reserva.actividad_id }
-      reserva.actividad = actividad   
+      reserva.actividad = actividad
       reservas_usuario_actividades << reserva
     end
 

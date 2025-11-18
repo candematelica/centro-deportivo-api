@@ -248,7 +248,23 @@ get '/usuarios/:id_usuario/reservas' do
   logger.debug("GET /usuarios/#{id_usuario}/reservas: #{@params}")
   reservas = settings.obtener_reservas_usuario.ejecutar(id_usuario)
   respuesta = []
-  reservas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
+  reservas.map do |r|
+    participantes_inscriptos = r.tipo == Reserva::RESERVA_ABIERTA ? centro_deportivo.obtener_participantes_de_reserva(r.id).size : nil
+    respuesta << ReservaDto.from_reserva(r, participantes_inscriptos).as_json
+  end
+  status 200
+  json(respuesta)
+end
+
+get '/actividades/:actividad_id/reservas-abiertas' do
+  actividad_id = params['actividad_id'].to_i
+  logger.debug("GET /actividades/#{actividad_id}/reservas-abiertas: #{@params}")
+  reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad_id)
+  respuesta = []
+  reservas_abiertas.map do |r|
+    participantes_inscriptos = centro_deportivo.obtener_participantes_de_reserva(r.id).size
+    respuesta << ReservaDto.from_reserva(r, participantes_inscriptos).as_json
+  end
   status 200
   json(respuesta)
 end
@@ -289,17 +305,6 @@ put '/reservas/:id/estado/cancelada' do
 
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json
-end
-
-get '/actividades/:actividad_id/reservas-abiertas' do
-  actividad_id = params['actividad_id'].to_i
-
-  logger.debug("GET /actividades/#{actividad_id}/reservas-abiertas: #{@params}")
-  reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(actividad_id)
-  respuesta = []
-  reservas_abiertas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
-  status 200
-  json(respuesta)
 end
 
 post '/reservas/:reserva_id/abiertas' do

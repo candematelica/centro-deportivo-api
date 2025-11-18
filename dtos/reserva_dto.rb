@@ -1,8 +1,8 @@
 class ReservaDto
-  attr_reader :id, :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :tipo, :actividad, :estado, :estado_actualizado_en
+  attr_reader :id, :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :tipo, :actividad, :estado, :estado_actualizado_en, :participantes_inscriptos
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(id, actividad_id, fecha, horario, usuario_id, cancha_id, tipo, actividad, estado, estado_actualizado_en)
+  def initialize(id, actividad_id, fecha, horario, usuario_id, cancha_id, tipo, actividad, estado, estado_actualizado_en, participantes_inscriptos = nil)
     @id = id
     @actividad_id = actividad_id
     @fecha = fecha
@@ -13,11 +13,11 @@ class ReservaDto
     @actividad = actividad
     @estado = estado
     @estado_actualizado_en = estado_actualizado_en
+    @participantes_inscriptos = participantes_inscriptos
   end
-
   # rubocop:enable Metrics/ParameterLists
 
-  def self.from_reserva(reserva)
+  def self.from_reserva(reserva, participantes_inscriptos = nil)
     new(
       reserva.id,
       reserva.actividad_id,
@@ -28,7 +28,8 @@ class ReservaDto
       reserva.tipo,
       reserva.actividad ? ActividadDto.from_actividad(reserva.actividad).as_json : nil,
       reserva.estado,
-      reserva.estado_actualizado_en
+      reserva.estado_actualizado_en,
+      participantes_inscriptos
     )
   end
 
@@ -37,7 +38,7 @@ class ReservaDto
   end
 
   def as_json(*_args)
-    {
+    base = {
       id: @id,
       actividad_id: @actividad_id,
       fecha: @fecha,
@@ -49,5 +50,7 @@ class ReservaDto
       estado: @estado,
       estado_actualizado_en: @estado_actualizado_en
     }
+    base[:participantes_inscriptos] = @participantes_inscriptos if @participantes_inscriptos
+    base
   end
 end
