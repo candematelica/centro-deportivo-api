@@ -1,0 +1,74 @@
+require_relative '../../casos_de_uso/obtener_reservas_usuario'
+require_relative '../../dominio/reserva'
+
+describe ObtenerReservasUsuario do
+  describe '#ejecutar' do
+    let(:repositorios) do
+      {
+        reservas: instance_double('RepositorioReservas'),
+        usuarios: instance_double('RepositorioUsuarios'),
+        participaciones: instance_double('RepositorioParticipaciones'),
+        actividades: instance_double('RepositorioActividades')
+      }
+    end
+    let(:centro_deportivo) { instance_double('CentroDeportivo') }
+
+    let(:caso_de_uso) do
+      described_class.new(
+        repositorios[:reservas],
+        repositorios[:usuarios],
+        repositorios[:participaciones],
+        repositorios[:actividades],
+        centro_deportivo
+      )
+    end
+
+    it 'obtiene las reservas realizadas y participadas por un usuario' do
+      usuario_id = 1
+      actividad_tenis = instance_double('Actividad', id: 10)
+      actividad_futbol = instance_double('Actividad', id: 20)
+      reserva_realizada = instance_double('Reserva', id: 1, actividad_id: 10)
+      reserva_participada = instance_double('Reserva', id: 2, actividad_id: 20)
+
+      configurar_mocks_para_reservas(usuario_id, reserva_realizada, reserva_participada, actividad_tenis, actividad_futbol)
+
+      resultado = caso_de_uso.ejecutar(usuario_id)
+
+      expect(resultado).to contain_exactly(reserva_realizada, reserva_participada)
+    end
+
+    private
+
+    def configurar_mocks_para_reservas(usuario_id, reserva_realizada, reserva_participada, actividad_tenis, actividad_futbol)
+      configurar_reservas(reserva_realizada, reserva_participada)
+      configurar_repositorio_reservas(usuario_id, reserva_realizada, reserva_participada)
+      configurar_participaciones(usuario_id)
+      configurar_actividades(actividad_tenis, actividad_futbol)
+      configurar_centro_deportivo
+    end
+
+    def configurar_reservas(reserva_realizada, reserva_participada)
+      allow(reserva_realizada).to receive(:actividad=)
+      allow(reserva_participada).to receive(:actividad=)
+    end
+
+    def configurar_repositorio_reservas(usuario_id, reserva_realizada, reserva_participada)
+      allow(repositorios[:reservas]).to receive(:find_by_usuario).with(usuario_id).and_return([reserva_realizada])
+      allow(repositorios[:reservas]).to receive(:find).with(2).and_return(reserva_participada)
+    end
+
+    def configurar_participaciones(usuario_id)
+      participacion = instance_double('ParticipanteReserva', reserva: instance_double('Reserva', id: 2))
+      allow(repositorios[:participaciones]).to receive(:find_by_usuario).with(usuario_id).and_return([participacion])
+    end
+
+    def configurar_actividades(actividad_tenis, actividad_futbol)
+      allow(repositorios[:actividades]).to receive(:find).with(10).and_return(actividad_tenis)
+      allow(repositorios[:actividades]).to receive(:find).with(20).and_return(actividad_futbol)
+    end
+
+    def configurar_centro_deportivo
+      allow(centro_deportivo).to receive(:actualizar_estado_asistencia_reservas).and_return(nil)
+    end
+  end
+end

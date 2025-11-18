@@ -1,6 +1,7 @@
 Cuando('cancelo mi reserva de {string} el día {string} a las {string}') do |actividad, fecha, horario|
   get "/usuarios/#{@usuario_id}/reservas"
   reservas = JSON.parse(last_response.body, symbolize_names: true)
+  puts "Reservas del usuario: #{reservas.inspect}"
   reserva_a_cancelar = reservas.find do |r|
     r[:actividad][:nombre] == actividad &&
       r[:fecha] == Date.strptime(fecha, '%d-%m-%Y').to_s &&

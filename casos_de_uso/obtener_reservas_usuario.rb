@@ -1,8 +1,10 @@
-class ObtenerReservasDeUsuario
-  def initialize(repositorio_reservas, repositorio_usuarios, repositorio_participaciones)
+class ObtenerReservasUsuario
+  def initialize(repositorio_reservas, repositorio_usuarios, repositorio_participaciones, repositorio_actividades, centro_deportivo)
     @repositorio_reservas = repositorio_reservas
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_participaciones = repositorio_participaciones
+    @repositorio_actividades = repositorio_actividades
+    @centro_deportivo = centro_deportivo
   end
 
   def ejecutar(usuario_id)
@@ -22,7 +24,7 @@ class ObtenerReservasDeUsuario
       reservas_usuario_actividades << reserva
     end
 
-    actualizar_estado_asistencia_reservas(reservas_usuario_actividades)
+    @centro_deportivo.actualizar_estado_asistencia_reservas(reservas_usuario_actividades)
     reservas_usuario_actividades
   end
 
@@ -39,7 +41,7 @@ class ObtenerReservasDeUsuario
   def asociar_actividades_a_reservas(reservas)
     actividades = cargar_actividades(reservas)
     reservas_con_actividades = asignar_actividades(reservas, actividades)
-    actualizar_estado_asistencia_reservas(reservas_con_actividades)
+    @centro_deportivo.actualizar_estado_asistencia_reservas(reservas_con_actividades)
     reservas_con_actividades
   end
 

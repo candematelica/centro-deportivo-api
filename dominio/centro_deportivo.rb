@@ -207,6 +207,17 @@ class CentroDeportivo
     reserva
   end
 
+  def actualizar_estado_asistencia_reservas(reservas)
+    fecha_actual = @proveedor_fecha.obtener_fecha_actual
+
+    reservas.each do |reserva|
+      if reserva.estado == Reserva::ESTADO_CONFIRMADA && reserva.turno.fecha < fecha_actual
+        reserva.modificar_estado(Reserva::ESTADO_ASISTIDA, reserva.turno.fecha)
+        @repositorio_reservas.save(reserva)
+      end
+    end
+  end
+
   private
 
   def obtener_reserva(reserva_id)
@@ -288,17 +299,6 @@ class CentroDeportivo
   def obtener_cantidad_de_participantes(reserva_id)
     participantes_reserva = @repositorio_participante_reserva.find_by_reserva(reserva_id)
     participantes_reserva.size
-  end
-
-  def actualizar_estado_asistencia_reservas(reservas)
-    fecha_actual = @proveedor_fecha.obtener_fecha_actual
-
-    reservas.each do |reserva|
-      if reserva.estado == Reserva::ESTADO_CONFIRMADA && reserva.turno.fecha < fecha_actual
-        reserva.modificar_estado(Reserva::ESTADO_ASISTIDA, reserva.turno.fecha)
-        @repositorio_reservas.save(reserva)
-      end
-    end
   end
 
   def actualizar_estado_penalizacion_usuarios

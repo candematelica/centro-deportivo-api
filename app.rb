@@ -67,6 +67,14 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_reservas_recurrentes
   )
   set :obtener_dias_disponibles_de_actividad, ObtenerDiasDisponiblesDeActividad.new
+
+  set :obtener_reservas_usuario, ObtenerReservasUsuario.new(
+    settings.repositorio_reservas,
+    settings.repositorio_usuarios,
+    settings.repositorio_participaciones,
+    settings.repositorio_actividades,
+    settings.centro_deportivo
+  )
 end
 
 def habilitar_cors(response)
@@ -230,7 +238,7 @@ end
 get '/usuarios/:id_usuario/reservas' do
   id_usuario = params[:id_usuario].to_i
   logger.debug("GET /usuarios/#{id_usuario}/reservas: #{@params}")
-  reservas = centro_deportivo.obtener_reservas_de_usuario(id_usuario)
+  reservas = settings.obtener_reservas_usuario.ejecutar(id_usuario)
   respuesta = []
   reservas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
   status 200
