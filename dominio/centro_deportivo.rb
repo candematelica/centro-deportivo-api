@@ -178,9 +178,13 @@ class CentroDeportivo
 
   def obtener_reservas_abiertas(actividad_id)
     reservas_abiertas = @repositorio_reservas.find_by_actividad_id(actividad_id)
+    actividad = @repositorio_actividades.find(actividad_id)
     reservas = []
     reservas_abiertas.each do |reserva|
-      reservas << reserva if reserva.tipo == Reserva::RESERVA_ABIERTA && reserva.estado == Reserva::ESTADO_INCOMPLETA
+      if reserva.tipo == Reserva::RESERVA_ABIERTA && reserva.estado == Reserva::ESTADO_INCOMPLETA
+        reserva.actividad = actividad
+        reservas << reserva
+      end
     end
     reservas
   end

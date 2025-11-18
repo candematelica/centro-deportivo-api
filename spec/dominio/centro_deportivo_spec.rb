@@ -377,6 +377,7 @@ describe CentroDeportivo do
       reserva2 = ReservaFactory.crear(Reserva::RESERVA_ABIERTA, 1, Turno.new('11:00', Date.new(2025, 1, 10)), 2, 1, nil, Reserva::ESTADO_INCOMPLETA)
       reserva3 = ReservaFactory.crear(Reserva::RESERVA_ABIERTA, 1, Turno.new('12:00', Date.new(2025, 1, 11)), 3, 1, nil, Reserva::ESTADO_CONFIRMADA)
       allow(repositorio_actividades).to receive(:find_by_nombre).with('Tenis').and_return(actividad)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
       allow(repositorio_reservas).to receive(:find_by_actividad_id).with(1).and_return([reserva1, reserva2, reserva3])
       reservas_abiertas = centro_deportivo.obtener_reservas_abiertas(1)
       expect(reservas_abiertas).to contain_exactly(reserva1, reserva2)
