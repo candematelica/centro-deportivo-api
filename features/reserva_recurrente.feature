@@ -17,8 +17,8 @@ Característica: Reserva de cancha recurrente
   Escenario: US15.2 - Múltiples reservas recurrentes exitosas
     Dado que existe la actividad "Tenis" con 2 canchas
     Cuando el usuario "agus" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
-    Y el usuario "dani" hace una reserva para "04-11-2025" a las "15:00" de la actividad "Tenis"
-    Entonces se reserva exitosamente
+    Y el usuario "dani" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
+    Entonces se realiza la reserva recurrente exitosamente
 
   @wip
   Escenario: US15.3 - Reserva recurente fallida por falta de disponibilidad
