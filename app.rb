@@ -25,6 +25,7 @@ configure do # rubocop:disable Metrics/BlockLength
   set :views, File.join(__dir__, CARPETA_VISTAS)
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
   set :show_exceptions, false
+  set :raise_errors, false
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
