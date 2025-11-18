@@ -24,6 +24,7 @@ configure do # rubocop:disable Metrics/BlockLength
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
+  set :show_exceptions, false
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
@@ -32,12 +33,13 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_usuarios,
     settings.repositorio_actividades
   )
+  set :repositorio_canchas, RepositorioCanchas.new
 
   # Setup CentroDeportivo + Casos de Uso
   set :centro_deportivo, CentroDeportivo.new(
     settings.repositorio_usuarios,
     settings.repositorio_actividades,
-    RepositorioCanchas.new,
+    settings.repositorio_canchas,
     settings.provider_fecha,
     RepositorioReservas.new,
     RepositorioParticipanteReserva.new
@@ -52,7 +54,7 @@ configure do # rubocop:disable Metrics/BlockLength
   )
   set :buscar_horarios_recurrentes_disponibles, BuscarHorariosRecurrentesDisponibles.new(
     settings.provider_fecha,
-    RepositorioCanchas.new,
+    settings.repositorio_canchas,
     settings.repositorio_actividades,
     settings.repositorio_reservas_recurrentes
   )
@@ -125,11 +127,6 @@ get '/usuarios/por-username/:username' do
   usuario = centro_deportivo.obtener_usuario_por_username(username)
   status 200
   UsuarioDto.from_usuario(usuario).to_json
-
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener el usuario.'
-  json({ error: mensaje })
 end
 
 post '/actividades' do
@@ -155,11 +152,6 @@ get '/actividades/:actividad' do
   actividad = centro_deportivo.obtener_actividad_por_nombre(actividad_id)
   status 200
   ActividadDto.from_actividad(actividad).to_json
-
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener la actividad.'
-  json({ error: mensaje })
 end
 
 post '/canchas' do
@@ -167,11 +159,6 @@ post '/canchas' do
   cancha = centro_deportivo.crear_cancha(@params[:id_actividad])
   status 201
   CanchaDto.from_actividad(cancha).to_json
-
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al crear la cancha.'
-  json({ error: mensaje })
 end
 
 get '/canchas' do
@@ -198,10 +185,6 @@ get '/actividades/:id_actividad/dias-disponibles' do
   dias_disponibles = centro_deportivo.buscar_dias_disponibles(params[:id_actividad].to_i)
   status 200
   json(dias_disponibles)
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al buscar dias disponibles.'
-  json({ error: mensaje })
 end
 
 get '/actividades/:id_actividad/horarios-disponibles' do
@@ -211,10 +194,6 @@ get '/actividades/:id_actividad/horarios-disponibles' do
   horarios_disponibles = centro_deportivo.buscar_horarios_disponibles(id_actividad, fecha)
   status 200
   json(horarios_disponibles)
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al buscar horarios disponibles.'
-  json({ error: mensaje })
 end
 
 post '/reservas' do
@@ -228,10 +207,6 @@ post '/reservas' do
   )
   status 201
   ReservaDto.from_reserva(reserva).to_json
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al crear la reserva.'
-  json({ error: mensaje })
 end
 
 get '/reservas' do
@@ -259,10 +234,6 @@ get '/usuarios/:id_usuario' do
   usuario = centro_deportivo.obtener_usuario(id_usuario)
   status 200
   UsuarioDto.from_usuario(usuario).to_json
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener el usuario.'
-  json({ error: mensaje })
 end
 
 put '/reservas/:id/estado/ausente' do
@@ -273,10 +244,6 @@ put '/reservas/:id/estado/ausente' do
 
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al confirmar la ausencia.'
-  json({ error: mensaje })
 end
 
 post '/usuarios/:id_usuario/despenalizar' do
@@ -287,10 +254,6 @@ post '/usuarios/:id_usuario/despenalizar' do
 
   status 200
   UsuarioDto.from_usuario(usuario_despenalizado).to_json
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al despenalizar el usuario.'
-  json({ error: mensaje })
 end
 
 put '/reservas/:id/estado/cancelada' do
@@ -301,10 +264,6 @@ put '/reservas/:id/estado/cancelada' do
 
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al cancelar la reserva.'
-  json({ error: mensaje })
 end
 
 get '/actividades/:actividad/reservas-abiertas' do
@@ -315,10 +274,6 @@ get '/actividades/:actividad/reservas-abiertas' do
   reservas_abiertas.map { |r| respuesta << ReservaDto.from_reserva(r).as_json }
   status 200
   json(respuesta)
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al obtener reservas abiertas.'
-  json({ error: mensaje })
 end
 
 post '/reservas/:id_reserva/abiertas' do
@@ -329,13 +284,7 @@ post '/reservas/:id_reserva/abiertas' do
   reserva_actualizada = centro_deportivo.agregar_usuario_a_reserva_abierta(id_reserva, id_usuario)
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json
-rescue CentroDeportivoError => e
-  status 400
-  mensaje = obtener_mensaje_segun_excepcion(e) || 'Error al agregar usuario a la reserva abierta.'
-  json({ error: mensaje })
 end
-
-register ReservasRecurrentesRoutes
 
 def obtener_mensaje_segun_excepcion(error)
   {
@@ -350,3 +299,19 @@ def obtener_mensaje_segun_excepcion(error)
     ReservaNoEncontradaError => 'No se encontró la reserva especificada.'
   }[error.class]
 end
+
+error do |error|
+  if error.is_a?(CentroDeportivoError)
+    mensaje = obtener_mensaje_segun_excepcion(error) || 'Ocurrió un error en el centro deportivo.'
+    status 400
+    logger.debug("CentroDeportivoError manejado: #{error.class} - #{error.message}")
+    return json({ error: mensaje })
+  end
+
+  logger.error("Error inesperado: #{error.class} - #{error.message} - #{error.backtrace.join("\n")}")
+  status 500
+
+  json({ error: 'Error interno del servidor.' })
+end
+
+register ReservasRecurrentesRoutes
