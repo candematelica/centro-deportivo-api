@@ -387,10 +387,10 @@
         ]
       }
     },
-    "/actividades/{id_actividad}/dias-disponibles": {
+    "/actividades/{id_actividad}/fechas-disponibles": {
       "get": {
-        "summary": "Obtener días disponibles para reserva",
-        "description": "Obtener días disponibles para reserva",
+        "summary": "Obtener fechas disponibles para reserva",
+        "description": "Obtener fechas disponibles para reserva",
         "parameters": [
           {
             "name": "id_actividad",
@@ -403,10 +403,10 @@
             "example": 1
           }
         ],
-        "operationId": "Obtener días disponibles",
+        "operationId": "Obtener fechas disponibles",
         "responses": {
           "200": {
-            "description": "Días traídos exitosamente",
+            "description": "Fechas traídas exitosamente",
             "content": {
               "application/json": {
                 "schema": {

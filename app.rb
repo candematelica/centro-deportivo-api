@@ -184,10 +184,10 @@ get '/swagger' do
   servir_swagger
 end
 
-get '/actividades/:id_actividad/dias-disponibles' do
-  dias_disponibles = centro_deportivo.buscar_dias_disponibles(params[:id_actividad].to_i)
+get '/actividades/:id_actividad/fechas-disponibles' do
+  fechas_disponibles = centro_deportivo.buscar_fechas_disponibles(params[:id_actividad].to_i)
   status 200
-  json(dias_disponibles)
+  json(fechas_disponibles)
 end
 
 get '/actividades/:id_actividad/horarios-disponibles' do
