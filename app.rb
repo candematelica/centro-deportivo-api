@@ -31,6 +31,11 @@ configure do # rubocop:disable Metrics/BlockLength
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
   set :repositorio_usuarios, RepositorioUsuarios.new
+  set :repositorio_reservas, RepositorioReservas.new
+  set :repositorio_participaciones, RepositorioParticipanteReserva.new(
+    settings.repositorio_usuarios,
+    settings.repositorio_reservas
+  )
   set :repositorio_reservas_recurrentes, RepositorioReservasRecurrentes.new(
     settings.repositorio_usuarios,
     settings.repositorio_actividades
@@ -43,8 +48,8 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades,
     settings.repositorio_canchas,
     settings.provider_fecha,
-    RepositorioReservas.new,
-    RepositorioParticipanteReserva.new
+    settings.repositorio_reservas,
+    settings.repositorio_participaciones
   )
   set :crear_reserva_recurrente,
       CrearReservaRecurrente.new(settings.provider_fecha,

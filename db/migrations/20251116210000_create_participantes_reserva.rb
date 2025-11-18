@@ -3,9 +3,7 @@ Sequel.migration do
     create_table(:participantes_reserva) do
       primary_key :id
       Integer :reserva_id
-      String :participantes_id
-      Date :fecha
-      String :horario
+      Integer :participante_id
       Date :created_on
       Date :updated_on
     end

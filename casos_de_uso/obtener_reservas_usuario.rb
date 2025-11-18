@@ -33,7 +33,7 @@ class ObtenerReservasDeUsuario
   end
 
   def obtener_reservas_de_participaciones(participaciones)
-    participaciones.map { |p| @repositorio_reservas.find(p.reserva_id) }
+    participaciones.map { |p| @repositorio_reservas.find(p.reserva.id) }
   end
 
   def asociar_actividades_a_reservas(reservas)
