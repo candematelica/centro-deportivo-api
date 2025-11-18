@@ -103,22 +103,6 @@ Entonces('no veo reservas abiertas') do
   expect(reservas).to be_empty
 end
 
-Cuando('el usuario {string} hace una reserva para {string} el {string} a las {string}') do |username, actividad, fecha, hora|
-  get "/usuarios/por-username/#{username}"
-  usuario = JSON.parse(last_response.body, symbolize_names: true)
-  usuario_id = usuario[:id]
-  get '/actividades'
-  actividades = JSON.parse(last_response.body, symbolize_names: true)
-  actividad_obj = actividades.find { |act| act[:nombre] == actividad }
-  actividad_id = actividad_obj[:id]
-  post '/reservas', { actividad_id:,
-                      fecha:,
-                      horario: hora,
-                      usuario_id:,
-                      tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  expect(last_response.status).to eq(201)
-end
-
 Entonces('la reserva abierta para {string} el {string} a las {string} tiene estado {string}') do |_actividad, fecha, hora, estado|
   get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)

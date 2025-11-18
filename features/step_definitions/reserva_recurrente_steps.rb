@@ -13,12 +13,16 @@ end
 
 def crear_reserva_para_usuario(usuario_id, nombre_actividad, fecha, horario)
   actividad = buscar_actividad_por_nombre(nombre_actividad)
+  @actividad_id = actividad.id
+  @fecha = formatear_fecha_visible_a_iso(fecha)
+  @horario = horario
 
   post '/reservas', {
     actividad_id: actividad.id,
     fecha: formatear_fecha_visible_a_iso(fecha),
     horario:,
-    usuario_id:
+    usuario_id:,
+    tipo_reserva: 'cerrada'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 
   expect(last_response.status).to eq(201)
@@ -47,7 +51,7 @@ Cuando('el usuario {string} hace una reserva recurrente para {string} los {strin
   crear_reserva_recurrente_para_usuario(usuario.id, nombre_actividad, dia, horario)
 end
 
-Cuando('el usuario {string} hace una reserva para {string} los {string} a las {string}') do |username, nombre_actividad, fecha, horario|
+Cuando('el usuario {string} hace una reserva para {string} el {string} a las {string}') do |username, nombre_actividad, fecha, horario|
   usuario = obtener_usuario_por_username(username)
   crear_reserva_para_usuario(usuario.id, nombre_actividad, fecha, horario)
 end
