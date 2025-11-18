@@ -133,13 +133,13 @@ describe CentroDeportivo do
     end
   end
 
-  describe 'buscar_dias_disponibles' do
+  describe 'buscar_fechas_disponibles' do
     it 'devuelve los próximos días disponibles para reserva' do
       id_actividad = 1
       fecha_actual = Date.new(2024, 1, 1)
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_return(Actividad.new('Tenis', 2, 1000.0, id_actividad))
       allow(proveedor_fecha).to receive(:obtener_fecha_actual).and_return(fecha_actual)
-      dias_disponibles = centro_deportivo.buscar_dias_disponibles(id_actividad)
+      dias_disponibles = centro_deportivo.buscar_fechas_disponibles(id_actividad)
       expect(dias_disponibles.map(&:to_s)).to eq(
         %w[2024-01-01 2024-01-02 2024-01-03 2024-01-04 2024-01-05 2024-01-06 2024-01-07]
       )
@@ -148,7 +148,7 @@ describe CentroDeportivo do
     it 'devuelve un error si la actividad no existe' do
       id_actividad = 999
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
-      expect { centro_deportivo.buscar_dias_disponibles(id_actividad) }.to raise_error(ActividadNoEncontradaError)
+      expect { centro_deportivo.buscar_fechas_disponibles(id_actividad) }.to raise_error(ActividadNoEncontradaError)
     end
   end
 
