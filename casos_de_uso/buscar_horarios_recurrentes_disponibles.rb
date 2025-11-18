@@ -1,23 +1,30 @@
 class BuscarHorariosRecurrentesDisponibles
-  # TODO: Obtener desde alguna configuración dependiente de env
+  # TODO: Obtener desde alguna configuración dependiente de env, unificar con centro_deportivo
   HORA_APERTURA = 8
   HORA_CIERRE = 22
 
-  def initialize(proveedor_fecha, repositorio_canchas, repositorio_actividades, repositorio_reservas_recurrentes)
+  def initialize(proveedor_fecha, repositorio_canchas, repositorio_actividades, repositorio_reservas_recurrentes, repositorio_reservas)
     @repositorio_canchas = repositorio_canchas
     @repositorio_actividades = repositorio_actividades
     @proveedor_fecha = proveedor_fecha
-    @repositorio_reservas = repositorio_reservas_recurrentes
+    @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
+    @repositorio_reservas = repositorio_reservas
   end
 
   def ejecutar(actividad_id, dia_semana)
-    canchas = @repositorio_canchas.find_by_actividad(actividad_id)
-    reservas_recurrentes = @repositorio_reservas.find_by_dia_semana_y_canchas(dia_semana, canchas)
+    actividad = @repositorio_actividades.find(actividad_id)
+    buscador_canchas = BuscadorCanchasRecurrentesDisponibles.new(
+      @repositorio_canchas,
+      @repositorio_reservas,
+      @repositorio_reservas_recurrentes,
+      dia_semana,
+      actividad
+    )
 
     horarios_disponibles = []
 
     generar_horarios_habilitados.each do |horario|
-      next if reservas_recurrentes.count { |reserva_recurrente| reserva_recurrente.horario == horario } >= canchas.size
+      next if buscador_canchas.buscar(horario).empty?
 
       horarios_disponibles << horario
     end

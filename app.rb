@@ -41,6 +41,7 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades
   )
   set :repositorio_canchas, RepositorioCanchas.new
+  set :repositorio_reservas, RepositorioReservas.new
 
   # Setup CentroDeportivo + Casos de Uso
   set :centro_deportivo, CentroDeportivo.new(
@@ -64,7 +65,8 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.provider_fecha,
     settings.repositorio_canchas,
     settings.repositorio_actividades,
-    settings.repositorio_reservas_recurrentes
+    settings.repositorio_reservas_recurrentes,
+    settings.repositorio_reservas
   )
   set :obtener_dias_disponibles_de_actividad, ObtenerDiasDisponiblesDeActividad.new
 
