@@ -7,8 +7,6 @@ def crear_reserva_recurrente_para_usuario(usuario_id, nombre_actividad, dia, hor
     horario:,
     usuario_id:
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-
-  expect(last_response.status).to eq(201)
 end
 
 def crear_reserva_para_usuario(usuario_id, nombre_actividad, fecha, horario)

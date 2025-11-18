@@ -20,7 +20,6 @@ Característica: Reserva de cancha recurrente
     Y el usuario "dani" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
     Entonces se realiza la reserva recurrente exitosamente
 
-  @wip
   Escenario: US15.3 - Reserva recurente fallida por falta de disponibilidad
     Dado que existe la actividad "Tenis" con 1 cancha
     Y que el usuario "agus" hizo una reserva para "Tenis" el "04-11-2025" a las "15:00"

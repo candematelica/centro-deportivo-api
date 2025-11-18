@@ -12,6 +12,7 @@ Dir[File.join(__dir__, 'proveedor', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'errors', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'routes', '*.rb')].each { |file| require file }
 Dir[File.join(__dir__, 'casos_de_uso', '*.rb')].each { |file| require file }
+Dir[File.join(__dir__, 'servicios', '*.rb')].each { |file| require file }
 
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
@@ -57,7 +58,8 @@ configure do # rubocop:disable Metrics/BlockLength
                                  settings.repositorio_reservas_recurrentes,
                                  settings.repositorio_actividades,
                                  settings.repositorio_usuarios,
-                                 settings.repositorio_canchas)
+                                 settings.repositorio_canchas,
+                                 settings.repositorio_reservas)
   set :obtener_reservas_recurrentes_de_usuario, ObtenerReservasRecurrentesDeUsuario.new(
     settings.repositorio_reservas_recurrentes
   )
