@@ -20,13 +20,14 @@ class CentroDeportivo
   DIAS_PENALIZACION_AUSENCIA = 30
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha, repositorio_reservas, repositorio_participante_reserva)
+  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha, repositorio_reservas, repositorio_participante_reserva, repositorio_reservas_recurrentes)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_actividades = repositorio_actividades
     @repositorio_canchas = repositorio_canchas
     @proveedor_fecha = proveedor_fecha
     @repositorio_reservas = repositorio_reservas
     @repositorio_participante_reserva = repositorio_participante_reserva
+    @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
   end
 
   # rubocop:able Metrics/ParameterLists
@@ -102,8 +103,31 @@ class CentroDeportivo
   def reservar(actividad_id, fecha, horario, usuario_id, tipo_reserva)
     verificar_reputacion_usuario(usuario_id)
     validar_reserva(actividad_id, fecha, horario)
-    cancha_disponible_id = obtener_cancha_disponible(actividad_id, fecha, horario)
-    crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_disponible_id, tipo_reserva)
+    actividad = @repositorio_actividades.find(actividad_id)
+
+    buscador_canchas = BuscadorCanchasDisponibles.new(
+      @repositorio_canchas,
+      @repositorio_reservas,
+      @repositorio_reservas_recurrentes,
+      fecha,
+      actividad
+    )
+
+    cancha = nil
+    canchas_vacias = buscador_canchas.buscar_vacias(horario)
+    if canchas_vacias.any?
+      cancha = canchas_vacias.first
+    else
+      canchas_incompletas = buscador_canchas.buscar_incompletas(horario)
+      if canchas_incompletas.any?
+        cancha = canchas_incompletas.first
+      else
+        raise HorarioNoDisponibleError
+      end
+    end
+
+    cancelar_reservas_incompletas_en_cancha(cancha, fecha, horario) if tipo_reserva == Reserva::RESERVA_CERRADA
+    crear_reserva(actividad_id, fecha, horario, usuario_id, cancha, tipo_reserva)
   end
 
   def obtener_reservas
@@ -265,53 +289,17 @@ class CentroDeportivo
     raise HorarioNoDisponibleError unless horarios_validos(fecha).include?(horario)
   end
 
-  def obtener_cancha_disponible(actividad_id, fecha, horario)
-    canchas_ids = @repositorio_canchas.find_by_actividad(actividad_id).map(&:id)
-    fecha_parseada = Date.parse(fecha)
-    reservas_existentes = @repositorio_reservas.find_by_fecha_horario_cancha_ids(canchas_ids, fecha_parseada, horario)
+  def cancelar_reservas_incompletas_en_cancha(cancha, fecha, horario)
+    @repositorio_reservas.find_by_fecha_horario_cancha_ids([cancha.id], fecha, horario).each do |reserva|
+      next unless reserva.estado == Reserva::ESTADO_INCOMPLETA
 
-    reservas_confirmadas, reservas_incompletas = clasificar_reservas(reservas_existentes)
-
-    raise HorarioNoDisponibleError if reservas_confirmadas.size >= canchas_ids.size
-
-    obtener_cancha_libre_o_cancelar_incompleta(canchas_ids, reservas_confirmadas, reservas_incompletas)
+      reserva.modificar_estado(Reserva::ESTADO_CANCELADA)
+      @repositorio_reservas.save(reserva)
+    end
   end
 
-  def clasificar_reservas(reservas_existentes)
-    confirmadas = reservas_existentes.select { |reserva| reserva.estado == Reserva::ESTADO_CONFIRMADA }
-    incompletas = reservas_existentes.select { |reserva| reserva.estado == Reserva::ESTADO_INCOMPLETA }
-    [confirmadas, incompletas]
-  end
-
-  def obtener_cancha_libre_o_cancelar_incompleta(canchas_ids, reservas_confirmadas, reservas_incompletas)
-    cancha_libre = buscar_cancha_completamente_libre(canchas_ids, reservas_confirmadas, reservas_incompletas)
-
-    return cancha_libre if cancha_libre
-
-    buscar_cancha_con_reserva_incompleta(canchas_ids, reservas_confirmadas, reservas_incompletas)
-  end
-
-  def buscar_cancha_completamente_libre(canchas_ids, reservas_confirmadas, reservas_incompletas)
-    (canchas_ids - reservas_confirmadas.map(&:cancha_id) - reservas_incompletas.map(&:cancha_id)).first
-  end
-
-  def buscar_cancha_con_reserva_incompleta(canchas_ids, reservas_confirmadas, reservas_incompletas)
-    cancha_libre = (canchas_ids - reservas_confirmadas.map(&:cancha_id)).first
-    cancelar_reserva_incompleta_en_cancha(cancha_libre, reservas_incompletas) if cancha_libre
-    cancha_libre
-  end
-
-  def cancelar_reserva_incompleta_en_cancha(cancha_id, reservas_incompletas)
-    reserva_a_cancelar = reservas_incompletas.find { |reserva| reserva.cancha_id == cancha_id }
-    return unless reserva_a_cancelar
-
-    reserva_a_cancelar.modificar_estado(Reserva::ESTADO_CANCELADA)
-    @repositorio_reservas.save(reserva_a_cancelar)
-  end
-
-  def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha_id, tipo)
-    turno = Turno.new(horario, fecha)
-    reserva = ReservaFactory.crear(tipo, actividad_id, turno, usuario_id, cancha_id)
+  def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha, tipo)
+    reserva = ReservaFactory.crear(tipo, actividad_id, Turno.new(horario, fecha), usuario_id, cancha.id)
     @repositorio_reservas.save(reserva)
     aumentar_reservas_totales(usuario_id)
     participante = obtener_usuario(usuario_id)

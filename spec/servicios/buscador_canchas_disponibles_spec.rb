@@ -10,12 +10,12 @@ describe BuscadorCanchasDisponibles do
   def registrar_doubles(reservas, reservas_recurrentes) # rubocop:disable Metrics/AbcSize
     allow(repositorio_canchas).to receive(:find_by_actividad).with(actividad.id).and_return(canchas)
     allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids)
-      .with(Date.new(2025, 11, 17), canchas).and_return(reservas)
+      .with(canchas.map(&:id), Date.new(2025, 11, 17)).and_return(reservas)
     allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
       .with(DiaSemana::LUNES, canchas).and_return(reservas_recurrentes)
   end
 
-  describe 'buscar_confirmadas' do
+  describe 'buscar_vacias' do
     it 'devuelve todas las canchas disponibles para un horario dado' do
       registrar_doubles([], [])
 
@@ -25,7 +25,7 @@ describe BuscadorCanchasDisponibles do
         repositorio_reservas_recurrentes,
         Date.new(2025, 11, 17),
         actividad
-      ).buscar_confirmadas('10:00')).to match_array(canchas)
+      ).buscar_vacias('10:00')).to match_array(canchas)
     end
 
     it 'excluye canchas con reservas existentes para un horario dado' do
@@ -37,7 +37,7 @@ describe BuscadorCanchasDisponibles do
         repositorio_reservas_recurrentes,
         Date.new(2025, 11, 17),
         actividad
-      ).buscar_confirmadas('10:00')).to match_array([canchas[1]])
+      ).buscar_vacias('10:00')).to match_array([canchas[1]])
     end
 
     it 'excluye canchas con reservas recurrentes existentes para un horario dado' do
@@ -49,7 +49,7 @@ describe BuscadorCanchasDisponibles do
         repositorio_reservas_recurrentes,
         Date.new(2025, 11, 17),
         actividad
-      ).buscar_confirmadas('10:00')).to match_array([canchas[0]])
+      ).buscar_vacias('10:00')).to match_array([canchas[0]])
     end
 
     it 'excluye canchas con reservas y reservas recurrentes existentes para un horario dado' do
@@ -61,7 +61,7 @@ describe BuscadorCanchasDisponibles do
       expect(described_class.new(
         repositorio_canchas, repositorio_reservas,
         repositorio_reservas_recurrentes, Date.new(2025, 11, 17), actividad
-      ).buscar_confirmadas('10:00')).to be_empty
+      ).buscar_vacias('10:00')).to be_empty
     end
   end
 

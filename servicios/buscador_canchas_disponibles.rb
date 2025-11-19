@@ -10,9 +10,10 @@ class BuscadorCanchasDisponibles
   end
 
   # Obtiene las canchas disponibles para un horario dado.
-  def buscar_confirmadas(horario)
+  def buscar_vacias(horario)
     @canchas.filter do |cancha|
       next false if hay_reserva_confirmada_en_horario?(horario, cancha.id)
+      next false if hay_reserva_incompleta_en_horario?(horario, cancha.id)
       next false if hay_reserva_recurrente_en_horario?(horario, cancha.id)
 
       true
@@ -29,7 +30,7 @@ class BuscadorCanchasDisponibles
 
   def cargar_datos
     @canchas = @repositorio_canchas.find_by_actividad(@actividad.id)
-    @reservas = @repositorio_reservas.find_by_fecha_cancha_ids(@fecha, @canchas).filter do |reserva|
+    @reservas = @repositorio_reservas.find_by_fecha_cancha_ids(@canchas.map(&:id), @fecha).filter do |reserva|
       reserva.estado == Reserva::ESTADO_CONFIRMADA || reserva.estado == Reserva::ESTADO_INCOMPLETA
     end
     @reservas_recurrentes = @repositorio_reservas_recurrentes.find_by_dia_semana_y_canchas(obtener_dia_semana(@fecha), @canchas)

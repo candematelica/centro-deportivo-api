@@ -19,11 +19,11 @@ Dado('que no existen turnos reservados') do
 end
 
 Cuando('creo una reserva abierta para {string} el {string} a las {string}') do |_actividad, fecha, horario|
-  @fecha = fecha
+  @fecha = formatear_fecha_visible_a_iso(fecha)
   @horario = horario
   # @tipo_reserva = 'abierta'
   post '/reservas', { actividad_id: @actividad_id,
-                      fecha:,
+                      fecha: @fecha,
                       horario:,
                       usuario_id: @usuario_id,
                       tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
@@ -63,21 +63,26 @@ Dado('que el usuario {string} creó una reserva abierta para {string} el {string
   @actividad_id = actividad_obj[:id]
 
   post '/reservas', { actividad_id: @actividad_id,
-                      fecha: Date.strptime(fecha, '%d-%m-%Y'),
+                      fecha: formatear_fecha_visible_a_iso(fecha),
                       horario:,
                       usuario_id: @usuario_id,
                       tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+
+  puts last_response.body
 
   @reserva_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
 end
 
 Cuando('busco las reservas abiertas para {string}') do |_nombre_actividad|
   get "/actividades/#{@actividad_id}/reservas-abiertas"
+  expect(last_response.status).to eq(200)
+
+  puts last_response.body
 end
 
 Entonces('veo una reserva abierta para {string} el {string} a las {string} con {int} participante faltante') do |_actividad, fecha, horario, _participantes|
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario:))
+  expect(reservas).to include(a_hash_including(fecha: formatear_fecha_visible_a_iso(fecha), horario:))
 end
 
 Cuando('me uno a la reserva abierta para {string} el {string} a las {string}') do |_actividad, _fecha, _hora|
@@ -87,7 +92,7 @@ end
 
 Entonces('veo una reserva abierta para {string} el {string} a las {string} con {int} participantes faltante') do |_actividad, fecha, horario, _participantes|
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario:))
+  expect(reservas).to include(a_hash_including(fecha: formatear_fecha_visible_a_iso(fecha), horario:))
 end
 
 Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} en mis reservas con estado {string}') do |_actividad, fecha, horario, _estado|
@@ -95,7 +100,7 @@ Entonces('puedo ver la reserva abierta para {string} el {string} a las {string} 
   get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario:))
+  expect(reservas).to include(a_hash_including(fecha: formatear_fecha_visible_a_iso(fecha), horario:))
 end
 
 Entonces('no veo reservas abiertas') do
@@ -107,7 +112,7 @@ Entonces('la reserva abierta para {string} el {string} a las {string} tiene esta
   get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario: hora, estado:))
+  expect(reservas).to include(a_hash_including(fecha: formatear_fecha_visible_a_iso(fecha), horario: hora, estado:))
 end
 
 Cuando('veo mis reservas') do
@@ -118,5 +123,5 @@ Entonces('veo una reserva abierta para {string} el {string} a las {string} con c
   get "/usuarios/#{@usuario_id}/reservas"
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
-  expect(reservas).to include(a_hash_including(fecha: Date.strptime(fecha, '%d-%m-%Y').strftime('%Y-%m-%d'), horario: hora, estado:))
+  expect(reservas).to include(a_hash_including(fecha: formatear_fecha_visible_a_iso(fecha), horario: hora, estado:))
 end

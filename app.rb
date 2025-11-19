@@ -51,7 +51,8 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_canchas,
     settings.provider_fecha,
     settings.repositorio_reservas,
-    settings.repositorio_participaciones
+    settings.repositorio_participaciones,
+    settings.repositorio_reservas_recurrentes
   )
   set :crear_reserva_recurrente,
       CrearReservaRecurrente.new(settings.provider_fecha,
@@ -229,7 +230,7 @@ post '/reservas' do
   logger.debug("POST /reservas: #{@params}")
   reserva = centro_deportivo.reservar(
     @params[:actividad_id],
-    @params[:fecha],
+    Date.parse(@params[:fecha]),
     @params[:horario],
     @params[:usuario_id],
     @params[:tipo_reserva]
