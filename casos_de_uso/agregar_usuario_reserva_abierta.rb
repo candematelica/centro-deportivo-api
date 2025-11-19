@@ -25,6 +25,8 @@ class AgregarUsuarioReservaAbierta
       @centro_deportivo.actualizar_estado_reserva(reserva.id)
     end
 
-    @repositorio_reservas.find(reserva_id)
+    reserva_actualizada = @repositorio_reservas.find(reserva_id)
+    reserva_actualizada.actividad = actividad
+    reserva_actualizada
   end
 end
