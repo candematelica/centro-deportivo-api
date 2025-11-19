@@ -3,6 +3,7 @@ module ReservasRecurrentesRoutes
     register_post_reservas_recurrentes(app)
     register_get_reservas_recurrentes_usuario(app)
     register_get_horarios_recurrentes_disponibles(app)
+    register_put_reservas_recurrentes(app)
   end
 
   def self.register_post_reservas_recurrentes(app) # rubocop:disable Metrics/AbcSize
@@ -50,6 +51,18 @@ module ReservasRecurrentesRoutes
 
       status 200
       json(horarios_disponibles)
+    end
+  end
+
+  def self.register_put_reservas_recurrentes(app)
+    app.put '/reservas-recurrentes/:id/estado/cancelada' do
+      id = params['id'].to_i
+      app.logger.debug("PUT /reservas-recurrentes/#{id}/estado/cancelada: #{@params}")
+
+      reserva_recurrente_cancelada = app.settings.cancelar_reserva_recurrente.ejecutar(id)
+
+      status 200
+      ReservaRecurrenteDto.from_reserva_recurrente(reserva_recurrente_cancelada).to_json
     end
   end
 end

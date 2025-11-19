@@ -9,9 +9,10 @@ Cuando('cancelo mi reserva recurrente para {string} los días {string} a las {st
   reservas = JSON.parse(last_response.body, symbolize_names: true)
   reserva_a_cancelar = reservas.find do |r|
     r[:actividad][:nombre] == nombre_actividad &&
-      r[:dia] == dia &&
+      r[:dia_semana] == dia &&
       r[:horario] == horario
   end
+
 
   expect(reserva_a_cancelar).not_to be_nil
   put "/reservas-recurrentes/#{reserva_a_cancelar[:id]}/estado/cancelada"

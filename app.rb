@@ -89,6 +89,10 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades,
     settings.centro_deportivo
   )
+
+  set :cancelar_reserva_recurrente, CancelarReservaRecurrente.new(
+    settings.repositorio_reservas_recurrentes
+  )
 end
 
 def habilitar_cors(response)
