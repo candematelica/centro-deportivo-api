@@ -48,7 +48,9 @@ class BuscadorCanchasDisponibles
   end
 
   def hay_reserva_recurrente_en_horario?(horario, cancha_id)
-    @reservas_recurrentes.any? { |reserva_recurrente| reserva_recurrente.cancha_id == cancha_id && reserva_recurrente.horario == horario }
+    @reservas_recurrentes.any? do |reserva_recurrente|
+      reserva_recurrente.estado == ReservaRecurrente::ESTADO_ACTIVA && reserva_recurrente.cancha_id == cancha_id && reserva_recurrente.horario == horario
+    end
   end
 
   def hay_reserva_incompleta_en_horario?(horario, cancha_id)

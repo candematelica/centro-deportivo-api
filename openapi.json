@@ -1009,6 +1009,43 @@
           "usuarios"
         ]
       }
+    },
+    "/reservas-recurrentes/{id}/estado/cancelada": {
+      "put": {
+        "summary": "Cancelar una reserva recurrente",
+        "description": "Cancela una reserva recurrente existente",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID de la reserva recurrente",
+            "example": 1
+          }
+        ],
+        "operationId": "Cancelar reserva recurrente",
+        "tags": [
+          "reservas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancelación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservaRecurrente"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reserva recurrente no encontrada"
+          }
+        }
+      }
     }
   },
   "components": {
