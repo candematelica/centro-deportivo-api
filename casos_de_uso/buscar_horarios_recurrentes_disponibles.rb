@@ -24,7 +24,7 @@ class BuscarHorariosRecurrentesDisponibles
     horarios_disponibles = []
 
     generar_horarios_habilitados.each do |horario|
-      next if buscador_canchas.buscar(horario).empty?
+      next if buscador_canchas.buscar_vacias(horario).empty? && buscador_canchas.buscar_incompletas(horario).empty?
 
       horarios_disponibles << horario
     end

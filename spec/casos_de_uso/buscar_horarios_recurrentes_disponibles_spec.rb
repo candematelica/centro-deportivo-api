@@ -34,7 +34,7 @@ describe BuscarHorariosRecurrentesDisponibles do # rubocop:disable RSpec/Multipl
     canchas = crear_doubles_canchas(actividad, 2)
     allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
       .with(DiaSemana::LUNES, canchas).and_return([])
-    allow(repositorio_reservas).to receive(:find_by_confirmadas_en_dia_y_canchas).with(DiaSemana::LUNES, canchas).and_return([])
+    allow(repositorio_reservas).to receive(:find_by_dia_y_canchas).with(DiaSemana::LUNES, canchas).and_return([])
 
     horarios_disponibles = caso_de_uso.ejecutar(actividad.id, DiaSemana::LUNES)
 
@@ -49,22 +49,25 @@ describe BuscarHorariosRecurrentesDisponibles do # rubocop:disable RSpec/Multipl
                                                     instance_double('ReservaRecurrente', horario: '10:00', cancha_id: 2),
                                                     instance_double('ReservaRecurrente', horario: '12:00', cancha_id: 1)
                                                   ])
-    allow(repositorio_reservas).to receive(:find_by_confirmadas_en_dia_y_canchas).with(DiaSemana::LUNES, canchas).and_return([])
+    allow(repositorio_reservas).to receive(:find_by_dia_y_canchas).with(DiaSemana::LUNES, canchas).and_return([])
 
     horarios_disponibles = caso_de_uso.ejecutar(1, DiaSemana::LUNES)
 
     expect(horarios_disponibles).to match_array(['08:00', '09:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'])
   end
 
-  it 'devuelve horarios disponibles considerando reservas existentes' do
+  it 'devuelve horarios disponibles considerando reservas existentes' do # rubocop:disable RSpec/ExampleLength
     canchas = crear_doubles_canchas(actividad, 2)
     allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas).with(DiaSemana::LUNES, canchas).and_return([])
-    allow(repositorio_reservas).to receive(:find_by_confirmadas_en_dia_y_canchas).with(DiaSemana::LUNES, canchas)
-                                                                                 .and_return([
-                                                                                               instance_double('Reserva', turno: instance_double('Turno', horario: '09:00'), cancha_id: 1),
-                                                                                               instance_double('Reserva', turno: instance_double('Turno', horario: '09:00'), cancha_id: 2),
-                                                                                               instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 1)
-                                                                                             ])
+    allow(repositorio_reservas).to receive(:find_by_dia_y_canchas).with(DiaSemana::LUNES, canchas)
+                                                                  .and_return([
+                                                                                instance_double('Reserva', turno: instance_double('Turno', horario: '09:00'), cancha_id: 1,
+                                                                                                           estado: Reserva::ESTADO_CONFIRMADA),
+                                                                                instance_double('Reserva', turno: instance_double('Turno', horario: '09:00'), cancha_id: 2,
+                                                                                                           estado: Reserva::ESTADO_CONFIRMADA),
+                                                                                instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 1,
+                                                                                                           estado: Reserva::ESTADO_CONFIRMADA)
+                                                                              ])
 
     horarios_disponibles = caso_de_uso.ejecutar(1, DiaSemana::LUNES)
 

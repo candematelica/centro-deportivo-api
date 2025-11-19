@@ -38,7 +38,6 @@ Característica: Reserva de cancha recurrente
     Y el usuario "agus" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
     Entonces no se realiza la reserva
 
-  @wip
   Escenario: US15.6 - Reserva recurrente puede ocupar el turno de una reserva abierta incompleta
     Dado que existe la actividad "Tenis" con 1 cancha
     Y que el usuario "dani" creó una reserva abierta para "Tenis" el "03-11-2025" a las "15:00"

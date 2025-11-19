@@ -45,7 +45,7 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
     actividad = registrar_double_actividad
     allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([instance_double('Cancha', id: 1)])
     allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas).and_return([])
-    allow(repositorio_reservas).to receive(:find_by_confirmadas_en_dia_y_canchas).and_return([])
+    allow(repositorio_reservas).to receive(:find_by_dia_y_canchas).and_return([])
     allow(repositorio_reservas_recurrentes).to receive(:save)
 
     expect(caso_de_uso.ejecutar(1, 1, 'lunes', '19:00')).to have_attributes(
@@ -57,7 +57,7 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
     canchas = registrar_doubles_actividad_con_canchas(canchas: 2)
     usuario = registrar_double_usuario
 
-    allow(repositorio_reservas).to receive(:find_by_confirmadas_en_dia_y_canchas)
+    allow(repositorio_reservas).to receive(:find_by_dia_y_canchas)
       .with(DiaSemana::LUNES, canchas).and_return([])
 
     allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
