@@ -14,21 +14,26 @@ Característica: Reserva de cancha recurrente
     Y consulto mi historial de reservas recurrentes
     Entonces veo la reserva recurrente para "Tenis" los "lunes" a las "15:00" con próxima fecha "10-11-2025"
 
-  Escenario: US15.2 - Múltiples reservas recurrentes exitosas
+  Escenario: US15.2 - Reservas recurrente y única en misma actividad y fecha
     Dado que existe la actividad "Tenis" con 2 canchas
     Cuando el usuario "agus" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
-    Y el usuario "dani" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
-    Entonces se realiza la reserva recurrente exitosamente
+    Y el usuario "dani" hace una reserva para "Tenis" el "04-11-2025" a las "15:00"
+    Entonces se reserva exitosamente
 
-  Escenario: US15.3 - Reserva recurente fallida por falta de disponibilidad
+  Escenario: US15.3 - Reserva recurente fallida por falta de disponibilidad con reserva única
     Dado que existe la actividad "Tenis" con 1 cancha
     Y que el usuario "agus" hizo una reserva para "Tenis" el "04-11-2025" a las "15:00"
     Cuando el usuario "dani" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
     Entonces no se realiza la reserva
 
-  @wip
-  Escenario: US15.4 - Reserva fallida por falta de disponibilidad
+  Escenario: US15.4 - Reserva fallida por falta de disponibilidad con reserva recurrente
     Dado que existe la actividad "Tenis" con 1 cancha
-    Y el usuario "dani" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
-    Cuando el usuario "agus" hace una reserva para "Tenis" los "11-11-2025" a las "15:00"
+    Cuando el usuario "dani" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
+    Y el usuario "agus" hace una reserva para "Tenis" el "04-11-2025" a las "15:00"
+    Entonces no se realiza la reserva
+
+  Escenario: US15.5 - Reserva recurrente fallida por falta de disponibilidad con reserva recurrente
+    Dado que existe la actividad "Tenis" con 1 cancha
+    Cuando el usuario "dani" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
+    Y el usuario "agus" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
     Entonces no se realiza la reserva

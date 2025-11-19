@@ -53,7 +53,7 @@ end
 
 Cuando('el usuario {string} hace una reserva para {string} a las {string} de la actividad {string}') do |username, fecha, horario, actividad|
   @horario = horario
-  @fecha = Date.strptime(fecha, '%d-%m-%Y')
+  @fecha = formatear_fecha_visible_a_iso(fecha)
   @usuario_id = centro_deportivo.usuarios.find { |u| u.username == username }.id
   @actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
   post '/reservas', { actividad_id: @actividad_id,

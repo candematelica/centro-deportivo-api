@@ -109,7 +109,7 @@ Entonces('no veo reservas abiertas') do
 end
 
 Entonces('la reserva abierta para {string} el {string} a las {string} tiene estado {string}') do |_actividad, fecha, hora, estado|
-  get "/usuarios/#{@usuario_id}/reservas"
+  get '/reservas'
   expect(last_response.status).to eq(200)
   reservas = JSON.parse(last_response.body, symbolize_names: true)
   expect(reservas).to include(a_hash_including(fecha: formatear_fecha_visible_a_iso(fecha), horario: hora, estado:))
