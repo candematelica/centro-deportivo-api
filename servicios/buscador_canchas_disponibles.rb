@@ -33,7 +33,9 @@ class BuscadorCanchasDisponibles
     @reservas = @repositorio_reservas.find_by_fecha_cancha_ids(@canchas.map(&:id), @fecha).filter do |reserva|
       reserva.estado == Reserva::ESTADO_CONFIRMADA || reserva.estado == Reserva::ESTADO_INCOMPLETA
     end
-    @reservas_recurrentes = @repositorio_reservas_recurrentes.find_by_dia_semana_y_canchas(obtener_dia_semana(@fecha), @canchas)
+    @reservas_recurrentes = @repositorio_reservas_recurrentes.find_by_dia_semana_y_canchas(obtener_dia_semana(@fecha), @canchas).filter do |reserva|
+      reserva.estado == ReservaRecurrente::ESTADO_ACTIVA
+    end
   end
 
   def obtener_dia_semana(fecha)

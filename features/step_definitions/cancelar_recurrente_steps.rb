@@ -13,7 +13,6 @@ Cuando('cancelo mi reserva recurrente para {string} los días {string} a las {st
       r[:horario] == horario
   end
 
-
   expect(reserva_a_cancelar).not_to be_nil
   put "/reservas-recurrentes/#{reserva_a_cancelar[:id]}/estado/cancelada"
 end

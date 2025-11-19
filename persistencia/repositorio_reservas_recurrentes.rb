@@ -23,15 +23,14 @@ class RepositorioReservasRecurrentes < AbstractRepository
   protected
 
   def load_object(a_hash)
-    usuario = @repositorio_usuarios.find(a_hash[:usuario_id])
-    actividad = @repositorio_actividades.find(a_hash[:actividad_id])
-
     reserva_recurrente = ReservaRecurrente.new(
-      actividad:,
-      usuario:,
+      actividad: @repositorio_actividades.find(a_hash[:actividad_id]),
+      usuario: @repositorio_usuarios.find(a_hash[:usuario_id]),
       dia_semana: a_hash[:dia_semana],
       horario: a_hash[:horario],
-      cancha_id: a_hash[:cancha_id]
+      cancha_id: a_hash[:cancha_id],
+      estado: a_hash[:estado],
+      estado_actualizado_en: a_hash[:estado_actualizado_en]
     )
 
     reserva_recurrente.id = a_hash[:id]
@@ -49,7 +48,9 @@ class RepositorioReservasRecurrentes < AbstractRepository
       horario: reserva.horario,
       created_on: reserva.created_on,
       updated_on: reserva.updated_on,
-      cancha_id: reserva.cancha_id
+      cancha_id: reserva.cancha_id,
+      estado: reserva.estado,
+      estado_actualizado_en: reserva.estado_actualizado_en
     }
   end
 end

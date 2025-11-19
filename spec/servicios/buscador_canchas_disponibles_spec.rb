@@ -41,7 +41,7 @@ describe BuscadorCanchasDisponibles do
     end
 
     it 'excluye canchas con reservas recurrentes existentes para un horario dado' do
-      registrar_doubles([], [instance_double('ReservaRecurrente', horario: '10:00', cancha_id: 2)])
+      registrar_doubles([], [instance_double('ReservaRecurrente', horario: '10:00', cancha_id: 2, estado: ReservaRecurrente::ESTADO_ACTIVA)])
 
       expect(described_class.new(
         repositorio_canchas,
@@ -55,7 +55,7 @@ describe BuscadorCanchasDisponibles do
     it 'excluye canchas con reservas y reservas recurrentes existentes para un horario dado' do
       registrar_doubles(
         [instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 1, estado: Reserva::ESTADO_CONFIRMADA)],
-        [instance_double('ReservaRecurrente', horario: '10:00', cancha_id: 2)]
+        [instance_double('ReservaRecurrente', horario: '10:00', cancha_id: 2, estado: ReservaRecurrente::ESTADO_ACTIVA)]
       )
 
       expect(described_class.new(
