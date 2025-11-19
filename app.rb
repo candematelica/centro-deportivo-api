@@ -62,6 +62,7 @@ configure do # rubocop:disable Metrics/BlockLength
                                  settings.repositorio_canchas,
                                  settings.repositorio_reservas)
   set :obtener_reservas_recurrentes_de_usuario, ObtenerReservasRecurrentesDeUsuario.new(
+    settings.provider_fecha,
     settings.repositorio_reservas_recurrentes
   )
   set :buscar_horarios_recurrentes_disponibles, BuscarHorariosRecurrentesDisponibles.new(

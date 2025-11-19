@@ -17,7 +17,7 @@ class ReservaRecurrente
   ].freeze
 
   attr_reader :usuario, :actividad, :dia_semana, :horario, :cancha_id
-  attr_accessor :id, :created_on, :updated_on
+  attr_accessor :id, :created_on, :updated_on, :proxima_fecha
 
   def initialize(usuario:, actividad:, dia_semana:, horario:, cancha_id:)
     @id = id
