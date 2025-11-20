@@ -85,19 +85,11 @@ class CentroDeportivo
 
   def buscar_horarios_disponibles(id_actividad, fecha)
     validar_actividad_existente(id_actividad)
-
-    canchas_ids = @repositorio_canchas.find_by_actividad(id_actividad).map(&:id)
-    reservas_existentes = @repositorio_reservas.find_by_fecha_cancha_ids(canchas_ids, fecha)
-    reservas_confirmadas = reservas_existentes.select { |reserva| reserva.estado == Reserva::ESTADO_CONFIRMADA }
-
-    horarios_disponibles = []
-    horarios_validos(fecha).each do |horario|
-      next if reservas_confirmadas.count { |reserva| reserva.horario == horario } >= canchas_ids.size
-
-      horarios_disponibles << horario
-    end
-
-    horarios_disponibles
+    fecha_parseada = parsear_fecha(fecha)
+    canchas = obtener_canchas(id_actividad)
+    reservas_confirmadas = obtener_reservas_confirmadas(canchas, fecha_parseada)
+    recurrentes_activas = obtener_recurrentes_activas(canchas, fecha_parseada)
+    filtrar_horarios_disponibles(canchas, reservas_confirmadas, recurrentes_activas, fecha_parseada)
   end
 
   def reservar(actividad_id, fecha, horario, usuario_id, tipo_reserva)
@@ -255,6 +247,40 @@ class CentroDeportivo
   end
 
   private
+
+  def parsear_fecha(fecha)
+    return fecha if fecha.is_a?(Date)
+
+    Date.strptime(fecha, '%Y-%m-%d')
+  end
+
+  def obtener_dia_semana_es(fecha)
+    dias_es = %w[domingo lunes martes miercoles jueves viernes sabado]
+    dias_es[fecha.wday]
+  end
+
+  def obtener_canchas(id_actividad)
+    @repositorio_canchas.find_by_actividad(id_actividad)
+  end
+
+  def obtener_reservas_confirmadas(canchas, fecha)
+    reservas = @repositorio_reservas.find_by_fecha_cancha_ids(canchas.map(&:id), fecha)
+    reservas.select { |r| r.estado == Reserva::ESTADO_CONFIRMADA }
+  end
+
+  def obtener_recurrentes_activas(canchas, fecha)
+    dia_semana = obtener_dia_semana_es(fecha)
+    recurrentes = @repositorio_reservas_recurrentes.find_by_dia_semana_y_canchas(dia_semana, canchas)
+    recurrentes.select { |r| r.estado == ReservaRecurrente::ESTADO_ACTIVA }
+  end
+
+  def filtrar_horarios_disponibles(canchas, reservas_confirmadas, recurrentes_activas, fecha)
+    horarios_validos(fecha).select do |horario|
+      ocupadas = reservas_confirmadas.count { |r| r.horario == horario } +
+                 recurrentes_activas.count { |r| r.horario == horario }
+      ocupadas < canchas.size
+    end
+  end
 
   def obtener_reserva(reserva_id)
     @repositorio_reservas.find(reserva_id)

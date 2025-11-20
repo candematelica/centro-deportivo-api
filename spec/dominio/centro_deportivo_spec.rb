@@ -90,6 +90,9 @@ describe CentroDeportivo do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids).with([1], Date.today).and_return([])
+      allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
+        .with('jueves', [an_instance_of(Cancha)])
+        .and_return([])
       expect(centro_deportivo.buscar_horarios_disponibles(1, Date.today)).to eq(
         ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
       )
@@ -102,10 +105,13 @@ describe CentroDeportivo do
       expect { centro_deportivo.buscar_horarios_disponibles(id_actividad, fecha) }.to raise_error(ActividadNoEncontradaError)
     end
 
+    # rubocop :disable RSpec/ExampleLength
     it 'devuelve solo los horarios disponibles si hay reservas para una sola cancha' do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
-
+      allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
+        .with('jueves', array_including(an_instance_of(Cancha)))
+        .and_return([])
       reservas = [Reserva.new(1, Turno.new('10:00', proveedor_fecha.obtener_fecha_actual), 1, 1),
                   Reserva.new(1, Turno.new('11:00', proveedor_fecha.obtener_fecha_actual), 1, 1),
                   Reserva.new(1, Turno.new('15:00', proveedor_fecha.obtener_fecha_actual), 1, 1)]
@@ -121,7 +127,9 @@ describe CentroDeportivo do
     it 'devuelve solo los horarios disponibles para múltiples canchas' do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1), Cancha.new(1, 2)])
-
+      allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
+        .with('jueves', array_including(an_instance_of(Cancha)))
+        .and_return([])
       reservas = [Reserva.new(1, Turno.new('10:00', proveedor_fecha.obtener_fecha_actual), 1, 1),
                   Reserva.new(1, Turno.new('10:00', proveedor_fecha.obtener_fecha_actual), 2, 2),
                   Reserva.new(1, Turno.new('15:00', proveedor_fecha.obtener_fecha_actual), 1, 1)]
@@ -133,6 +141,8 @@ describe CentroDeportivo do
         ['08:00', '09:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
       )
     end
+
+    # rubocop :enable RSpec/ExampleLength
   end
 
   describe 'buscar_fechas_disponibles' do
