@@ -1335,9 +1335,17 @@
       }
     },
     "requestBodies": {},
-    "securitySchemes": {},
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme":"bearer"
+    }},
     "links": {},
     "callbacks": {}
   },
-  "security": []
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
 }

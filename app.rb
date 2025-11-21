@@ -31,6 +31,7 @@ configure do # rubocop:disable Metrics/BlockLength
   set :show_exceptions, false
   set :raise_errors, false
   use LogMiddleware
+  use AuthMiddleware if ENV['APP_MODE'] != 'test'
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
