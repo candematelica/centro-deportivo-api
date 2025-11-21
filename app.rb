@@ -2,7 +2,9 @@ require 'sinatra'
 require 'sinatra/json'
 require 'sequel'
 require 'sinatra/custom_logger'
+require 'uuid'
 require_relative './config/configuration'
+require_relative './config/middleware'
 require_relative './lib/version'
 ENV['TZ'] = 'America/Argentina/Buenos_Aires'
 Dir[File.join(__dir__, 'dominio', '*.rb')].each { |file| require file }
@@ -28,6 +30,7 @@ configure do # rubocop:disable Metrics/BlockLength
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
   set :show_exceptions, false
   set :raise_errors, false
+  use LogMiddleware
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
@@ -124,6 +127,7 @@ def servir_swagger
 end
 
 get '/version' do
+  logger.debug("version requested #{Thread.current[:cid]}")
   json({ version: Version.current })
 end
 
