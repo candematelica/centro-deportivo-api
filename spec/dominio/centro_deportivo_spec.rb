@@ -89,24 +89,25 @@ describe CentroDeportivo do
     it 'devuelve todos los horarios posibles si no hay reservas' do
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
-      allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids).with([1], Date.today).and_return([])
+      allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids).with([1], Date.new(2025, 11, 20)).and_return([])
       allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
         .with('jueves', [an_instance_of(Cancha)])
         .and_return([])
-      expect(centro_deportivo.buscar_horarios_disponibles(1, Date.today)).to eq(
+      expect(centro_deportivo.buscar_horarios_disponibles(1, Date.new(2025, 11, 20))).to eq(
         ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
       )
     end
 
     it 'devuelve un error si la actividad no existe' do
       id_actividad = 999
-      fecha = Date.today
+      fecha = Date.new(2025, 11, 20)
       allow(repositorio_actividades).to receive(:find).with(id_actividad).and_raise(ObjectNotFound.new(Actividad, id_actividad))
       expect { centro_deportivo.buscar_horarios_disponibles(id_actividad, fecha) }.to raise_error(ActividadNoEncontradaError)
     end
 
     # rubocop :disable RSpec/ExampleLength
     it 'devuelve solo los horarios disponibles si hay reservas para una sola cancha' do
+      proveedor_fecha.today = Date.new(2025, 11, 20)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
@@ -125,6 +126,7 @@ describe CentroDeportivo do
     end
 
     it 'devuelve solo los horarios disponibles para múltiples canchas' do
+      proveedor_fecha.today = Date.new(2025, 11, 20)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1), Cancha.new(1, 2)])
       allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
