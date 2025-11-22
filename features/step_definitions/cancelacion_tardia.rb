@@ -1,0 +1,95 @@
+Dado('el usuario {string} con reputacion {float} a causa de {int} asistencias y {int} inasistencias') do |usuario, _reputacion, asistencias, inasistencias|
+  post '/usuarios', {
+    email: 'dani@gmail.com',
+    nombre: usuario,
+    username: usuario
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+  @usuario = JSON.parse(last_response.body, symbolize_names: true)
+  @usuario_id = @usuario[:id]
+  (1..asistencias).each do |i|
+    horario = format('%02d:00', 10 + i)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario)
+  end
+  (1..inasistencias).each do |i|
+    horario = format('%02d:00', 10 + asistencias + i)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario)
+
+    app.settings.provider_fecha.today = Date.new(2024, 7, 16)
+    put "/reservas/#{@reserva[:id]}/estado/ausente"
+    expect(last_response.status).to eq(200)
+  end
+end
+
+Dado('ha realizado una reserva cerrada para {string} para el día {string} a las {string}') do |_actividad, fecha, horario|
+  post '/reservas', { actividad_id: @actividad_id,
+                      fecha: formatear_fecha_visible_a_iso(fecha),
+                      horario:,
+                      usuario_id: @usuario_id,
+                      tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+end
+
+Cuando('el usuario cancela su reserva el día {string} a las {string}') do |fecha_cancelacion, horario_cancelacion|
+  app.settings.provider_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
+  app.settings.provider_fecha.now = Time.parse(horario_cancelacion)
+  put "/reservas/#{@reserva[:id]}/estado/cancelada"
+  expect(last_response.status).to eq(200)
+end
+
+Entonces('su reputación baja a {string} debido a que no canceló con anticipación') do |nueva_reputacion|
+  reserva = JSON.parse(last_response.body, symbolize_names: true)
+  expect(reserva[:usuario][:reputacion]).to eq(nueva_reputacion.to_f)
+end
+
+Dado('que el usuario {string} ha realizado una reserva cerrada para {string} para el día {string} a las {string}') do |usuario, _actividad, fecha, horario|
+  post '/usuarios', {
+    email: 'dani@gmail.com',
+    nombre: usuario,
+    username: usuario
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+  usuario_creado = JSON.parse(last_response.body, symbolize_names: true)
+  @usuario_id = usuario_creado[:id]
+  post '/reservas', { actividad_id: @actividad_id,
+                      fecha: formatear_fecha_visible_a_iso(fecha),
+                      horario:,
+                      usuario_id: @usuario_id,
+                      tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+end
+
+Cuando('el día {string}  a las {string} cancela su turno exitosamente') do |fecha_cancelacion, horario_cancelacion|
+  app.settings.provider_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
+  app.settings.provider_fecha.now = Time.parse(horario_cancelacion)
+  put "/reservas/#{@reserva[:id]}/estado/cancelada"
+  expect(last_response.status).to eq(200)
+  pending # Write code here that turns the phrase above into concrete actions
+end
+
+Entonces('el turno para {string} del {string} a las {string} vuelve a estar disponible para nuevas reservas') do |_actividad, fecha, horario|
+  get "/actividades/#{@actividad_id}/disponibilidad?fecha=#{formatear_fecha_visible_a_iso(fecha)}&horario=#{horario}"
+  expect(last_response.status).to eq(200)
+  disponibilidad = JSON.parse(last_response.body, symbolize_names: true)
+  expect(disponibilidad[:disponible]).to be true
+end
+
+Y('ha realizado una reserva recurrente para {string} para los días {string} a las {string}') do |_actividad, dia_semana, horario|
+  post '/reservas-recurrentes', { actividad_id: @actividad_id,
+                                  dia_semana:,
+                                  horario:,
+                                  usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+end
+
+Y('su próxima fecha es {string}') do |proxima_fecha|
+  @reserva_recurrente = JSON.parse(last_response.body, symbolize_names: true)
+  expect(reserva[:proxima_fecha]).to eq(formatear_fecha_visible_a_iso(proxima_fecha))
+end
+
+Cuando('el usuario cancela su reserva recurrente el día {string} a las {string}') do |fecha_cancelacion, horario_cancelacion|
+  app.settings.provider_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
+  app.settings.provider_fecha.now = Time.parse(horario_cancelacion)
+  put "/reservas-recurrentes/#{@reserva_recurrente[:id]}/estado/cancelada"
+  expect(last_response.status).to eq(200)
+end

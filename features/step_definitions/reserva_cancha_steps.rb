@@ -46,8 +46,8 @@ Dado('que existe la actividad {string} con 1 cancha') do |nombre_actividad|
   post '/actividades', { nombre: nombre_actividad, participantes: 2, precio: 100 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
 
-  actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
-  post '/canchas', { id_actividad: actividad_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  @actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
+  post '/canchas', { id_actividad: @actividad_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
 end
 
