@@ -97,6 +97,10 @@ configure do # rubocop:disable Metrics/BlockLength
   set :cancelar_reserva_recurrente, CancelarReservaRecurrente.new(
     settings.repositorio_reservas_recurrentes
   )
+
+  set :cancelar_reserva_cerrada, CancelarReservaCerrada.new(
+    settings.repositorio_reservas
+  )
 end
 
 def habilitar_cors(response)
@@ -316,7 +320,7 @@ put '/reservas/:id/estado/cancelada' do
   id_reserva = params['id'].to_i
   logger.debug("PUT /reservas/#{id_reserva}/estado/cancelada: #{@params}")
 
-  reserva_actualizada = centro_deportivo.cancelar_reserva(id_reserva)
+  reserva_actualizada = settings.cancelar_reserva_cerrada.ejecutar(id_reserva)
 
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json

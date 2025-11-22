@@ -344,16 +344,6 @@ describe CentroDeportivo do
     end
   end
 
-  describe 'cancelar_reserva' do
-    it 'cancela una reserva existente' do
-      reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
-      allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
-      expect(repositorio_reservas).to receive(:save).with(reserva)
-      centro_deportivo.cancelar_reserva(1)
-      expect(reserva.estado).to eq(Reserva::ESTADO_CANCELADA)
-    end
-  end
-
   it 'lanza un error si el usuario no existe' do
     allow(repositorio_usuarios).to receive(:find).with(999).and_raise(ObjectNotFound.new(Usuario, 999))
     expect { centro_deportivo.obtener_usuario(999) }.to raise_error(UsuarioNoEncontradoError)
