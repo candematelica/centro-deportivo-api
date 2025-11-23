@@ -95,7 +95,9 @@ configure do # rubocop:disable Metrics/BlockLength
   )
 
   set :cancelar_reserva_recurrente, CancelarReservaRecurrente.new(
-    settings.repositorio_reservas_recurrentes
+    settings.repositorio_reservas_recurrentes,
+    settings.repositorio_usuarios,
+    settings.provider_fecha
   )
 
   set :cancelar_reserva_cerrada, CancelarReservaCerrada.new(

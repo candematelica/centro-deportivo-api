@@ -10,6 +10,7 @@ describe CancelarReservaCerrada do
   let(:proveedor_fecha) { ProveedorFechaTest.new }
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
   let(:caso_de_uso) { described_class.new(repositorio_reservas, repositorio_usuarios, proveedor_fecha) }
+  let(:usuario) { Usuario.new('dani@fi.ar', 'Dani', 'dani', 1, 0, 0) }
 
   it 'cancela una reserva existente' do
     reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
@@ -37,15 +38,15 @@ describe CancelarReservaCerrada do
   end
 
   it 'cancelar reserva con menos de 24 horas de anticipación afecta reputación' do
-    proveedor_fecha.today = Date.new(2025, 1, 8)
+    proveedor_fecha.today = Date.new(2025, 1, 7)
     reserva_cerrada = ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('10:00', Date.new(2025, 1, 9)), 42, 1)
-    usuario = instance_double('Usuario', id: 42)
     allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva_cerrada)
     allow(repositorio_usuarios).to receive(:find).with(42).and_return(usuario)
-    allow(usuario).to receive(:incrementar_ausencia)
     allow(repositorio_usuarios).to receive(:save).with(usuario)
     expect(repositorio_reservas).to receive(:save).with(reserva_cerrada)
+    proveedor_fecha.today = Date.new(2025, 1, 8)
+    proveedor_fecha.now = Time.new(2025, 1, 8, 10, 1, 0)
     caso_de_uso.ejecutar(1)
-    expect(reserva_cerrada.estado).to eq(Reserva::ESTADO_CANCELADA)
+    expect(usuario.reputacion).to eq(1.0)
   end
 end
