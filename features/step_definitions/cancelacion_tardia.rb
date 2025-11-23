@@ -15,7 +15,8 @@ Dado('el usuario {string} con reputacion {float} a causa de {int} asistencias y 
     horario = format('%02d:00', 10 + asistencias + i)
     crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario)
 
-    app.settings.provider_fecha.today = Date.new(2024, 7, 16)
+    app.settings.provider_fecha.today = Date.new(2025, 11, 0o5)
+    app.settings.provider_fecha.now = Time.parse(horario)
     put "/reservas/#{@reserva[:id]}/estado/ausente"
     expect(last_response.status).to eq(200)
   end
@@ -85,11 +86,18 @@ Y('ha realizado una reserva recurrente para {string} para los días {string} a l
                                   horario:,
                                   usuario_id: @usuario_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
+  reserva_recurrente = JSON.parse(last_response.body, symbolize_names: true)
+  @reserva_recurrente_id = reserva_recurrente[:id]
 end
 
 Y('su próxima fecha es {string}') do |proxima_fecha|
-  @reserva_recurrente = JSON.parse(last_response.body, symbolize_names: true)
-  expect(reserva[:proxima_fecha]).to eq(formatear_fecha_visible_a_iso(proxima_fecha))
+  get "/usuarios/#{@usuario_id}/reservas-recurrentes"
+  expect(last_response.status).to eq(200)
+  puts last_response.body
+  reservas_recurrentes = JSON.parse(last_response.body, symbolize_names: true)
+  @reserva_recurrente = reservas_recurrentes.find { |reserva| reserva[:id] == @reserva_recurrente_id }
+  expect(@reserva_recurrente).not_to be_nil
+  expect(@reserva_recurrente[:proxima_fecha]).to eq(formatear_fecha_visible_a_iso(proxima_fecha))
 end
 
 Cuando('el usuario cancela su reserva recurrente el día {string} a las {string}') do |fecha_cancelacion, horario_cancelacion|

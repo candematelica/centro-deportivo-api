@@ -1,6 +1,6 @@
 # rubocop:disable Metrics/AbcSize
 def crear_cancha_y_reserva_para_usuario(usuario_id, id_actividad, horario)
-  app.settings.provider_fecha.today = Date.new(2024, 7, 10)
+  app.settings.provider_fecha.today = Date.new(2025, 11, 0o6)
   post '/canchas', { id_actividad: }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
   @cancha = JSON.parse(last_response.body, symbolize_names: true)

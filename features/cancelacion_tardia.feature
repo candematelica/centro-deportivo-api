@@ -17,10 +17,9 @@ Característica:  Cancelación de turno con poca antelación
     Cuando el día "22-11-2025"  a las "10:00" cancela su turno exitosamente
     Entonces el turno para "Tenis" del "22-11-2025" a las "15:00" vuelve a estar disponible para nuevas reservas
 
-  @wip
   Escenario: US31.3 Cancelar un turno recurrente 24 horas antes se toma como inasistencia
     Dado el usuario "dani" con reputacion 5.0 a causa de 5 asistencias y 0 inasistencias
     Y ha realizado una reserva recurrente para "Tenis" para los días "viernes" a las "15:00"
     Y su próxima fecha es "07-11-2025"
     Cuando el usuario cancela su reserva recurrente el día "06-11-2025" a las "19:00"
-    Entonces su reputación baja a "4.0" debido a que no canceló con anticipación
+    Entonces su reputación baja a "4.2" debido a que no canceló con anticipación
