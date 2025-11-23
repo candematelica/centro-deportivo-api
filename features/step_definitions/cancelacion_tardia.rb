@@ -93,7 +93,6 @@ end
 Y('su próxima fecha es {string}') do |proxima_fecha|
   get "/usuarios/#{@usuario_id}/reservas-recurrentes"
   expect(last_response.status).to eq(200)
-  puts last_response.body
   reservas_recurrentes = JSON.parse(last_response.body, symbolize_names: true)
   @reserva_recurrente = reservas_recurrentes.find { |reserva| reserva[:id] == @reserva_recurrente_id }
   expect(@reserva_recurrente).not_to be_nil

@@ -34,10 +34,10 @@ Antecedentes:
     Dado un usuario con una reputación de 2.5 estrellas
     Cuando intenta reservar un turno
     Entonces obtiene un mensaje de error que me lo prohibe
-@wip
+
   Escenario: US21.1 Reiniciar reputación
     Dado que he sido penalizado el día "22-10-2025" teniendo 0 asistencias, 1 inasistencia y 0 cancelacion
     Cuando transcurre un mes
-    Entonces mi reputación se reinicia
-    Y puedo realizar una reserva para "Tenis" para el día "23-11-2025" a las "15:00"
+    Entonces puedo realizar una reserva para "Tenis" para el día "23-11-2025" a las "15:00"
+    Y mi reputación se reinicia
 

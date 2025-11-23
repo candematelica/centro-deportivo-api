@@ -121,15 +121,21 @@ Entonces('obtiene un mensaje de error que me lo prohibe') do
 end
 
 Dado('que he sido penalizado el día {string} teniendo {int} asistencias, {int} inasistencia y {int} cancelacion') do |_fecha, asistencias, inasistencias, _cancelaciones|
+  post '/actividades', { nombre: 'Futbol', participantes: 2, precio: 1000.0 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  expect(last_response.status).to eq(201)
+  @actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
   (1..inasistencias).each do |i|
     horario = format('%02d:00', 10 + asistencias + i)
     crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario)
 
-    app.settings.provider_fecha.today = Date.new(2025, 11, 0o5)
+    app.settings.provider_fecha.today = Date.new(2025, 10, 22)
     app.settings.provider_fecha.now = Time.parse(horario)
     put "/reservas/#{@reserva[:id]}/estado/ausente"
     expect(last_response.status).to eq(200)
   end
+
+  get "/usuarios/#{@usuario_id}"
+  expect(last_response.status).to eq(200)
 end
 
 Cuando('transcurre un mes') do
@@ -137,17 +143,15 @@ Cuando('transcurre un mes') do
   app.settings.provider_fecha.now = Time.parse('2025-11-22 10:00:00')
 end
 
-Entonces('mi reputación se reinicia') do
-  get "/usuarios/#{@usuario_id}/despenalizar"
+Y('mi reputación se reinicia') do
+  get "/usuarios/#{@usuario_id}"
   expect(last_response.status).to eq(200)
   usuario_actualizado = JSON.parse(last_response.body, symbolize_names: true)
   expect(usuario_actualizado[:reputacion]).to eq(5.0)
 end
 
 Entonces('puedo realizar una reserva para {string} para el día {string} a las {string}') do |_actividad, fecha, horario|
-  post '/actividades', { nombre: 'Futbol', participantes: 2, precio: 1000.0 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
-  post '/reservas', { actividad_id:,
+  post '/reservas', { actividad_id: @actividad_id,
                       fecha: formatear_fecha_visible_a_iso(fecha),
                       horario:,
                       usuario_id: @usuario_id,
