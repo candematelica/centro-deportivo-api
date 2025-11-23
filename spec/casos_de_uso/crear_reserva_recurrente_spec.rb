@@ -47,6 +47,7 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
     allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas).and_return([])
     allow(repositorio_reservas).to receive(:find_by_dia_y_canchas).and_return([])
     allow(repositorio_reservas_recurrentes).to receive(:save)
+    allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(proveedor_fecha.obtener_fecha_actual)
 
     expect(caso_de_uso.ejecutar(1, 1, 'lunes', '19:00')).to have_attributes(
       usuario:, actividad:, dia_semana: 'lunes', horario: '19:00', cancha_id: 1
@@ -57,12 +58,12 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
     canchas = registrar_doubles_actividad_con_canchas(canchas: 2)
     usuario = registrar_double_usuario
 
-    allow(repositorio_reservas).to receive(:find_by_dia_y_canchas)
-      .with(DiaSemana::LUNES, canchas).and_return([])
+    allow(repositorio_reservas).to receive(:find_by_dia_y_canchas).with(DiaSemana::LUNES, canchas).and_return([])
 
     allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
-      .with(DiaSemana::LUNES, canchas)
-      .and_return([instance_double('ReservaRecurrente', horario: '19:00', cancha_id: 1), instance_double('ReservaRecurrente', horario: '19:00', cancha_id: 2)])
+      .with(DiaSemana::LUNES, canchas).and_return([instance_double('ReservaRecurrente', horario: '19:00', cancha_id: 1),
+                                                   instance_double('ReservaRecurrente', horario: '19:00', cancha_id: 2)])
+    allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(proveedor_fecha.obtener_fecha_actual)
 
     expect do
       caso_de_uso.ejecutar(1, usuario.id, DiaSemana::LUNES, '19:00')

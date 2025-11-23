@@ -17,6 +17,7 @@ class CrearReservaRecurrente
 
   def ejecutar(usuario_id, actividad_id, dia_semana, horario)
     usuario = @repositorio_usuarios.find(usuario_id)
+    usuario.resetear_penalizacion_si_expiro(@proveedor_fecha.obtener_fecha_actual)
     actividad = @repositorio_actividades.find(actividad_id)
 
     buscador_canchas = BuscadorCanchasRecurrentesDisponibles.new(

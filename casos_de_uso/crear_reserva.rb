@@ -22,6 +22,7 @@ class CrearReserva
     raise HorarioNoDisponibleError unless generar_horarios_habilitados.include?(horario)
 
     usuario = obtener_y_validar_usuario(usuario_id)
+    # usuario.resetear_penalizacion_si_expiro(@proveedor_fecha.obtener_fecha_actual)
     actividad = obtener_y_validar_actividad(actividad_id)
     turno = Turno.new(horario, fecha)
     verificar_condicion_climatica(turno)
