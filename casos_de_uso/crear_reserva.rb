@@ -41,8 +41,10 @@ class CrearReserva
 
   def obtener_y_validar_usuario(usuario_id)
     usuario = @repositorio_usuarios.find(usuario_id)
+    usuario.resetear_penalizacion_si_expiro(@proveedor_fecha.obtener_fecha_actual)
     raise UsuarioPenalizadoError if usuario.penalizado?
 
+    @repositorio_usuarios.save(usuario)
     usuario
   rescue ObjectNotFound => _e
     raise UsuarioNoEncontradoError

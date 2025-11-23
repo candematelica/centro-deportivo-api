@@ -31,7 +31,7 @@ class Usuario
   end
 
   def resetear_penalizacion_si_expiro(fecha_actual)
-    despenalizar unless sigue_penalizado?(fecha_actual)
+    despenalizar if penalizado? && !sigue_penalizado?(fecha_actual)
   end
 
   def sigue_penalizado?(fecha_actual)
