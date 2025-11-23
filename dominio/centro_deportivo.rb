@@ -92,36 +92,6 @@ class CentroDeportivo
     filtrar_horarios_disponibles(canchas, reservas_confirmadas, recurrentes_activas, fecha_parseada)
   end
 
-  def reservar(actividad_id, fecha, horario, usuario_id, tipo_reserva)
-    verificar_reputacion_usuario(usuario_id)
-    validar_reserva(actividad_id, fecha, horario)
-    actividad = @repositorio_actividades.find(actividad_id)
-
-    buscador_canchas = BuscadorCanchasDisponibles.new(
-      @repositorio_canchas,
-      @repositorio_reservas,
-      @repositorio_reservas_recurrentes,
-      fecha,
-      actividad
-    )
-
-    cancha = nil
-    canchas_vacias = buscador_canchas.buscar_vacias(horario)
-    if canchas_vacias.any?
-      cancha = canchas_vacias.first
-    else
-      canchas_incompletas = buscador_canchas.buscar_incompletas(horario)
-      if canchas_incompletas.any?
-        cancha = canchas_incompletas.first
-      else
-        raise HorarioNoDisponibleError
-      end
-    end
-
-    cancelar_reservas_incompletas_en_cancha(cancha, fecha, horario) if tipo_reserva == Reserva::RESERVA_CERRADA
-    crear_reserva(actividad_id, fecha, horario, usuario_id, cancha, tipo_reserva)
-  end
-
   def obtener_reservas
     reservas = @repositorio_reservas.all
     actualizar_estado_asistencia_reservas(reservas)
@@ -302,35 +272,7 @@ class CentroDeportivo
 
     horarios
   end
-
-  def validar_reserva(actividad_id, fecha, horario)
-    validar_actividad_existente(actividad_id)
-    raise HorarioNoDisponibleError unless horarios_validos(fecha).include?(horario)
-  end
-
-  def cancelar_reservas_incompletas_en_cancha(cancha, fecha, horario)
-    @repositorio_reservas.find_by_fecha_horario_cancha_ids([cancha.id], fecha, horario).each do |reserva|
-      next unless reserva.estado == Reserva::ESTADO_INCOMPLETA
-
-      reserva.modificar_estado(Reserva::ESTADO_CANCELADA)
-      @repositorio_reservas.save(reserva)
-    end
-  end
-
-  def crear_reserva(actividad_id, fecha, horario, usuario_id, cancha, tipo)
-    reserva = ReservaFactory.crear(tipo, actividad_id, Turno.new(horario, fecha), usuario_id, cancha.id)
-    @repositorio_reservas.save(reserva)
-    aumentar_reservas_totales(usuario_id)
-    participante = obtener_usuario(usuario_id)
-    agregar_participante_a_reserva(reserva, participante)
-    reserva
-  end
   # rubocop:enable Metrics/ParameterLists
-
-  def agregar_participante_a_reserva(reserva, participante)
-    participante_reserva = ParticipanteReserva.new(nil, reserva:, participante:)
-    @repositorio_participante_reserva.save(participante_reserva)
-  end
 
   def obtener_actividad(actividad_id)
     @repositorio_actividades.find(actividad_id)

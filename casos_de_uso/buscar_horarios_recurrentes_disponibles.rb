@@ -34,6 +34,7 @@ class BuscarHorariosRecurrentesDisponibles
 
   private
 
+  # TODO: Extraer a configuración modelada, quizás un método Configuracion.obtener_horarios_habilitados
   def generar_horarios_habilitados
     horarios = []
 
