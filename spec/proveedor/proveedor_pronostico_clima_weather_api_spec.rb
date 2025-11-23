@@ -37,7 +37,10 @@ end
 
 describe ProveedorPronosticoClimaWeatherApi do
   let(:token_api) { 'token_de_ejemplo' }
-  let(:proveedor) { described_class.new(token_api) }
+  let(:logger) do
+    instance_double('SemanticLogger::Logger', debug: nil, info: nil, warn: nil, error: nil, fatal: nil)
+  end
+  let(:proveedor) { described_class.new(token_api, logger) }
 
   describe 'obtener_pronostico' do
     it 'debería lanzar NoSePudoObtenerPronosticoError si la respuesta es distinta de 200' do

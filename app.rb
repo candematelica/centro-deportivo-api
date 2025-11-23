@@ -34,7 +34,7 @@ configure do # rubocop:disable Metrics/BlockLength
 
   # Setup proveedores
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
-  set :proveedor_pronostico_clima, ENV['APP_MODE'] == 'test' ? ProveedorPronosticoClimaTest.new : ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'])
+  set :proveedor_pronostico_clima, ENV['APP_MODE'] == 'test' ? ProveedorPronosticoClimaTest.new : ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'], settings.logger)
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
