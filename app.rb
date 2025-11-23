@@ -162,6 +162,7 @@ post '/reset' do
   RepositorioUsuarios.new.delete_all
   RepositorioCanchas.new.delete_all
   RepositorioReservas.new.delete_all
+  settings.proveedor_pronostico_clima.pronostico = PronosticoClimaApto.new if ENV['APP_MODE'] == 'test'
   status 200
 end
 

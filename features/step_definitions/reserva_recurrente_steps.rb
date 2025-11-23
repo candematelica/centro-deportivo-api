@@ -1,5 +1,8 @@
 Cuando('hago una reserva recurrente para la actividad {string} los {string} a las {string}') do |nombre_actividad, dia, horario|
   crear_reserva_recurrente_para_usuario(@usuario_id, nombre_actividad, dia, horario)
+  @rr_usuario = obtener_usuario_por_username('usuario_test')
+  @rr_dia = dia
+  @rr_horario = horario
 end
 
 Cuando('consulto mi historial de reservas recurrentes') do
@@ -46,6 +49,7 @@ end
 Entonces('se realiza la reserva recurrente exitosamente') do
   expect(last_response.status).to eq(201)
   reserva_recurrente = JSON.parse(last_response.body, symbolize_names: true)
+  puts reserva_recurrente
   expect(reserva_recurrente).to have_key(:id)
   expect(reserva_recurrente[:actividad][:id]).to eq(@rr_actividad.id)
   expect(reserva_recurrente[:usuario][:id]).to eq(@rr_usuario.id)

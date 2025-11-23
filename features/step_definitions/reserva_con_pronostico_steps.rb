@@ -1,10 +1,7 @@
-MENSAJE_ERROR_RESERVA_LLUVIA = 'No se puede realizar la reserva debido a pronóstico de lluvia.'.freeze
+MENSAJE_ERROR_RESERVA_LLUVIA = 'Las condiciones climáticas no son aptas para realizar la reserva.'.freeze
 
-Dado('que se pronostica lluvia para el {string} a las {string}') do |dia, hora|
-  settings = app.settings
-  fecha = Date.strptime(dia, '%d-%m-%Y')
-  horario = hora
-  settings.provider_pronostico.agregar_pronostico_lluvia(fecha, horario)
+Dado('que se pronostica lluvia para el {string} a las {string}') do |_dia, _hora|
+  app.settings.proveedor_pronostico_clima.pronostico = PronosticoClimaNoApto.new
 end
 
 Cuando('hago una reserva para {string} el {string} a las {string}') do |actividad, dia, hora|
@@ -17,11 +14,8 @@ Entonces('no se realiza la reserva por mal clima') do
   expect(respuesta[:error]).to eq(MENSAJE_ERROR_RESERVA_LLUVIA)
 end
 
-Dado('que no se pronostica lluvia para el {string} a las {string}') do |dia, hora|
-  settings = app.settings
-  fecha = Date.strptime(dia, '%d-%m-%Y')
-  horario = hora
-  settings.provider_pronostico.agregar_pronostico_sin_lluvia(fecha, horario)
+Dado('que no se pronostica lluvia para el {string} a las {string}') do |_dia, _hora|
+  app.settings.proveedor_pronostico_clima.pronostico = PronosticoClimaApto.new
 end
 
 Entonces('se realiza la reserva') do
