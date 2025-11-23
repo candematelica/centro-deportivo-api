@@ -43,6 +43,8 @@ class CrearReserva
     raise UsuarioPenalizadoError if usuario.penalizado?
 
     usuario
+  rescue ObjectNotFound => _e
+    raise UsuarioNoEncontradoError
   end
 
   def crear_reserva(usuario, actividad, turno, tipo, cancha)
