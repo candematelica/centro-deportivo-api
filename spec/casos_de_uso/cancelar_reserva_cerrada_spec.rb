@@ -13,7 +13,11 @@ describe CancelarReservaCerrada do
 
   it 'cancela una reserva existente' do
     reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
+    usuario = instance_double('Usuario', id: 1)
     allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
+    allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+    allow(usuario).to receive(:incrementar_ausencia)
+    allow(repositorio_usuarios).to receive(:save).with(usuario) # <-- agregar esto
     expect(repositorio_reservas).to receive(:save).with(reserva)
     caso_de_uso.ejecutar(1)
     expect(reserva.estado).to eq(Reserva::ESTADO_CANCELADA)
@@ -22,6 +26,19 @@ describe CancelarReservaCerrada do
   it 'cancelar una reserva existente el mismo día disminuye reputación' do
     fecha_actual = proveedor_fecha.obtener_fecha_actual
     reserva_cerrada = ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('10:00', fecha_actual), 42, 1)
+    usuario = instance_double('Usuario', id: 42)
+    allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva_cerrada)
+    allow(repositorio_usuarios).to receive(:find).with(42).and_return(usuario)
+    allow(usuario).to receive(:incrementar_ausencia)
+    allow(repositorio_usuarios).to receive(:save).with(usuario)
+    expect(repositorio_reservas).to receive(:save).with(reserva_cerrada)
+    caso_de_uso.ejecutar(1)
+    expect(reserva_cerrada.estado).to eq(Reserva::ESTADO_CANCELADA)
+  end
+
+  it 'cancelar reserva con menos de 24 horas de anticipación afecta reputación' do
+    proveedor_fecha.today = Date.new(2025, 1, 8)
+    reserva_cerrada = ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('10:00', Date.new(2025, 1, 9)), 42, 1)
     usuario = instance_double('Usuario', id: 42)
     allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva_cerrada)
     allow(repositorio_usuarios).to receive(:find).with(42).and_return(usuario)

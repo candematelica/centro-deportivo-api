@@ -13,7 +13,7 @@ end
 Dado('hoy es {string} y son las {string}') do |dia, hora|
   parsed_date = Date.strptime(dia, '%d-%m-%Y')
   app.settings.provider_fecha.today = parsed_date
-  app.settings.provider_fecha.now = Time.parse(hora)
+  app.settings.provider_fecha.now = Time.parse("#{dia} #{hora}")
 end
 
 Dado('que existe la actividad {string} con {int} canchas') do |nombre_actividad, cantidad_canchas|

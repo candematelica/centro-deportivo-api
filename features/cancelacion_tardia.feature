@@ -12,7 +12,6 @@ Característica:  Cancelación de turno con poca antelación
     Cuando el usuario cancela su reserva el día "07-11-2025" a las "14:00"
     Entonces su reputación baja a "4.33" debido a que no canceló con anticipación
 
-  @wip
   Escenario: US31.2 Cancelar un turno cerrado 24 horas antes libera la reserva
     Dado que el usuario "dani" ha realizado una reserva cerrada para "Tenis" para el día "22-11-2025" a las "15:00"
     Cuando el día "22-11-2025"  a las "10:00" cancela su turno exitosamente

@@ -56,8 +56,6 @@ class CrearReservaRecurrente
   def cancelar_reservas_incompletas_en_cancha(dia_semana, cancha)
     reservas_incompletas = @repositorio_reservas.find_by_dia_y_canchas(dia_semana, [cancha])
 
-    puts reservas_incompletas.inspect
-
     reservas_incompletas.each do |reserva|
       next if reserva.estado != Reserva::ESTADO_INCOMPLETA
 

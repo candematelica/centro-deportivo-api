@@ -21,7 +21,6 @@ Dado('el usuario {string} con reputacion {float} a causa de {int} asistencias y 
   end
   get "/usuarios/#{@usuario_id}"
   expect(last_response.status).to eq(200)
-  puts last_response.body
 end
 
 Dado('ha realizado una reserva cerrada para {string} para el día {string} a las {string}') do |_actividad, fecha, horario|
@@ -63,21 +62,21 @@ Dado('que el usuario {string} ha realizado una reserva cerrada para {string} par
                       usuario_id: @usuario_id,
                       tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
+  reserva_creada = JSON.parse(last_response.body, symbolize_names: true)
+  @reserva_id = reserva_creada[:id]
 end
 
 Cuando('el día {string}  a las {string} cancela su turno exitosamente') do |fecha_cancelacion, horario_cancelacion|
   app.settings.provider_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
   app.settings.provider_fecha.now = Time.parse(horario_cancelacion)
-  put "/reservas/#{@reserva[:id]}/estado/cancelada"
+  put "/reservas/#{@reserva_id}/estado/cancelada"
   expect(last_response.status).to eq(200)
-  pending # Write code here that turns the phrase above into concrete actions
 end
 
 Entonces('el turno para {string} del {string} a las {string} vuelve a estar disponible para nuevas reservas') do |_actividad, fecha, horario|
-  get "/actividades/#{@actividad_id}/disponibilidad?fecha=#{formatear_fecha_visible_a_iso(fecha)}&horario=#{horario}"
-  expect(last_response.status).to eq(200)
-  disponibilidad = JSON.parse(last_response.body, symbolize_names: true)
-  expect(disponibilidad[:disponible]).to be true
+  get "/actividades/#{@actividad_id}/horarios-disponibles?fecha=#{formatear_fecha_visible_a_iso(fecha)}"
+  horarios_disponibles = JSON.parse(last_response.body, symbolize_names: true)
+  expect(horarios_disponibles).to include(horario)
 end
 
 Y('ha realizado una reserva recurrente para {string} para los días {string} a las {string}') do |_actividad, dia_semana, horario|
