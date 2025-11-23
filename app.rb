@@ -99,7 +99,9 @@ configure do # rubocop:disable Metrics/BlockLength
   )
 
   set :cancelar_reserva_cerrada, CancelarReservaCerrada.new(
-    settings.repositorio_reservas
+    settings.repositorio_reservas,
+    settings.repositorio_usuarios,
+    settings.provider_fecha
   )
 end
 

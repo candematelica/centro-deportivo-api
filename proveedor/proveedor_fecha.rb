@@ -15,7 +15,7 @@ class ProveedorFechaTest
   end
 
   def today=(date)
-    @fecha_fija = date
+    @fecha_fija = date.is_a?(String) ? Date.parse(date) : date
   end
 
   def now=(time)
