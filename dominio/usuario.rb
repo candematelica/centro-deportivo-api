@@ -30,6 +30,16 @@ class Usuario
     reputacion < REPUTACION_PENALIZACION
   end
 
+  def resetear_penalizacion_si_expiro(fecha_actual)
+    despenalizar unless sigue_penalizado?(fecha_actual)
+  end
+
+  def sigue_penalizado?(fecha_actual)
+    return false unless @fin_penalizacion
+
+    fecha_actual < @fin_penalizacion
+  end
+
   def despenalizar
     @reputacion_reservas_totales = 0
     @reputacion_reservas_ausentes = 0

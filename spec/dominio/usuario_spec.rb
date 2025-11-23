@@ -41,4 +41,15 @@ describe Usuario do
       expect(usuario1.penalizado?).to be(false)
     end
   end
+
+  describe 'resetear_penalizacion_si_expiro' do
+    it 'resetea la penalizacion si expiro' do
+      usuario1 = described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', nil, 10, 4)
+      usuario1.fin_penalizacion = Date.new(2024, 6, 10)
+      usuario1.resetear_penalizacion_si_expiro(Date.new(2024, 7, 15))
+
+      expect(usuario1.reputacion).to eq(5)
+      expect(usuario1.penalizado?).to be(false)
+    end
+  end
 end
