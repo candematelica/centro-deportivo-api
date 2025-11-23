@@ -4,7 +4,9 @@ class CrearReserva
   HORA_CIERRE = 22
 
   # TODO: Analizar simplificar repo actividades+cancha+recurrentes en servicio de búsqueda de canchas disponibles.
-  def initialize(proveedor_fecha, repositorio_reservas_recurrentes, repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_canchas, repositorio_participante_reserva) # rubocop:disable Metrics/ParameterLists
+  # rubocop:disable Metrics/ParameterLists
+  def initialize(proveedor_fecha, repositorio_reservas_recurrentes,
+                 repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_canchas, repositorio_participante_reserva, proveedor_clima)
     @proveedor_fecha = proveedor_fecha
     @repositorio_reservas = repositorio_reservas
     @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
@@ -12,16 +14,19 @@ class CrearReserva
     @repositorio_actividades = repositorio_actividades
     @repositorio_canchas = repositorio_canchas
     @repositorio_participante_reserva = repositorio_participante_reserva
+    @proveedor_clima = proveedor_clima
   end
+  # rubocop:enable Metrics/ParameterLists
 
   def ejecutar(usuario_id, actividad_id, fecha, horario, tipo)
     raise HorarioNoDisponibleError unless generar_horarios_habilitados.include?(horario)
 
     usuario = obtener_y_validar_usuario(usuario_id)
     actividad = obtener_y_validar_actividad(actividad_id)
-
-    cancha = obtener_cancha_asignada(actividad, fecha, horario, tipo)
     turno = Turno.new(horario, fecha)
+    verificar_condicion_climatica(turno)
+    cancha = obtener_cancha_asignada(actividad, fecha, horario, tipo)
+
     crear_reserva(usuario, actividad, turno, tipo, cancha)
   end
 
@@ -110,5 +115,9 @@ class CrearReserva
   def agregar_participante_a_reserva(reserva, participante)
     participante_reserva = ParticipanteReserva.new(nil, reserva:, participante:)
     @repositorio_participante_reserva.save(participante_reserva)
+  end
+
+  def verificar_condicion_climatica(turno)
+    raise CondicionClimaticaNoAptaParaReservaError if @proveedor_clima.obtener_pronostico(turno).puede_reservar? == false
   end
 end

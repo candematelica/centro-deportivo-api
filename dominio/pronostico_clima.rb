@@ -5,13 +5,13 @@ class PronosticoClima
 end
 
 class PronosticoClimaNoApto < PronosticoClima
-  def puede_reservar
+  def puede_reservar?
     false
   end
 end
 
 class PronosticoClimaApto < PronosticoClima
-  def puede_reservar
+  def puede_reservar?
     true
   end
 end

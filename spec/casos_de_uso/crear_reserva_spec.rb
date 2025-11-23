@@ -1,7 +1,9 @@
 require_relative '../../casos_de_uso/crear_reserva'
+require_relative '../../proveedor/proveedor_pronostico_clima_test'
 
 describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
   let(:proveedor_fecha) { ProveedorFechaTest.new }
+  let(:proveedor_clima) { ProveedorPronosticoClimaTest.new }
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
   let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
@@ -16,7 +18,8 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       repositorio_usuarios,
       repositorio_actividades,
       repositorio_canchas,
-      repositorio_participante_reserva
+      repositorio_participante_reserva,
+      proveedor_clima
     )
   end
 
@@ -94,6 +97,14 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
 
       reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_ABIERTA)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_ABIERTA)
+    end
+
+    it 'no se reserva por condición climática adversa' do
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      proveedor_clima.pronostico = PronosticoClimaNoApto.new
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_CERRADA) }.to raise_error(CondicionClimaticaNoAptaParaReservaError)
     end
   end
 end

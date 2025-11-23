@@ -34,7 +34,7 @@ configure do # rubocop:disable Metrics/BlockLength
 
   # Setup proveedores
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
-  set :proveedor_pronostico_clima, ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'])
+  set :proveedor_pronostico_clima, ENV['APP_MODE'] == 'test' ? ProveedorPronosticoClimaTest.new : ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'])
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
@@ -68,7 +68,8 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_usuarios,
     settings.repositorio_actividades,
     settings.repositorio_canchas,
-    settings.repositorio_participaciones
+    settings.repositorio_participaciones,
+    settings.proveedor_pronostico_clima
   )
   set :crear_reserva_recurrente,
       CrearReservaRecurrente.new(settings.provider_fecha,
@@ -361,7 +362,8 @@ def obtener_mensaje_segun_excepcion(error)
     UsuarioPenalizadoError => 'No es posible realizar la reserva por baja reputación.',
     TipoDeReservaInvalidoError => 'Tipo de reserva no válido.',
     ReservaYaConfirmadaError => 'La reserva ya ha alcanzado su capacidad máxima.',
-    ReservaNoEncontradaError => 'No se encontró la reserva especificada.'
+    ReservaNoEncontradaError => 'No se encontró la reserva especificada.',
+    CondicionClimaticaNoAptaParaReservaError => 'Las condiciones climáticas no son aptas para realizar la reserva.'
   }[error.class]
 end
 
