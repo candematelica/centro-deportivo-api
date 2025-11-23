@@ -373,7 +373,7 @@ error do |error|
     mensaje = obtener_mensaje_segun_excepcion(error) || 'Ocurrió un error en el centro deportivo.'
     status 400
     logger.debug("CentroDeportivoError manejado: #{error.class} - #{error.message}")
-    return json({ error: mensaje })
+    return json({ error_code: error.class.to_s, error: mensaje })
   end
 
   logger.error("Error inesperado: #{error.class} - #{error.message} - #{error.backtrace.join("\n")}")
