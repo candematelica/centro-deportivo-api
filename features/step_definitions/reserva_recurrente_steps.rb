@@ -1,29 +1,3 @@
-def crear_reserva_recurrente_para_usuario(usuario_id, nombre_actividad, dia, horario)
-  @actividad = buscar_actividad_por_nombre(nombre_actividad)
-
-  post '/reservas-recurrentes', {
-    actividad_id: @actividad.id,
-    dia_semana: obtener_dia_id_interno(dia),
-    horario:,
-    usuario_id:
-  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-end
-
-def crear_reserva_para_usuario(usuario_id, nombre_actividad, fecha, horario)
-  actividad = buscar_actividad_por_nombre(nombre_actividad)
-  @actividad_id = actividad.id
-  @fecha = formatear_fecha_visible_a_iso(fecha)
-  @horario = horario
-
-  post '/reservas', {
-    actividad_id: actividad.id,
-    fecha: formatear_fecha_visible_a_iso(fecha),
-    horario:,
-    usuario_id:,
-    tipo_reserva: 'cerrada'
-  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-end
-
 Cuando('hago una reserva recurrente para la actividad {string} los {string} a las {string}') do |nombre_actividad, dia, horario|
   crear_reserva_recurrente_para_usuario(@usuario_id, nombre_actividad, dia, horario)
 end
