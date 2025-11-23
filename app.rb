@@ -27,11 +27,14 @@ configure do # rubocop:disable Metrics/BlockLength
   set :default_content_type, :json
   set :environment, ENV['APP_MODE'].to_sym
   set :views, File.join(__dir__, CARPETA_VISTAS)
-  set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
   set :show_exceptions, false
   set :raise_errors, false
   use LogMiddleware
   use AuthMiddleware if ENV['APP_MODE'] != 'test'
+
+  # Setup proveedores
+  set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
+  set :proveedor_pronostico_clima, ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'])
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new

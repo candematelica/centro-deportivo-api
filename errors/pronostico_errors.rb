@@ -1,0 +1,1 @@
+class NoSePudoObtenerPronosticoError < StandardError; end
