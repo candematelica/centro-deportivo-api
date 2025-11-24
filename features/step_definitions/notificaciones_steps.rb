@@ -28,7 +28,7 @@ Entonces('se notifica al usuario {string} que se completó la reserva abierta pa
       n[:usuario][:username] == username
   end
 
-  expect(notificacion).not to be_nil
+  expect(notificacion).not_to be_nil
 end
 
 Entonces('se notifica al usuario {string} que se canceló la reserva abierta para {string} el {string} a las {string}') do |username, actividad_nombre, fecha, horario|

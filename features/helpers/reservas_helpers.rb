@@ -23,7 +23,7 @@ def buscar_reserva(tipo, actividad_id, fecha, horario) # rubocop:disable Metrics
   reservas = JSON.parse(last_response.body, symbolize_names: true)
 
   reservas.find do |reserva|
-    reserva[:tipo_reserva] == tipo &&
+    reserva[:tipo] == tipo &&
       reserva[:actividad][:id] == actividad_id &&
       reserva[:fecha] == formatear_fecha_visible_a_iso(fecha) &&
       reserva[:horario] == horario
@@ -36,4 +36,6 @@ def unirse_a_reserva_abierta(usuario_id, actividad_id, fecha, horario)
   post "/reservas/#{reserva[:id]}/abiertas", {
     usuario_id:
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+
+  expect(last_response.status).to eq(200)
 end

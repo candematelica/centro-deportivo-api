@@ -6,7 +6,6 @@ Característica: Notificaciones
     Y que existe un usuario registrado "agus"
     Y que existe la actividad "Tenis" de 2 participantes con 1 cancha
 
-  @wip
   Escenario: US14.1 Notificar reserva abierta completada
     Dado que el usuario "agus" creó una reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
     Cuando el usuario "dani" se une a la reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
