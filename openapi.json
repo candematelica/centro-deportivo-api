@@ -39,6 +39,10 @@
     {
       "name": "reservas",
       "description": "Operaciones sobre las reservas"
+    },
+    {
+      "name": "notificaciones",
+      "description": "Operaciones sobre las notificaciones"
     }
   ],
   "paths": {
@@ -1105,6 +1109,63 @@
           "usuarios"
         ]
       }
+    },
+    "/notificaciones": {
+      "get": {
+        "summary": "Obtener notificaciones",
+        "description": "Obtiene todas las notificaciones, opcionalmente filtradas por estado",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pendiente",
+                "enviada"
+              ]
+            },
+            "description": "Estado de las notificaciones a filtrar",
+            "example": "pendiente"
+          }
+        ],
+        "operationId": "Obtener notificaciones",
+        "responses": {
+          "200": {
+            "description": "Notificaciones obtenidas exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notificacion"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al obtener notificaciones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al obtener notificaciones."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notificaciones"
+        ]
+      }
     }
   },
   "components": {
@@ -1404,6 +1465,50 @@
         "required": [
           "fin_penalizacion"
         ]
+      },
+      "Notificacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "reserva_abierta_completada",
+              "reserva_abierta_cancelada"
+            ],
+            "example": "reserva_abierta_completada"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "enviada"
+            ],
+            "example": "pendiente"
+          },
+          "usuario_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "reserva_id": {
+            "type": "integer",
+            "example": 1,
+            "nullable": true
+          },
+          "created_on": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-11-24"
+          },
+          "updated_on": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-11-24"
+          }
+        }
       }
     },
     "requestBodies": {},
