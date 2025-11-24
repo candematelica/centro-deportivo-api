@@ -133,6 +133,9 @@ configure do # rubocop:disable Metrics/BlockLength
   set :obtener_notificaciones, ObtenerNotificaciones.new(
     settings.repositorio_notificaciones
   )
+  set :registrar_usuario, RegistrarUsuario.new(
+    settings.repositorio_usuarios
+  )
 end
 
 def habilitar_cors(response)
@@ -193,14 +196,6 @@ get '/usuarios' do
   usuarios.map { |u| respuesta << UsuarioDto.from_usuario(u).as_json }
   status 200
   json(respuesta)
-end
-
-post '/usuarios' do
-  logger.debug("POST /usuarios: #{@params}")
-  usuario = centro_deportivo.crear_usuario(@params[:email], @params[:nombre], @params[:username])
-
-  status 201
-  UsuarioDto.from_usuario(usuario).to_json
 end
 
 get '/usuarios/por-username/:username' do
@@ -422,3 +417,4 @@ end
 register ReservasRecurrentesRoutes
 register ActividadesRoutes
 register NotificacionesRoutes
+register UsuariosRoutes

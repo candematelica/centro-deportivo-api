@@ -27,17 +27,6 @@ describe CentroDeportivo do
     )
   end
 
-  describe '#crear_usuario' do
-    it 'crea un nuevo usuario y lo guarda en el repositorio' do
-      email = 'usuario@example.com'
-      nombre = 'Usuario Ejemplo'
-      username = 'usuario123'
-      allow(repositorio_usuarios).to receive(:save)
-      usuario = centro_deportivo.crear_usuario(email, nombre, username)
-      expect(usuario).to have_attributes(email:, nombre:, username:)
-    end
-  end
-
   describe 'crear_actividad' do
     it 'crea una nueva actividad y la persiste' do
       nombre = 'Tenis'

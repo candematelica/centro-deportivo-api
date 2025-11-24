@@ -30,13 +30,7 @@ class CentroDeportivo
     @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
   end
 
-  # rubocop:able Metrics/ParameterLists
-  def crear_usuario(email, nombre, username)
-    usuario = Usuario.new(email, nombre, username)
-    @repositorio_usuarios.save(usuario)
-    usuario
-  end
-
+  # rubocop:enable Metrics/ParameterLists
   def usuarios
     @repositorio_usuarios.all
   end
@@ -234,7 +228,6 @@ class CentroDeportivo
 
     horarios
   end
-  # rubocop:enable Metrics/ParameterLists
 
   def obtener_actividad(actividad_id)
     @repositorio_actividades.find(actividad_id)

@@ -1,6 +1,6 @@
 class Usuario
   attr_reader :email, :nombre, :username
-  attr_accessor :id, :reputacion, :updated_on, :created_on
+  attr_accessor :id, :reputacion, :updated_on, :created_on, :telegram_chat_id
 
   def initialize(email, nombre, username)
     @email = email

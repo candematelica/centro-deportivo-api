@@ -1,14 +1,23 @@
 class UsuarioDto
-  attr_accessor :id, :email, :nombre, :username, :reputacion, :fin_penalizacion
+  attr_accessor :id, :email, :nombre, :username, :reputacion, :fin_penalizacion, :telegram_chat_id
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(id, email, nombre, username, reputacion, fin_penalizacion = nil)
+  def initialize(
+    id:,
+    email:,
+    nombre:,
+    username:,
+    reputacion:,
+    telegram_chat_id:,
+    fin_penalizacion: nil
+  )
     @id = id
     @email = email
     @nombre = nombre
     @username = username
     @reputacion = reputacion
     @fin_penalizacion = fin_penalizacion
+    @telegram_chat_id = telegram_chat_id
   end
   # rubocop:enable Metrics/ParameterLists
 
@@ -19,7 +28,8 @@ class UsuarioDto
       username: @username,
       email: @email,
       reputacion: @reputacion,
-      fin_penalizacion: @fin_penalizacion
+      fin_penalizacion: @fin_penalizacion,
+      telegram_chat_id: @telegram_chat_id
     }
   end
 
@@ -29,12 +39,13 @@ class UsuarioDto
 
   def self.from_usuario(usuario)
     new(
-      usuario.id,
-      usuario.email,
-      usuario.nombre,
-      usuario.username,
-      usuario.reputacion.puntaje,
-      usuario.reputacion.fin_penalizacion
+      id: usuario.id,
+      email: usuario.email,
+      nombre: usuario.nombre,
+      username: usuario.username,
+      reputacion: usuario.reputacion.puntaje,
+      fin_penalizacion: usuario.reputacion.fin_penalizacion,
+      telegram_chat_id: usuario.telegram_chat_id
     )
   end
 end

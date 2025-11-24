@@ -3,7 +3,8 @@ def crear_usuario_con_reserva_para(nombre_actividad, fecha, horario)
   post '/usuarios', {
     nombre: 'Juan Perez',
     email: 'juan.perez@example.com',
-    username: 'juanp'
+    username: 'juanp',
+    telegram_chat_id: '123456789'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
   @usuario = JSON.parse(last_response.body, symbolize_names: true)
