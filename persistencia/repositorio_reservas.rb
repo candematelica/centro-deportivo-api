@@ -36,19 +36,31 @@ class RepositorioReservas < AbstractRepository
 
   protected
 
+  # Puesto que Reserva es un objeto con muchos atributos no necesarios en el initialize,
+  # se cargan manualmente los atributos adicionales luego de la creación del objeto.
+  #
+  # Se hace en este mismo lugar para mejorar el entendimiento evitando métodos adicionales.
+  # rubocop:disable Metrics/AbcSize
   def load_object(row)
     turno = Turno.new(row[:horario], row[:fecha])
-    ReservaFactory.crear(
+    reserva = ReservaFactory.crear(
       row[:tipo_reserva],
       row[:actividad_id],
       turno,
       row[:usuario_id],
-      row[:cancha_id],
-      row[:id],
-      row[:estado],
-      row[:estado_actualizado_en]
+      row[:cancha_id]
     )
+
+    # Completar atributos adicionales que no son necesarios en initialize
+    reserva.id = row[:id]
+    reserva.created_on = row[:created_on]
+    reserva.updated_on = row[:updated_on]
+    reserva.estado = row[:estado]
+    reserva.estado_actualizado_en = row[:estado_actualizado_en]
+
+    reserva
   end
+  # rubocop:enable Metrics/AbcSize
 
   def changeset(reserva)
     {

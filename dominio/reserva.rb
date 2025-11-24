@@ -8,20 +8,15 @@ class Reserva
   RESERVA_ABIERTA = 'abierta'.freeze
   RESERVA_CERRADA = 'cerrada'.freeze
   ESTADO_INCOMPLETA = 'incompleta'.freeze
-  ESTADO_COMPLETA = 'completa'.freeze # revisar estado cofirmada, pediente y completa
 
-  attr_accessor :actividad_id, :turno, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :actividad, :estado_actualizado_en, :tipo
-  attr_reader :estado
+  attr_accessor :actividad_id, :turno, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :actividad, :estado_actualizado_en, :estado
 
-  # rubocop:disable Metrics/ParameterLists
-  def initialize(actividad_id, turno, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
+  def initialize(actividad_id, turno, usuario_id, cancha_id)
     @actividad_id = actividad_id
     @turno = turno
     @usuario_id = usuario_id
     @cancha_id = cancha_id
-    @id = id
-    @estado = estado
-    @estado_actualizado_en = estado_actualizado_en
+    @estado = ESTADO_CONFIRMADA
   end
 
   def modificar_estado(nuevo_estado, estado_actualizado_en = Time.now)
@@ -36,15 +31,17 @@ class Reserva
   def horario
     @turno.horario
   end
-  # rubocop:enable Metrics/ParameterLists
+
+  def tipo
+    raise NotImplementedError, 'Este método debe ser implementado en las subclases'
+  end
 end
 
 class ReservaAbierta < Reserva
-  # rubocop:disable Metrics/ParameterLists
-  def initialize(actividad_id, turno, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
-    super(actividad_id, turno, usuario_id, cancha_id, id, estado, estado_actualizado_en)
+  def initialize(actividad_id, turno, usuario_id, cancha_id)
+    super(actividad_id, turno, usuario_id, cancha_id)
+    @estado = ESTADO_INCOMPLETA
   end
-  # rubocop:enable Metrics/ParameterLists
 
   def tipo
     RESERVA_ABIERTA
@@ -52,12 +49,6 @@ class ReservaAbierta < Reserva
 end
 
 class ReservaCerrada < Reserva
-  # rubocop :disable Metrics/ParameterLists
-  def initialize(actividad_id, turno, usuario_id, cancha_id, id = nil, estado = ESTADO_CONFIRMADA, estado_actualizado_en = nil)
-    super(actividad_id, turno, usuario_id, cancha_id, id, estado, estado_actualizado_en)
-  end
-  # rubocop :enable Metrics/ParameterLists
-
   def tipo
     RESERVA_CERRADA
   end

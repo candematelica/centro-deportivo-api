@@ -13,7 +13,7 @@ describe CancelarReservaCerrada do
   let(:usuario) { Usuario.new('dani@fi.ar', 'Dani', 'dani', 1, 0, 0) }
 
   it 'cancela una reserva existente' do
-    reserva = Reserva.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
+    reserva = ReservaCerrada.new(1, Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
     usuario = instance_double('Usuario', id: 1)
     allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
     allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
