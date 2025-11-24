@@ -50,6 +50,15 @@ configure do # rubocop:disable Metrics/BlockLength
   )
   set :repositorio_canchas, RepositorioCanchas.new
   set :repositorio_reservas, RepositorioReservas.new
+  set :repositorio_notificaciones, RepositorioNotificaciones.new(
+    settings.repositorio_usuarios,
+    settings.repositorio_reservas
+  )
+
+  # Setup servicios
+  set :servicio_enviador_notificaciones, ServicioEnviadorNotificaciones.new(
+    settings.repositorio_notificaciones
+  )
 
   # Setup CentroDeportivo + Casos de Uso
   set :centro_deportivo, CentroDeportivo.new(
