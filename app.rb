@@ -104,7 +104,6 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_reservas
   )
   set :obtener_dias_disponibles_de_actividad, ObtenerDiasDisponiblesDeActividad.new
-
   set :obtener_reservas_usuario, ObtenerReservasUsuario.new(
     settings.repositorio_reservas,
     settings.repositorio_usuarios,
@@ -112,7 +111,6 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades,
     settings.centro_deportivo
   )
-
   set :agregar_usuario_a_reserva_abierta, AgregarUsuarioReservaAbierta.new(
     settings.repositorio_reservas,
     settings.repositorio_usuarios,
@@ -120,21 +118,21 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades,
     settings.centro_deportivo
   )
-
   set :cancelar_reserva_recurrente, CancelarReservaRecurrente.new(
     settings.repositorio_reservas_recurrentes,
     settings.repositorio_usuarios,
     settings.provider_fecha
   )
-
   set :cancelar_reserva_cerrada, CancelarReservaCerrada.new(
     settings.repositorio_reservas,
     settings.repositorio_usuarios,
     settings.provider_fecha
   )
-
   set :modificar_fin_penalizacion, ModificarFinPenalizacion.new(
     settings.repositorio_usuarios
+  )
+  set :obtener_notificaciones, ObtenerNotificaciones.new(
+    settings.repositorio_notificaciones
   )
 end
 
@@ -180,6 +178,7 @@ post '/reset' do
   RepositorioUsuarios.new.delete_all
   RepositorioCanchas.new.delete_all
   settings.repositorio_reservas.delete_all
+  settings.repositorio_notificaciones.delete_all
   settings.proveedor_pronostico_clima.pronostico = PronosticoClimaApto.new if ENV['APP_MODE'] == 'test'
   status 200
 end
@@ -419,3 +418,4 @@ end
 
 register ReservasRecurrentesRoutes
 register ActividadesRoutes
+register NotificacionesRoutes

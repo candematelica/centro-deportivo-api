@@ -4,10 +4,14 @@ module NotificacionesRoutes
       estado = params[:estado]
       app.logger.debug("GET /notificaciones: #{@params}")
 
-      dias_disponibles = app.settings.obtener_dias_disponibles_de_actividad.ejecutar(estado)
+      notificaciones = app.settings.obtener_notificaciones.ejecutar(estado)
+      respuesta = []
+      notificaciones.each do |n|
+        respuesta << NotificacionDto.from_notificacion(n).as_json
+      end
 
       status 200
-      json(dias_disponibles)
+      json(respuesta)
     end
   end
 end
