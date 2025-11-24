@@ -167,14 +167,6 @@ class CentroDeportivo
     actividad
   end
 
-  def agregar_usuario_a_reserva_abierta(reserva_id, usuario_id)
-    reserva = obtener_reserva(reserva_id)
-    usuario = obtener_usuario(usuario_id)
-    agregar_participante_a_reserva(reserva, usuario)
-    actualizar_estado_reserva(reserva_id)
-    reserva
-  end
-
   def actualizar_estado_asistencia_reservas(reservas)
     fecha_actual = @proveedor_fecha.obtener_fecha_actual
 
@@ -184,20 +176,6 @@ class CentroDeportivo
         @repositorio_reservas.save(reserva)
       end
     end
-  end
-
-  # ERAN PRIVADAS VERIFICAR REFACTOR
-  def verificar_reputacion_usuario(usuario_id)
-    usuario = obtener_usuario(usuario_id)
-    raise UsuarioPenalizadoError if usuario.penalizado?
-  end
-
-  def actualizar_estado_reserva(reserva_id)
-    reserva = obtener_reserva(reserva_id)
-    cantidad_participantes = obtener_cantidad_de_participantes(reserva.id)
-    reserva.modificar_estado(Reserva::ESTADO_CONFIRMADA) if cantidad_participantes == reserva.actividad.participantes && reserva.estado == Reserva::ESTADO_INCOMPLETA
-    @repositorio_reservas.save(reserva)
-    reserva
   end
 
   private

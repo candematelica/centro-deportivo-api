@@ -1,43 +1,83 @@
 require 'spec_helper'
 
 require_relative '../../casos_de_uso/agregar_usuario_reserva_abierta'
-# rubocop:disable RSpec/MultipleMemoizedHelpers
-describe AgregarUsuarioReservaAbierta do
-  let(:repositorio_reservas) { instance_double('RepositorioReservas') }
-  let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
-  let(:repositorio_participaciones) { instance_double('RepositorioParticipantesReserva') }
-  let(:repositorio_actividades) { instance_double('RepositorioActividades') }
-  let(:centro_deportivo) { instance_double('CentroDeportivo') }
 
+describe AgregarUsuarioReservaAbierta do
+  let(:repositorios) do
+    {
+      reservas: instance_double('RepositorioReservas'),
+      usuarios: instance_double('RepositorioUsuarios'),
+      participantes: instance_double('RepositorioParticipantesReserva')
+    }
+  end
+  let(:servicio_enviador_notificaciones) { instance_double('ServicioEnviadorNotificaciones') }
   let(:caso_de_uso) do
     described_class.new(
-      repositorio_reservas,
-      repositorio_usuarios,
-      repositorio_participaciones,
-      repositorio_actividades,
-      centro_deportivo
+      repositorios[:reservas],
+      repositorios[:usuarios],
+      repositorios[:participantes],
+      servicio_enviador_notificaciones
     )
   end
 
-  # rubocop:disable RSpec/ExampleLength
-  # ruby
-  it 'agrega un usuario a una reserva abierta' do
-    actividad = instance_double('Actividad', id: 10, participantes: 2)
-    reserva_participada = instance_double('Reserva', id: 2, actividad:)
-    usuario = instance_double('Usuario', id: 2)
+  let(:usuario) { instance_double('Usuario', id: 2) }
+  let(:reserva) { instance_double('ReservaAbierta', id: 10, actividad: instance_double('Actividad', id: 5, participantes: 3)) }
 
-    allow(repositorio_reservas).to receive(:find).with(2).and_return(reserva_participada)
-    allow(repositorio_usuarios).to receive(:find).with(2).and_return(usuario)
-    allow(centro_deportivo).to receive(:verificar_reputacion_usuario).with(2).and_return(nil)
-    participantes = [instance_double('Usuario', id: 3)]
-    allow(centro_deportivo).to receive(:obtener_participantes_de_reserva).with(2).and_return(participantes)
-    allow(repositorio_participaciones).to receive(:save).and_return(nil)
-    allow(centro_deportivo).to receive(:actualizar_estado_reserva).with(2).and_return(nil)
-    allow(repositorio_actividades).to receive(:find).with(10).and_return(actividad)
-    allow(reserva_participada).to receive(:actividad=).with(actividad)
-
-    expect(caso_de_uso.ejecutar(2, 2)).to eq(reserva_participada)
+  before(:each) do
+    allow(usuario).to receive(:penalizado?).and_return(false)
+    allow(repositorios[:reservas]).to receive(:find).with(10).and_return(reserva)
+    allow(repositorios[:usuarios]).to receive(:find).with(2).and_return(usuario)
+    allow(repositorios[:participantes]).to receive(:find_by_reserva).with(10).and_return([])
   end
-  # rubocop:enable RSpec/ExampleLength
+
+  describe 'ejecutar' do
+    it 'no agrega un usuario penalizado a una reserva abierta' do
+      allow(usuario).to receive(:penalizado?).and_return(true)
+
+      expect do
+        caso_de_uso.ejecutar(1, 2)
+      end.to raise_error(UsuarioPenalizadoError)
+    end
+
+    it 'agrega un usuario a una reserva abierta incompleta' do
+      expect(repositorios[:participantes]).to receive(:save).with(
+        have_attributes(
+          reserva:,
+          participante: usuario
+        )
+      )
+
+      expect(caso_de_uso.ejecutar(10, 2)).to eq(reserva)
+    end
+
+    # rubocop:disable RSpec/ExampleLength
+    it 'agrega un usuario y confirma una reserva abierta completa' do
+      participantes_iniciales = [
+        instance_double('ParticipanteReserva', participante: instance_double('Usuario', id: 3)),
+        instance_double('ParticipanteReserva', participante: instance_double('Usuario', id: 4))
+      ]
+      participantes_finales = participantes_iniciales + [instance_double('ParticipanteReserva', participante: usuario)]
+      allow(repositorios[:participantes]).to receive(:find_by_reserva).with(10).and_return(
+        participantes_iniciales,
+        participantes_finales
+      )
+      allow(reserva).to receive(:modificar_estado).with(Reserva::ESTADO_CONFIRMADA)
+      allow(repositorios[:reservas]).to receive(:save).with(reserva)
+      allow(repositorios[:participantes]).to receive(:save)
+
+      # El nuevo participante también será notificado.
+      participantes_finales.each do |participante|
+        expect(servicio_enviador_notificaciones).to receive(:enviar).with(
+          have_attributes(
+            tipo: NotificacionReservaAbiertaCompletada::TIPO,
+            usuario: participante.participante,
+            reserva:
+          )
+        )
+      end
+
+      expect(caso_de_uso.ejecutar(10, 2)).to eq(reserva)
+    end
+    # rubocop:enable RSpec/ExampleLength
+  end
 end
-# rubocop:enable RSpec/MultipleMemoizedHelpers
