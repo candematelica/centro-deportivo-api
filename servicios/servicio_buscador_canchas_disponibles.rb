@@ -26,7 +26,31 @@ class ServicioBuscadorCanchasDisponibles
 
     raise HorarioNoDisponibleError if cancha.nil?
 
-    cancelar_reservas_incompletas_en_cancha(resultados, turno, cancha) if debe_cancelar_incompletas
+    cancelar_reservas_incompletas_en_cancha(resultados, turno.horario, cancha) if debe_cancelar_incompletas
+
+    cancha
+  end
+
+  # Obtiene una cancha recurrente disponible para el horario indicado,
+  # asignando una cancha vacía si hay, o una incompleta si no.
+  #
+  # En caso de asignar una incompleta a una reserva cerrada, se cancelan las reservas
+  # incompletas en dicha cancha para el horario indicado.
+  def obtener_cancha_recurrente_a_asignar(actividad, turno_recurrente)
+    resultados = obtener_resultados_de_busqueda_recurrente(actividad, turno_recurrente.dia_semana)
+
+    cancha = resultados.buscar_vacias(turno_recurrente.horario).first
+    debe_cancelar_incompletas = false
+
+    # En caso de que no se consiguiera una vacía, busca una incompleta
+    if cancha.nil?
+      cancha = resultados.buscar_incompletas(turno_recurrente.horario).first
+      debe_cancelar_incompletas = true
+    end
+
+    raise HorarioNoDisponibleError if cancha.nil?
+
+    cancelar_reservas_incompletas_en_cancha(resultados, turno_recurrente.horario, cancha) if debe_cancelar_incompletas
 
     cancha
   end
@@ -38,6 +62,16 @@ class ServicioBuscadorCanchasDisponibles
 
     vacias = resultados.buscar_vacias(turno.horario)
     incompletas = resultados.buscar_incompletas(turno.horario)
+    vacias + incompletas
+  end
+
+  # Obtiene todas las canchas disponibles recurrentemente (vacías o incompletas)
+  # para el horario indicado.
+  def obtener_canchas_recurrentes_disponibles(actividad, turno_recurrente)
+    resultados = obtener_resultados_de_busqueda_recurrente(actividad, turno_recurrente.dia_semana)
+
+    vacias = resultados.buscar_vacias(turno_recurrente.horario)
+    incompletas = resultados.buscar_incompletas(turno_recurrente.horario)
     vacias + incompletas
   end
 
@@ -55,8 +89,20 @@ class ServicioBuscadorCanchasDisponibles
     ResultadosBusquedaDeCanchas.new(canchas, reservas, reservas_recurrentes)
   end
 
-  def cancelar_reservas_incompletas_en_cancha(resultados, turno, cancha)
-    resultados.reservas_incompletas_en_cancha(turno, cancha.id).each do |reserva|
+  def obtener_resultados_de_busqueda_recurrente(actividad, dia_semana)
+    canchas = @repositorio_canchas.find_by_actividad(actividad.id)
+    reservas = @repositorio_reservas.find_by_dia_y_canchas(dia_semana, canchas).filter do |reserva|
+      reserva.estado == Reserva::ESTADO_CONFIRMADA || reserva.estado == Reserva::ESTADO_INCOMPLETA
+    end
+    reservas_recurrentes = @repositorio_reservas_recurrentes.find_by_dia_semana_y_canchas(dia_semana, canchas).filter do |reserva|
+      reserva.estado == ReservaRecurrente::ESTADO_ACTIVA
+    end
+
+    ResultadosBusquedaDeCanchas.new(canchas, reservas, reservas_recurrentes)
+  end
+
+  def cancelar_reservas_incompletas_en_cancha(resultados, horario, cancha)
+    resultados.reservas_incompletas_en_cancha(horario, cancha.id).each do |reserva|
       next unless reserva.estado == Reserva::ESTADO_INCOMPLETA
 
       reserva.modificar_estado(Reserva::ESTADO_CANCELADA)
@@ -105,9 +151,9 @@ class ResultadosBusquedaDeCanchas
     end
   end
 
-  def reservas_incompletas_en_cancha(turno, cancha_id)
+  def reservas_incompletas_en_cancha(horario, cancha_id)
     @reservas.select do |reserva|
-      reserva.cancha_id == cancha_id && reserva.turno.horario == turno.horario && reserva.estado == Reserva::ESTADO_INCOMPLETA
+      reserva.cancha_id == cancha_id && reserva.turno.horario == horario && reserva.estado == Reserva::ESTADO_INCOMPLETA
     end
   end
 
