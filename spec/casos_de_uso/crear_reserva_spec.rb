@@ -8,14 +8,14 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
   let(:servicio_buscador_canchas_disponibles) { instance_double('ServicioBuscadorCanchasDisponibles') }
   let(:repositorio_reservas) { instance_double('RepositorioReservas') }
-  let(:repositorio_participante_reserva) { instance_double('RepositorioParticipanteReserva') }
+  let(:repositorio_participantes_reserva) { instance_double('RepositorioParticipantesReserva') }
   let(:casos_de_uso) do
     described_class.new(
       proveedor_fecha,
       repositorio_reservas,
       repositorio_usuarios,
       repositorio_actividades,
-      repositorio_participante_reserva,
+      repositorio_participantes_reserva,
       proveedor_clima,
       servicio_buscador_canchas_disponibles
     )
@@ -45,7 +45,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_usuarios).to receive(:save).with(anything)
       allow(repositorio_reservas).to receive(:find).with(1)
       allow(repositorio_reservas).to receive(:save)
-      allow(repositorio_participante_reserva).to receive(:save)
+      allow(repositorio_participantes_reserva).to receive(:save)
       reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_CERRADA)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_CERRADA)
     end
@@ -92,7 +92,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_usuarios).to receive(:save).with(usuario)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
       allow(repositorio_reservas).to receive(:save)
-      allow(repositorio_participante_reserva).to receive(:save)
+      allow(repositorio_participantes_reserva).to receive(:save)
 
       reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_ABIERTA)
       expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_ABIERTA)

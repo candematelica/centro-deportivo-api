@@ -20,13 +20,13 @@ class CentroDeportivo
   DIAS_PENALIZACION_AUSENCIA = 30
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha, repositorio_reservas, repositorio_participante_reserva, repositorio_reservas_recurrentes)
+  def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha, repositorio_reservas, repositorio_participantes_reserva, repositorio_reservas_recurrentes)
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_actividades = repositorio_actividades
     @repositorio_canchas = repositorio_canchas
     @proveedor_fecha = proveedor_fecha
     @repositorio_reservas = repositorio_reservas
-    @repositorio_participante_reserva = repositorio_participante_reserva
+    @repositorio_participantes_reserva = repositorio_participantes_reserva
     @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
   end
 
@@ -77,7 +77,7 @@ class CentroDeportivo
   end
 
   def obtener_participantes_de_reserva(reserva_id)
-    participantes_reserva = @repositorio_participante_reserva.find_by_reserva(reserva_id)
+    participantes_reserva = @repositorio_participantes_reserva.find_by_reserva(reserva_id)
     participantes_reserva.map do |pr|
       @repositorio_usuarios.find(pr.participante.id)
     end
@@ -281,7 +281,7 @@ class CentroDeportivo
   end
 
   def obtener_cantidad_de_participantes(reserva_id)
-    participantes_reserva = @repositorio_participante_reserva.find_by_reserva(reserva_id)
+    participantes_reserva = @repositorio_participantes_reserva.find_by_reserva(reserva_id)
     participantes_reserva.size
   end
 

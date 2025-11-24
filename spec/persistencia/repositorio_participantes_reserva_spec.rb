@@ -1,12 +1,12 @@
 require 'integration_helper'
 require_relative '../../dominio/participante_reserva'
-require_relative '../../persistencia/repositorio_participante_reserva'
+require_relative '../../persistencia/repositorio_participantes_reserva'
 require_relative '../../persistencia/repositorio_reservas'
 require_relative '../../persistencia/repositorio_usuarios'
 require_relative '../../dominio/reserva'
 require_relative '../../dominio/usuario'
 
-describe RepositorioParticipanteReserva, integration: true do
+describe RepositorioParticipantesReserva, integration: true do
   let(:repositorio_usuarios) { RepositorioUsuarios.new }
   let(:repositorio_reservas) { RepositorioReservas.new }
   let(:repositorio) { described_class.new(repositorio_usuarios, repositorio_reservas) }

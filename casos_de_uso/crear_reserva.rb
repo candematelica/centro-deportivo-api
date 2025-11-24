@@ -4,12 +4,12 @@ class CrearReserva
   HORA_CIERRE = 22
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(proveedor_fecha, repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_participante_reserva, proveedor_clima, servicio_buscador_canchas_disponibles)
+  def initialize(proveedor_fecha, repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_participantes_reserva, proveedor_clima, servicio_buscador_canchas_disponibles)
     @proveedor_fecha = proveedor_fecha
     @repositorio_reservas = repositorio_reservas
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_actividades = repositorio_actividades
-    @repositorio_participante_reserva = repositorio_participante_reserva
+    @repositorio_participantes_reserva = repositorio_participantes_reserva
     @proveedor_clima = proveedor_clima
     @servicio_buscador_canchas_disponibles = servicio_buscador_canchas_disponibles
   end
@@ -85,7 +85,7 @@ class CrearReserva
 
   def agregar_participante_a_reserva(reserva, participante)
     participante_reserva = ParticipanteReserva.new(nil, reserva:, participante:)
-    @repositorio_participante_reserva.save(participante_reserva)
+    @repositorio_participantes_reserva.save(participante_reserva)
   end
 
   def verificar_condicion_climatica(turno)

@@ -1,6 +1,6 @@
 require_relative './abstract_repository'
 
-class RepositorioParticipanteReserva < AbstractRepository
+class RepositorioParticipantesReserva < AbstractRepository
   self.table_name = :participantes_reserva
   self.model_class = 'ParticipanteReserva'
 

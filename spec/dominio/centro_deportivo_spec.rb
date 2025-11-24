@@ -13,7 +13,7 @@ describe CentroDeportivo do
   let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
   let(:proveedor_fecha) { ProveedorFechaTest.new }
   let(:repositorio_reservas) { instance_double('RepositorioReservas') }
-  let(:repositorio_participante_reserva) { instance_double('RepositorioParticipanteReserva') }
+  let(:repositorio_participantes_reserva) { instance_double('RepositorioParticipantesReserva') }
   let(:repositorio_reservas_recurrentes) { instance_double('RepositorioReservasRecurrentes') }
   let(:centro_deportivo) do
     described_class.new(
@@ -22,7 +22,7 @@ describe CentroDeportivo do
       repositorio_canchas,
       proveedor_fecha,
       repositorio_reservas,
-      repositorio_participante_reserva,
+      repositorio_participantes_reserva,
       repositorio_reservas_recurrentes
     )
   end

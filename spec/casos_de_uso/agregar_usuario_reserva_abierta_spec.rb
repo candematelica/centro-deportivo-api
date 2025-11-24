@@ -5,7 +5,7 @@ require_relative '../../casos_de_uso/agregar_usuario_reserva_abierta'
 describe AgregarUsuarioReservaAbierta do
   let(:repositorio_reservas) { instance_double('RepositorioReservas') }
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
-  let(:repositorio_participaciones) { instance_double('RepositorioParticipanteReserva') }
+  let(:repositorio_participaciones) { instance_double('RepositorioParticipantesReserva') }
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
   let(:centro_deportivo) { instance_double('CentroDeportivo') }
 

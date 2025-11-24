@@ -40,7 +40,7 @@ configure do # rubocop:disable Metrics/BlockLength
   set :repositorio_actividades, RepositorioActividades.new
   set :repositorio_usuarios, RepositorioUsuarios.new
   set :repositorio_reservas, RepositorioReservas.new
-  set :repositorio_participaciones, RepositorioParticipanteReserva.new(
+  set :repositorio_participaciones, RepositorioParticipantesReserva.new(
     settings.repositorio_usuarios,
     settings.repositorio_reservas
   )
