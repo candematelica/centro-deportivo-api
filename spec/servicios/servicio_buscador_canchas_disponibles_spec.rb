@@ -3,16 +3,23 @@ require_relative '../../servicios/servicio_buscador_canchas_disponibles'
 # Al depender de varios repositorios, se utilizan múltiples memoized helpers
 # para simplificar la creación de los doubles necesarios, evitando duplicados.
 # Ya se cuenta con lo mínimo indispensable
-# rubocop:disable RSpec/MultipleMemoizedHelpers
 describe ServicioBuscadorCanchasDisponibles do
-  let(:repositorio_canchas) { instance_double('RepositorioCanchas') }
-  let(:repositorio_reservas) { instance_double('RepositorioReservas') }
-  let(:repositorio_reservas_recurrentes) { instance_double('RepositorioReservasRecurrentes') }
+  let(:repositorios) do
+    {
+      canchas: instance_double('RepositorioCanchas'),
+      reservas: instance_double('RepositorioReservas'),
+      reservas_recurrentes: instance_double('RepositorioReservasRecurrentes'),
+      participantes: instance_double('RepositorioParticipantesReserva')
+    }
+  end
+  let(:servicio_enviador_notificaciones) { instance_double('ServicioEnviadorNotificaciones') }
   let(:servicio) do
     described_class.new(
-      repositorio_canchas,
-      repositorio_reservas,
-      repositorio_reservas_recurrentes
+      repositorios[:canchas],
+      repositorios[:reservas],
+      repositorios[:reservas_recurrentes],
+      repositorios[:participantes],
+      servicio_enviador_notificaciones
     )
   end
 
@@ -20,11 +27,17 @@ describe ServicioBuscadorCanchasDisponibles do
   let(:canchas) { [instance_double('Cancha', id: 1), instance_double('Cancha', id: 2)] }
 
   def registrar_doubles(reservas, reservas_recurrentes, canchas_doubles = canchas) # rubocop:disable Metrics/AbcSize
-    allow(repositorio_canchas).to receive(:find_by_actividad).with(actividad.id).and_return(canchas_doubles)
-    allow(repositorio_reservas).to receive(:find_by_fecha_cancha_ids)
+    allow(repositorios[:canchas]).to receive(:find_by_actividad).with(actividad.id).and_return(canchas_doubles)
+    allow(repositorios[:reservas]).to receive(:find_by_fecha_cancha_ids)
       .with(canchas_doubles.map(&:id), Date.new(2025, 11, 17)).and_return(reservas)
-    allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
+    allow(repositorios[:reservas_recurrentes]).to receive(:find_by_dia_semana_y_canchas)
       .with(DiaSemana::LUNES, canchas_doubles).and_return(reservas_recurrentes)
+  end
+
+  def registrar_doubles_participantes_a_notificar(reserva, participantes) # rubocop:disable Metrics/AbcSize
+    allow(repositorios[:participantes]).to receive(:find_by_reserva).with(reserva.id).and_return(participantes)
+    allow(servicio_enviador_notificaciones).to receive(:enviar).with(instance_of(NotificacionReservaAbiertaCancelada))
+    expect(servicio_enviador_notificaciones).to receive(:enviar).exactly(participantes.size).times
   end
 
   describe 'obtener_canchas_disponibles' do
@@ -103,10 +116,11 @@ describe ServicioBuscadorCanchasDisponibles do
     end
 
     it 'asigna una cancha incompleta y cancela reservas incompletas si no hay vacías para una reserva cerrada' do
-      reserva_a_cancelar = instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 2, estado: Reserva::ESTADO_INCOMPLETA)
+      reserva_a_cancelar = instance_double('Reserva', id: 1, turno: instance_double('Turno', horario: '10:00'), cancha_id: 2, estado: Reserva::ESTADO_INCOMPLETA)
       registrar_doubles([instance_double('Reserva', turno: instance_double('Turno', horario: '10:00'), cancha_id: 1, estado: Reserva::ESTADO_CONFIRMADA), reserva_a_cancelar], [])
       allow(reserva_a_cancelar).to receive(:modificar_estado).with(Reserva::ESTADO_CANCELADA)
-      allow(repositorio_reservas).to receive(:save).with(reserva_a_cancelar)
+      allow(repositorios[:reservas]).to receive(:save).with(reserva_a_cancelar)
+      registrar_doubles_participantes_a_notificar(reserva_a_cancelar, [instance_double('ParticipanteReserva', participante: instance_double('Usuario'), reserva: reserva_a_cancelar)])
 
       expect(servicio.obtener_cancha_a_asignar(
                actividad,
@@ -116,4 +130,3 @@ describe ServicioBuscadorCanchasDisponibles do
     end
   end
 end
-# rubocop:enable RSpec/MultipleMemoizedHelpers

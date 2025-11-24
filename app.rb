@@ -61,7 +61,9 @@ configure do # rubocop:disable Metrics/BlockLength
   set :servicio_buscador_canchas_disponibles, ServicioBuscadorCanchasDisponibles.new(
     settings.repositorio_canchas,
     settings.repositorio_reservas,
-    settings.repositorio_reservas_recurrentes
+    settings.repositorio_reservas_recurrentes,
+    settings.repositorio_participaciones,
+    settings.servicio_enviador_notificaciones
   )
 
   # Setup CentroDeportivo + Casos de Uso

@@ -1,8 +1,10 @@
 class ServicioBuscadorCanchasDisponibles
-  def initialize(repositorio_canchas, repositorio_reservas, repositorio_reservas_recurrentes)
+  def initialize(repositorio_canchas, repositorio_reservas, repositorio_reservas_recurrentes, repositorio_participantes, servicio_enviador_notificaciones)
     @repositorio_canchas = repositorio_canchas
     @repositorio_reservas = repositorio_reservas
     @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
+    @repositorio_participantes = repositorio_participantes
+    @servicio_enviador_notificaciones = servicio_enviador_notificaciones
   end
 
   # Obtiene una cancha disponible para el horario indicado,
@@ -59,6 +61,15 @@ class ServicioBuscadorCanchasDisponibles
 
       reserva.modificar_estado(Reserva::ESTADO_CANCELADA)
       @repositorio_reservas.save(reserva)
+
+      participantes = @repositorio_participantes.find_by_reserva(reserva.id)
+      participantes.each do |participante|
+        notificacion = NotificacionReservaAbiertaCancelada.new(
+          participante.participante,
+          reserva
+        )
+        @servicio_enviador_notificaciones.enviar(notificacion)
+      end
     end
   end
 
