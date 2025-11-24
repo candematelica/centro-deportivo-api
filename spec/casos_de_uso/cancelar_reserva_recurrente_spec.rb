@@ -8,7 +8,7 @@ describe CancelarReservaRecurrente do
   let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
   let(:proveedor_fecha) { ProveedorFechaTest.new }
   let(:caso_de_uso) { described_class.new(repositorio_reservas_recurrentes, repositorio_usuarios, proveedor_fecha) }
-  let(:usuario) { Usuario.new('dani@fi.ar', 'Dani', 'dani', 1, 0, 0) }
+  let(:usuario) { Usuario.new('dani@fi.ar', 'Dani', 'dani') }
 
   it 'cancela una reserva recurrente exitosamente' do
     proveedor_fecha.today = Date.new(2025, 1, 6)
@@ -25,7 +25,7 @@ describe CancelarReservaRecurrente do
   end
 
   it 'cancelar reserva recurrente con menos de 24 horas de anticipación afecta reputación' do
-    proveedor_fecha.today = Date.new(2025, 11, 20)
+    usuario.id = 1
     reserva_recurrente = ReservaRecurrente.new(usuario:, actividad: Actividad.new('Tenis', 2, 1000), dia_semana: 'lunes', horario: '10:00', cancha_id: 1)
     allow(repositorio_reservas_recurrentes).to receive(:find).with(1).and_return(reserva_recurrente)
     allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
@@ -36,6 +36,6 @@ describe CancelarReservaRecurrente do
 
     caso_de_uso.ejecutar(1)
 
-    expect(usuario.reputacion).to eq(1.0)
+    expect(usuario.reputacion.puntaje).to eq(1.0)
   end
 end

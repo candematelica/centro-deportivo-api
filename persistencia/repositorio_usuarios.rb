@@ -13,7 +13,14 @@ class RepositorioUsuarios < AbstractRepository
   protected
 
   def load_object(a_hash)
-    Usuario.new(a_hash[:email], a_hash[:nombre], a_hash[:username], a_hash[:id], a_hash[:reputacion_reservas_totales], a_hash[:reputacion_reservas_ausentes], a_hash[:fin_penalizacion])
+    usuario = Usuario.new(a_hash[:email], a_hash[:nombre], a_hash[:username])
+
+    usuario.id = a_hash[:id]
+    usuario.created_on = a_hash[:created_on]
+    usuario.updated_on = a_hash[:updated_on]
+    usuario.reputacion = Reputacion.new(a_hash[:reputacion_reservas_totales], a_hash[:reputacion_reservas_ausentes], a_hash[:fin_penalizacion])
+
+    usuario
   end
 
   def changeset(usuario)
@@ -21,9 +28,9 @@ class RepositorioUsuarios < AbstractRepository
       email: usuario.email,
       nombre: usuario.nombre,
       username: usuario.username,
-      reputacion_reservas_totales: usuario.reputacion_reservas_totales,
-      reputacion_reservas_ausentes: usuario.reputacion_reservas_ausentes,
-      fin_penalizacion: usuario.fin_penalizacion
+      reputacion_reservas_totales: usuario.reputacion.reservas_totales,
+      reputacion_reservas_ausentes: usuario.reputacion.reservas_ausentes,
+      fin_penalizacion: usuario.reputacion.fin_penalizacion
     }
   end
 end

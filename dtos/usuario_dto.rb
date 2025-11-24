@@ -33,8 +33,8 @@ class UsuarioDto
       usuario.email,
       usuario.nombre,
       usuario.username,
-      usuario.reputacion,
-      usuario.fin_penalizacion
+      usuario.reputacion.puntaje,
+      usuario.reputacion.fin_penalizacion
     )
   end
 end

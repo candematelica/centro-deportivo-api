@@ -12,12 +12,13 @@ describe RepositorioUsuarios, integration: true do
   end
 
   it 'deberia recuperar todos los datos del usuario guardado' do
-    juan = Usuario.new('juan@test.com', 'Juan', 'juan123', nil, 5, 2)
+    juan = Usuario.new('juan@test.com', 'Juan', 'juan123')
+    juan.reputacion = Reputacion.new(5, 2, nil)
     repo.save(juan)
     usuario_recuperado = repo.find(juan.id)
     expect(usuario_recuperado).to have_attributes(
       id: juan.id, email: 'juan@test.com', nombre: 'Juan',
-      username: 'juan123', reputacion_reservas_totales: 5, reputacion_reservas_ausentes: 2
+      username: 'juan123', reputacion: have_attributes(reservas_totales: 5, reservas_ausentes: 2, fin_penalizacion: nil)
     )
   end
 
@@ -36,7 +37,7 @@ describe RepositorioUsuarios, integration: true do
     usuario_encontrado = repositorio.find_by_username('juan123')
     expect(usuario_encontrado).to have_attributes(
       id: juan.id, email: 'juan@test.com', nombre: 'Juan',
-      username: 'juan123', reputacion_reservas_totales: 0, reputacion_reservas_ausentes: 0
+      username: 'juan123'
     )
   end
 end

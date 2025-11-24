@@ -220,13 +220,6 @@ class CentroDeportivo
     raise ReservaNoEncontradaError
   end
 
-  def aumentar_reservas_totales(usuario_id)
-    usuario = obtener_usuario(usuario_id)
-    usuario.reputacion_reservas_totales += 1
-    @repositorio_usuarios.save(usuario)
-    usuario
-  end
-
   def validar_actividad_existente(id_actividad)
     @repositorio_actividades.find(id_actividad)
   rescue ObjectNotFound

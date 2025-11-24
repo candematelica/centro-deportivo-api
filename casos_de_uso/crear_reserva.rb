@@ -38,7 +38,7 @@ class CrearReserva
   def obtener_y_validar_usuario(usuario_id)
     usuario = @repositorio_usuarios.find(usuario_id)
     usuario.resetear_penalizacion_si_expiro(@proveedor_fecha.obtener_fecha_actual)
-    raise UsuarioPenalizadoError if usuario.penalizado?
+    raise UsuarioPenalizadoError if usuario.reputacion.penalizado?
 
     @repositorio_usuarios.save(usuario)
     usuario
@@ -58,7 +58,7 @@ class CrearReserva
   end
 
   def actualizar_reservas_usuario(usuario)
-    usuario.reputacion_reservas_totales += 1
+    usuario.reputacion.reservas_totales += 1
     @repositorio_usuarios.save(usuario)
   end
 

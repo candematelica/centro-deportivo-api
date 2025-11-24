@@ -14,7 +14,7 @@ describe CancelarReservaCerrada do
   end
   let(:proveedor_fecha) { ProveedorFechaTest.new }
   let(:caso_de_uso) { described_class.new(repositorios[:reservas], repositorios[:usuarios], proveedor_fecha) }
-  let(:usuario) { Usuario.new('dani@fi.ar', 'Dani', 'dani', 1, 0, 0) }
+  let(:usuario) { Usuario.new('dani@fi.ar', 'Dani', 'dani') }
   let(:actividad) { Actividad.new('Tenis', 4, 300) }
 
   it 'cancela una reserva existente' do
@@ -52,6 +52,6 @@ describe CancelarReservaCerrada do
     proveedor_fecha.today = Date.new(2025, 1, 8)
     proveedor_fecha.now = Time.new(2025, 1, 8, 10, 1, 0)
     caso_de_uso.ejecutar(1)
-    expect(usuario.reputacion).to eq(1.0)
+    expect(usuario.reputacion.puntaje).to eq(1.0)
   end
 end

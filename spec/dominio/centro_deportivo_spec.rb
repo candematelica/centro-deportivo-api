@@ -219,7 +219,7 @@ describe CentroDeportivo do
   describe 'confirmar_ausencia' do
     it 'confirma la inasistencia de una reserva' do
       proveedor_fecha.today = Date.new(2025, 11, 2)
-      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123')
       reserva = ReservaCerrada.new(1, Turno.new('10:00', Date.new(2025, 1, 1)), 1, 1)
       allow(repositorio_reservas).to receive(:find).with(1).and_return(reserva)
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
@@ -240,7 +240,8 @@ describe CentroDeportivo do
 
     it 'si el usuario alcanza la reputacion de penalizacion se le aplica' do
       proveedor_fecha.today = Date.new(2025, 11, 2)
-      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1, 10, 7)
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123')
+      usuario.reputacion = Reputacion.new(10, 7, nil)
 
       allow(repositorio_reservas).to receive(:find).with(1).and_return(ReservaCerrada.new(1, Turno.new('10:00', Date.new(2025, 1, 1)), 1, 1))
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
@@ -248,7 +249,7 @@ describe CentroDeportivo do
       allow(repositorio_reservas).to receive(:save)
 
       centro_deportivo.confirmar_ausencia(1)
-      expect(usuario.fin_penalizacion).to eq(proveedor_fecha.obtener_fecha_actual + 30)
+      expect(usuario.reputacion.fin_penalizacion).to eq(proveedor_fecha.obtener_fecha_actual + 30)
     end
 
     it 'lanza un error si la reserva está en estado ausente' do
@@ -272,7 +273,7 @@ describe CentroDeportivo do
 
   describe 'obtener_usuario' do
     it 'devuelve un usuario existente' do
-      usuario = Usuario.new('test@example.com', 'Test User', 'testuser', 1)
+      usuario = Usuario.new('test@example.com', 'Test User', 'testuser')
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       resultado = centro_deportivo.obtener_usuario(1)
       expect(resultado).to eq(usuario)
@@ -286,7 +287,7 @@ describe CentroDeportivo do
 
   describe 'obtener_usuario_por_username' do
     it 'devuelve un usuario existente por su username' do
-      usuario = Usuario.new('test@example.com', 'Test User', 'testuser', 1)
+      usuario = Usuario.new('test@example.com', 'Test User', 'testuser')
       allow(repositorio_usuarios).to receive(:find_by_username).with('testuser').and_return(usuario)
       resultado = centro_deportivo.obtener_usuario_por_username('testuser')
       expect(resultado).to eq(usuario)
@@ -295,12 +296,13 @@ describe CentroDeportivo do
 
   describe 'despenalizar_usuario' do
     it 'despenaliza a un usuario y resetea su reputación' do
-      usuario = Usuario.new('agustin', 'Agustin', 'agustin123', 1, 10, 8, Date.new(2024, 12, 31))
+      usuario = Usuario.new('agustin', 'Agustin', 'agustin123')
+      usuario.reputacion = Reputacion.new(10, 8, Date.new(2024, 12, 31))
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       expect(repositorio_usuarios).to receive(:save).with(usuario)
       usuario_despenalizado = centro_deportivo.despenalizar_usuario(1)
-      expect(usuario_despenalizado.penalizado?).to be false
-      expect(usuario_despenalizado.fin_penalizacion).to be_nil
+      expect(usuario_despenalizado.reputacion.penalizado?).to be false
+      expect(usuario_despenalizado.reputacion.fin_penalizacion).to be_nil
     end
   end
 
