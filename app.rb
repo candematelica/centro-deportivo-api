@@ -59,6 +59,11 @@ configure do # rubocop:disable Metrics/BlockLength
   set :servicio_enviador_notificaciones, ServicioEnviadorNotificaciones.new(
     settings.repositorio_notificaciones
   )
+  set :servicio_buscador_canchas_disponibles, ServicioBuscadorCanchasDisponibles.new(
+    settings.repositorio_canchas,
+    settings.repositorio_reservas,
+    settings.repositorio_reservas_recurrentes
+  )
 
   # Setup CentroDeportivo + Casos de Uso
   set :centro_deportivo, CentroDeportivo.new(
@@ -72,13 +77,12 @@ configure do # rubocop:disable Metrics/BlockLength
   )
   set :crear_reserva, CrearReserva.new(
     settings.provider_fecha,
-    settings.repositorio_reservas_recurrentes,
     settings.repositorio_reservas,
     settings.repositorio_usuarios,
     settings.repositorio_actividades,
-    settings.repositorio_canchas,
     settings.repositorio_participaciones,
-    settings.proveedor_pronostico_clima
+    settings.proveedor_pronostico_clima,
+    settings.servicio_buscador_canchas_disponibles
   )
   set :crear_reserva_recurrente,
       CrearReservaRecurrente.new(settings.provider_fecha,

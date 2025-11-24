@@ -3,18 +3,15 @@ class CrearReserva
   HORA_APERTURA = 8
   HORA_CIERRE = 22
 
-  # TODO: Analizar simplificar repo actividades+cancha+recurrentes en servicio de búsqueda de canchas disponibles.
   # rubocop:disable Metrics/ParameterLists
-  def initialize(proveedor_fecha, repositorio_reservas_recurrentes,
-                 repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_canchas, repositorio_participante_reserva, proveedor_clima)
+  def initialize(proveedor_fecha, repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_participante_reserva, proveedor_clima, servicio_buscador_canchas_disponibles)
     @proveedor_fecha = proveedor_fecha
     @repositorio_reservas = repositorio_reservas
-    @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
     @repositorio_usuarios = repositorio_usuarios
     @repositorio_actividades = repositorio_actividades
-    @repositorio_canchas = repositorio_canchas
     @repositorio_participante_reserva = repositorio_participante_reserva
     @proveedor_clima = proveedor_clima
+    @servicio_buscador_canchas_disponibles = servicio_buscador_canchas_disponibles
   end
   # rubocop:enable Metrics/ParameterLists
 
@@ -26,8 +23,7 @@ class CrearReserva
     actividad = obtener_y_validar_actividad(actividad_id)
     turno = Turno.new(horario, fecha)
     verificar_condicion_climatica(turno)
-    cancha = obtener_cancha_asignada(actividad, fecha, horario, tipo)
-
+    cancha = @servicio_buscador_canchas_disponibles.obtener_cancha_a_asignar(actividad, turno, tipo)
     crear_reserva(usuario, actividad, turno, tipo, cancha)
   end
 
@@ -75,36 +71,6 @@ class CrearReserva
     end
 
     horarios
-  end
-
-  def obtener_cancha_asignada(actividad, fecha, horario, tipo)
-    buscador_canchas = BuscadorCanchasDisponibles.new(
-      @repositorio_canchas,
-      @repositorio_reservas,
-      @repositorio_reservas_recurrentes,
-      fecha,
-      actividad
-    )
-
-    # TODO: Delegar esta responsabilidad al buscador de canchas, de
-    # tal forma que devuelva la cancha a utilizar directamente, y buscar reutilizarla en recurrente
-    # también.
-    cancha = nil
-    canchas_vacias = buscador_canchas.buscar_vacias(horario)
-    if canchas_vacias.any?
-      cancha = canchas_vacias.first
-    else
-      canchas_incompletas = buscador_canchas.buscar_incompletas(horario)
-      if canchas_incompletas.any?
-        cancha = canchas_incompletas.first
-      else
-        raise HorarioNoDisponibleError
-      end
-    end
-
-    cancelar_reservas_incompletas_en_cancha(cancha, fecha, horario) if tipo == Reserva::RESERVA_CERRADA
-
-    cancha
   end
 
   # TODO: Extraer a servicio para reutilizar con reservas recurrentes también
