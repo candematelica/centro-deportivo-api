@@ -13,7 +13,6 @@ Característica: Notificaciones
     Entonces se notifica al usuario "agus" que se completó la reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
     Y se notifica al usuario "dani" que se completó la reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
 
-  @wip
   Escenario: US14.2 Notificar reserva abierta cancelada por ocupación de su turno de reserva cerrada
     Dado que el usuario "agus" creó una reserva abierta para "Tenis" el "03-11-2025" a las "15:00"
     Cuando el usuario "dani" hace una reserva para "Tenis" el "03-11-2025" a las "15:00"

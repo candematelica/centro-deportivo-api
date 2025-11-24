@@ -19,13 +19,13 @@ Entonces('se notifica al usuario {string} que se completó la reserva abierta pa
 
   notificacion = notificaciones.find do |n|
     # Validar tipo esperado
-    n.tipo == 'reserva_abierta_completada' &&
+    n[:tipo] == 'reserva_abierta_completada' &&
       # Validar reserva asociada
-      n.reserva.actividad.nombre == actividad_nombre &&
-      n.reserva.fecha == formatear_fecha_visible_a_iso(fecha) &&
-      n.reserva.horario == horario &&
+      n[:reserva][:actividad][:nombre] == actividad_nombre &&
+      n[:reserva][:fecha] == formatear_fecha_visible_a_iso(fecha) &&
+      n[:reserva][:horario] == horario &&
       # Validar destinatario solicitado
-      n.destinatarios.any? { |d| d.username == username }
+      n[:usuario][:username] == username
   end
 
   expect(notificacion).not to be_nil
@@ -38,14 +38,14 @@ Entonces('se notifica al usuario {string} que se canceló la reserva abierta par
 
   notificacion = notificaciones.find do |n|
     # Validar tipo esperado
-    n.tipo == 'reserva_abierta_cancelada' &&
+    n[:tipo] == 'reserva_abierta_cancelada' &&
       # Validar reserva asociada
-      n.reserva.actividad.nombre == actividad_nombre &&
-      n.reserva.fecha == formatear_fecha_visible_a_iso(fecha) &&
-      n.reserva.horario == horario &&
+      n[:reserva][:actividad][:nombre] == actividad_nombre &&
+      n[:reserva][:fecha] == formatear_fecha_visible_a_iso(fecha) &&
+      n[:reserva][:horario] == horario &&
       # Validar destinatario solicitado
-      n.destinatarios.any? { |d| d.username == username }
+      n[:usuario][:username] == username
   end
 
-  expect(notificacion).not to be_nil
+  expect(notificacion).not_to be_nil
 end
