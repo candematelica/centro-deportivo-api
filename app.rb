@@ -31,6 +31,7 @@ configure do # rubocop:disable Metrics/BlockLength
   set :raise_errors, false
   use LogMiddleware
   use AuthMiddleware if ENV['APP_MODE'] != 'test'
+  use RetryMiddleware
 
   # Setup proveedores
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
@@ -165,6 +166,10 @@ end
 
 get '/version' do
   logger.debug("version requested #{Thread.current[:cid]}")
+
+  # Query simple para confirmar conexión con BD
+  settings.repositorio_actividades.all
+
   json({ version: Version.current })
 end
 

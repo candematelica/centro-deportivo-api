@@ -1,3 +1,5 @@
+require 'sequel'
+
 class LogMiddleware
   def initialize(app)
     @app = app
@@ -50,5 +52,32 @@ class AuthMiddleware
     expected_token = ENV['AUTH_TOKEN']
 
     expected_token.nil? || expected_token.empty? || token != expected_token
+  end
+end
+
+class RetryMiddleware
+  ERRORES_REINTENTABLES = [Sequel::DatabaseDisconnectError].freeze
+  MAX_RETRIES = 2
+
+  def initialize(app)
+    @app = app
+  end
+
+  def call(env)
+    retries = 0
+
+    begin
+      @app.call(env)
+    rescue StandardError => e
+      if ERRORES_REINTENTABLES.include?(e.class) && retries < MAX_RETRIES
+        @app.logger.warn("[RetryMiddleware] Error detectado: #{e.class}. Reintentando #{retries + 1}/#{MAX_RETRIES}...")
+
+        retries += 1
+        sleep(0.5 * retries) # Backoff exponencial
+        retry
+      else
+        raise e
+      end
+    end
   end
 end
