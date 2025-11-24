@@ -118,6 +118,10 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_usuarios,
     settings.provider_fecha
   )
+
+  set :modificar_fin_penalizacion, ModificarFinPenalizacion.new(
+    settings.repositorio_usuarios
+  )
 end
 
 def habilitar_cors(response)
@@ -342,6 +346,23 @@ put '/reservas/:id/estado/cancelada' do
 
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json
+end
+
+put '/usuarios/:id_usuario/penalizacion' do
+  id_usuario = params['id_usuario'].to_i
+  begin
+    fecha_str = @params[:fin_penalizacion]
+    nueva_fecha = Date.strptime(fecha_str, '%d-%m-%Y')
+  rescue StandardError => e
+    logger.debug("Error al parsear la fecha: #{fecha_str} - #{e.message}")
+    status 400
+    return json({ error: 'El formato de la fecha debe ser dd-mm-aaaa.' })
+  end
+  logger.debug("PUT /usuarios/#{id_usuario}/reputacion: #{@params}")
+  usuario_actualizado = settings.modificar_fin_penalizacion.ejecutar(id_usuario, nueva_fecha)
+
+  status 200
+  UsuarioDto.from_usuario(usuario_actualizado).to_json
 end
 
 post '/reservas/:reserva_id/abiertas' do

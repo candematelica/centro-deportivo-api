@@ -52,4 +52,13 @@ describe Usuario do
       expect(usuario1.penalizado?).to be(false)
     end
   end
+
+  describe 'actulizar_fin_penalizacion' do
+    it 'actualiza la fecha de fin de penalizacion' do
+      usuario = described_class.new('acolman@fi.uba.ar', 'agustin', 'agustincolman', nil, 10, 4)
+      nueva_fecha = Date.new(2024, 12, 31)
+      usuario.actualizar_fin_penalizacion(nueva_fecha)
+      expect(usuario.fin_penalizacion).to eq(nueva_fecha)
+    end
+  end
 end

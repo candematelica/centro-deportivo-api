@@ -54,4 +54,8 @@ class Usuario
 
     @fin_penalizacion = fecha_actual + PENALIZACION_DURACION_DIAS if penalizado?
   end
+
+  def actualizar_fin_penalizacion(nueva_fecha)
+    @fin_penalizacion = nueva_fecha
+  end
 end

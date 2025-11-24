@@ -31,8 +31,8 @@ describe CancelarReservaRecurrente do
     allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
     allow(repositorio_usuarios).to receive(:save).with(usuario)
     expect(repositorio_reservas_recurrentes).to receive(:save).with(reserva_recurrente)
-    proveedor_fecha.today = Date.new(2025, 11, 22)
-    proveedor_fecha.now = Time.new(2025, 11, 22, 10, 1, 0)
+    proveedor_fecha.today = Date.new(2025, 11, 23)
+    proveedor_fecha.now = Time.new(2025, 11, 23, 10, 1, 0)
 
     caso_de_uso.ejecutar(1)
 

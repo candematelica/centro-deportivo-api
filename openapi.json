@@ -1046,6 +1046,65 @@
           }
         }
       }
+    },
+    "/usuarios/{id_usuario}/penalizacion": {
+      "put": {
+        "summary": "Modificar fin de penalización de un usuario",
+        "description": "Permite modificar la fecha de fin de penalización de un usuario. La fecha debe ser ingresada en formato dd-mm-aaaa.",
+        "parameters": [
+          {
+            "name": "id_usuario",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID del usuario",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestModificarFinPenalizacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Usuario actualizado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al modificar la penalización",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al modificar la penalización."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "usuarios"
+        ]
+      }
     }
   },
   "components": {
@@ -1332,6 +1391,19 @@
             "example": 1
           }
         }
+      },
+      "RequestModificarFinPenalizacion": {
+        "type": "object",
+        "properties": {
+          "fin_penalizacion": {
+            "type": "string",
+            "format": "date",
+            "example": "20-11-2025"
+          }
+        },
+        "required": [
+          "fin_penalizacion"
+        ]
       }
     },
     "requestBodies": {},
