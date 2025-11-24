@@ -30,5 +30,8 @@ RSpec.configure do |config|
 
     repositorio_participante_reserva = RepositorioParticipanteReserva.new(repositorio_usuarios, repositorio_reservas)
     repositorio_participante_reserva.delete_all
+
+    repositorio_notificaciones = RepositorioNotificaciones.new(repositorio_usuarios, repositorio_reservas)
+    repositorio_notificaciones.delete_all
   end
 end
