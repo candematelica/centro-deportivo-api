@@ -1,16 +1,15 @@
 class ReservaDto
-  attr_reader :id, :actividad_id, :fecha, :horario, :usuario_id, :cancha_id, :tipo, :actividad, :estado, :estado_actualizado_en, :participantes_inscriptos
+  attr_reader :id, :actividad, :fecha, :horario, :usuario_id, :cancha_id, :tipo, :estado, :estado_actualizado_en, :participantes_inscriptos
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(id, actividad_id, fecha, horario, usuario_id, cancha_id, tipo, actividad, estado, estado_actualizado_en, participantes_inscriptos = nil)
+  def initialize(id, actividad, fecha, horario, usuario_id, cancha_id, tipo, estado, estado_actualizado_en, participantes_inscriptos = nil)
     @id = id
-    @actividad_id = actividad_id
+    @actividad = actividad
     @fecha = fecha
     @horario = horario
     @usuario_id = usuario_id
     @cancha_id = cancha_id
     @tipo = tipo
-    @actividad = actividad
     @estado = estado
     @estado_actualizado_en = estado_actualizado_en
     @participantes_inscriptos = participantes_inscriptos
@@ -20,13 +19,12 @@ class ReservaDto
   def self.from_reserva(reserva, participantes_inscriptos = nil)
     new(
       reserva.id,
-      reserva.actividad_id,
+      ActividadDto.from_actividad(reserva.actividad).as_json,
       reserva.turno.fecha,
       reserva.turno.horario,
       reserva.usuario_id,
       reserva.cancha_id,
       reserva.tipo,
-      reserva.actividad ? ActividadDto.from_actividad(reserva.actividad).as_json : nil,
       reserva.estado,
       reserva.estado_actualizado_en,
       participantes_inscriptos
@@ -40,7 +38,6 @@ class ReservaDto
   def as_json(*_args)
     base = {
       id: @id,
-      actividad_id: @actividad_id,
       fecha: @fecha,
       horario: @horario,
       usuario_id: @usuario_id,
@@ -48,7 +45,9 @@ class ReservaDto
       tipo: @tipo,
       actividad: @actividad,
       estado: @estado,
-      estado_actualizado_en: @estado_actualizado_en
+      estado_actualizado_en: @estado_actualizado_en,
+      # TODO: Eliminarlo cuando ya no se use, a favor de actividad.id directamente
+      actividad_id: @actividad[:id]
     }
     base[:participantes_inscriptos] = @participantes_inscriptos if @participantes_inscriptos
     base

@@ -47,7 +47,7 @@ class CrearReserva
   end
 
   def crear_reserva(usuario, actividad, turno, tipo, cancha)
-    reserva = ReservaFactory.crear(tipo, actividad.id, turno, usuario.id, cancha.id)
+    reserva = ReservaFactory.crear(tipo, actividad, turno, usuario.id, cancha.id)
     @repositorio_reservas.save(reserva)
 
     actualizar_reservas_usuario(usuario)

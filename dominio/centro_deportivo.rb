@@ -100,17 +100,9 @@ class CentroDeportivo
 
   def obtener_reservas_de_usuario(usuario_id)
     reservas_usuario = @repositorio_reservas.find_by_usuario(usuario_id)
-    actividades_ids = reservas_usuario.map(&:actividad_id).uniq
-    actividades = actividades_ids.map { |id| @repositorio_actividades.find(id) }
-    reservas_usuario_actividades = []
-    reservas_usuario.each do |reserva|
-      actividad = actividades.find { |a| a.id == reserva.actividad_id }
-      reserva.actividad = actividad
-      reservas_usuario_actividades << reserva
-    end
 
-    actualizar_estado_asistencia_reservas(reservas_usuario_actividades)
-    reservas_usuario_actividades
+    actualizar_estado_asistencia_reservas(reservas_usuario)
+    reservas_usuario
   end
 
   def actualizar_reserva(reserva_id, nuevo_estado)
@@ -202,9 +194,8 @@ class CentroDeportivo
 
   def actualizar_estado_reserva(reserva_id)
     reserva = obtener_reserva(reserva_id)
-    actividad = obtener_actividad(reserva.actividad_id)
     cantidad_participantes = obtener_cantidad_de_participantes(reserva.id)
-    reserva.modificar_estado(Reserva::ESTADO_CONFIRMADA) if cantidad_participantes == actividad.participantes && reserva.estado == Reserva::ESTADO_INCOMPLETA
+    reserva.modificar_estado(Reserva::ESTADO_CONFIRMADA) if cantidad_participantes == reserva.actividad.participantes && reserva.estado == Reserva::ESTADO_INCOMPLETA
     @repositorio_reservas.save(reserva)
     reserva
   end

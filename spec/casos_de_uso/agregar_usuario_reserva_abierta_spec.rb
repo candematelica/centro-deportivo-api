@@ -22,9 +22,9 @@ describe AgregarUsuarioReservaAbierta do
   # rubocop:disable RSpec/ExampleLength
   # ruby
   it 'agrega un usuario a una reserva abierta' do
-    reserva_participada = instance_double('Reserva', id: 2, actividad_id: 10)
-    usuario = instance_double('Usuario', id: 2)
     actividad = instance_double('Actividad', id: 10, participantes: 2)
+    reserva_participada = instance_double('Reserva', id: 2, actividad:)
+    usuario = instance_double('Usuario', id: 2)
 
     allow(repositorio_reservas).to receive(:find).with(2).and_return(reserva_participada)
     allow(repositorio_usuarios).to receive(:find).with(2).and_return(usuario)

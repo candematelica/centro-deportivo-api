@@ -12,8 +12,7 @@ class AgregarUsuarioReservaAbierta
     @centro_deportivo.verificar_reputacion_usuario(usuario_id)
 
     participantes = @centro_deportivo.obtener_participantes_de_reserva(reserva_id)
-    actividad = @repositorio_actividades.find(reserva.actividad_id)
-    capacidad_maxima = actividad.participantes
+    capacidad_maxima = reserva.actividad.participantes
 
     # Validar que hay espacio (creador + participantes < capacidad)
     if participantes.size < capacidad_maxima
@@ -25,8 +24,6 @@ class AgregarUsuarioReservaAbierta
       @centro_deportivo.actualizar_estado_reserva(reserva.id)
     end
 
-    reserva_actualizada = @repositorio_reservas.find(reserva_id)
-    reserva_actualizada.actividad = actividad
-    reserva_actualizada
+    reserva
   end
 end

@@ -39,7 +39,7 @@ configure do # rubocop:disable Metrics/BlockLength
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
   set :repositorio_usuarios, RepositorioUsuarios.new
-  set :repositorio_reservas, RepositorioReservas.new
+  set :repositorio_reservas, RepositorioReservas.new(settings.repositorio_actividades)
   set :repositorio_participaciones, RepositorioParticipantesReserva.new(
     settings.repositorio_usuarios,
     settings.repositorio_reservas
@@ -49,7 +49,6 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades
   )
   set :repositorio_canchas, RepositorioCanchas.new
-  set :repositorio_reservas, RepositorioReservas.new
   set :repositorio_notificaciones, RepositorioNotificaciones.new(
     settings.repositorio_usuarios,
     settings.repositorio_reservas
@@ -178,7 +177,7 @@ post '/reset' do
   RepositorioActividades.new.delete_all
   RepositorioUsuarios.new.delete_all
   RepositorioCanchas.new.delete_all
-  RepositorioReservas.new.delete_all
+  settings.repositorio_reservas.delete_all
   settings.proveedor_pronostico_clima.pronostico = PronosticoClimaApto.new if ENV['APP_MODE'] == 'test'
   status 200
 end

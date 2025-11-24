@@ -22,7 +22,7 @@ RSpec.configure do |config|
     repositorio_canchas = RepositorioCanchas.new
     repositorio_canchas.delete_all
 
-    repositorio_reservas = RepositorioReservas.new
+    repositorio_reservas = RepositorioReservas.new(repositorio_actividades)
     repositorio_reservas.delete_all
 
     repositorio_reservas_recurrentes = RepositorioReservasRecurrentes.new(repositorio_usuarios, repositorio_actividades)

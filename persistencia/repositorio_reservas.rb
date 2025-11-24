@@ -6,6 +6,11 @@ class RepositorioReservas < AbstractRepository
   self.table_name = :reservas
   self.model_class = 'Reserva'
 
+  def initialize(repositorio_actividades)
+    super()
+    @repositorio_actividades = repositorio_actividades
+  end
+
   def find_by_fecha_horario_cancha_ids(cancha_ids, fecha, horario)
     found_records = dataset.where(cancha_id: cancha_ids, fecha:, horario:).all
     load_collection(found_records)
@@ -42,10 +47,12 @@ class RepositorioReservas < AbstractRepository
   # Se hace en este mismo lugar para mejorar el entendimiento evitando métodos adicionales.
   # rubocop:disable Metrics/AbcSize
   def load_object(row)
+    actividad = @repositorio_actividades.find(row[:actividad_id])
+
     turno = Turno.new(row[:horario], row[:fecha])
     reserva = ReservaFactory.crear(
       row[:tipo_reserva],
-      row[:actividad_id],
+      actividad,
       turno,
       row[:usuario_id],
       row[:cancha_id]
@@ -64,7 +71,7 @@ class RepositorioReservas < AbstractRepository
 
   def changeset(reserva)
     {
-      actividad_id: reserva.actividad_id,
+      actividad_id: reserva.actividad.id,
       fecha: reserva.turno.fecha,
       horario: reserva.turno.horario,
       usuario_id: reserva.usuario_id,

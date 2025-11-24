@@ -7,10 +7,10 @@ class Reserva
   ESTADO_AUSENTE = 'ausente'.freeze
   ESTADO_INCOMPLETA = 'incompleta'.freeze
 
-  attr_accessor :actividad_id, :turno, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :actividad, :estado_actualizado_en, :estado
+  attr_accessor :actividad, :turno, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :estado_actualizado_en, :estado
 
-  def initialize(actividad_id, turno, usuario_id, cancha_id)
-    @actividad_id = actividad_id
+  def initialize(actividad, turno, usuario_id, cancha_id)
+    @actividad = actividad
     @turno = turno
     @usuario_id = usuario_id
     @cancha_id = cancha_id
@@ -38,8 +38,8 @@ end
 class ReservaAbierta < Reserva
   TIPO = 'abierta'.freeze
 
-  def initialize(actividad_id, turno, usuario_id, cancha_id)
-    super(actividad_id, turno, usuario_id, cancha_id)
+  def initialize(actividad, turno, usuario_id, cancha_id)
+    super(actividad, turno, usuario_id, cancha_id)
     @estado = ESTADO_INCOMPLETA
   end
 

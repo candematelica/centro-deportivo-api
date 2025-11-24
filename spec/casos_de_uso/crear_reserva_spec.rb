@@ -47,7 +47,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_reservas).to receive(:save)
       allow(repositorio_participantes_reserva).to receive(:save)
       reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO)
-      expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: ReservaCerrada::TIPO)
+      expect(reserva).to have_attributes(actividad:, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: ReservaCerrada::TIPO)
     end
 
     it 'devuelve un error si la actividad no existe' do
@@ -95,7 +95,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_participantes_reserva).to receive(:save)
 
       reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaAbierta::TIPO)
-      expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: ReservaAbierta::TIPO)
+      expect(reserva).to have_attributes(actividad:, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: ReservaAbierta::TIPO)
     end
 
     it 'no se reserva por condición climática adversa' do
