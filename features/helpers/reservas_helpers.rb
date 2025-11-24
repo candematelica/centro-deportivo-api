@@ -16,3 +16,24 @@ def crear_reserva_para_usuario(usuario_id, nombre_actividad, fecha, horario)
     tipo_reserva: 'cerrada'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
+
+def buscar_reserva(tipo, actividad_id, fecha, horario) # rubocop:disable Metrics/AbcSize Razón: test helper que busca reducir duplicación
+  get '/reservas'
+  expect(last_response.status).to eq(200)
+  reservas = JSON.parse(last_response.body, symbolize_names: true)
+
+  reservas.find do |reserva|
+    reserva[:tipo_reserva] == tipo &&
+      reserva[:actividad][:id] == actividad_id &&
+      reserva[:fecha] == formatear_fecha_visible_a_iso(fecha) &&
+      reserva[:horario] == horario
+  end
+end
+
+def unirse_a_reserva_abierta(usuario_id, actividad_id, fecha, horario)
+  reserva = buscar_reserva('abierta', actividad_id, fecha, horario)
+
+  post "/reservas/#{reserva[:id]}/abiertas", {
+    usuario_id:
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+end
