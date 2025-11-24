@@ -74,7 +74,7 @@ describe ServicioBuscadorCanchasDisponibles do
         servicio.obtener_cancha_a_asignar(
           actividad,
           Turno.new('10:00', Date.new(2025, 11, 17)),
-          Reserva::RESERVA_ABIERTA
+          ReservaAbierta::TIPO
         )
       end.to raise_error(HorarioNoDisponibleError)
     end
@@ -85,7 +85,7 @@ describe ServicioBuscadorCanchasDisponibles do
       cancha_asignada = servicio.obtener_cancha_a_asignar(
         actividad,
         Turno.new('10:00', Date.new(2025, 11, 17)),
-        Reserva::RESERVA_ABIERTA
+        ReservaAbierta::TIPO
       )
 
       expect(cancha_asignada).to eq(canchas[0])
@@ -98,7 +98,7 @@ describe ServicioBuscadorCanchasDisponibles do
       expect(servicio.obtener_cancha_a_asignar(
                actividad,
                Turno.new('10:00', Date.new(2025, 11, 17)),
-               Reserva::RESERVA_ABIERTA
+               ReservaAbierta::TIPO
              )).to eq(canchas[1])
     end
 
@@ -111,7 +111,7 @@ describe ServicioBuscadorCanchasDisponibles do
       expect(servicio.obtener_cancha_a_asignar(
                actividad,
                Turno.new('10:00', Date.new(2025, 11, 17)),
-               Reserva::RESERVA_CERRADA
+               ReservaCerrada::TIPO
              )).to eq(canchas[1])
     end
   end

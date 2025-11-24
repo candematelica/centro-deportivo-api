@@ -12,7 +12,7 @@ describe RepositorioParticipantesReserva, integration: true do
   let(:repositorio) { described_class.new(repositorio_usuarios, repositorio_reservas) }
 
   it 'deberia guardar y asignar id si el participante de la reserva es nuevo' do
-    reserva = ReservaFactory.crear(Reserva::RESERVA_ABIERTA, 1, Turno.new('10:00', Date.today), 1, 1)
+    reserva = ReservaFactory.crear(ReservaAbierta::TIPO, 1, Turno.new('10:00', Date.today), 1, 1)
     repositorio_reservas.save(reserva)
     participante = Usuario.new('testuser@example.com', 'Test User', 'testuser')
     repositorio_usuarios.save(participante)
@@ -22,7 +22,7 @@ describe RepositorioParticipantesReserva, integration: true do
   end
 
   it 'find_by_reserva deberia recuperar los participantes de una reserva' do
-    reserva = ReservaFactory.crear(Reserva::RESERVA_ABIERTA, 1, Turno.new('11:00', Date.today), 1, 1)
+    reserva = ReservaFactory.crear(ReservaAbierta::TIPO, 1, Turno.new('11:00', Date.today), 1, 1)
     repositorio_reservas.save(reserva)
     [['user1@example.com', 'User One', 'user1'], ['user2@example.com', 'User Two', 'user2']].each do |email, nombre, username|
       usuario = Usuario.new(email, nombre, username)
@@ -33,7 +33,7 @@ describe RepositorioParticipantesReserva, integration: true do
   end
 
   it 'find_by_usuario deberia recuperar las reservas de un participante' do
-    reserva = ReservaFactory.crear(Reserva::RESERVA_ABIERTA, 1, Turno.new('11:00', Date.today), 2, 1)
+    reserva = ReservaFactory.crear(ReservaAbierta::TIPO, 1, Turno.new('11:00', Date.today), 2, 1)
     repositorio_reservas.save(reserva)
     usuario = Usuario.new('user1@example.com', 'User One', 'user1')
     repositorio_usuarios.save(usuario)

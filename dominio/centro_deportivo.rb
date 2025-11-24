@@ -160,7 +160,7 @@ class CentroDeportivo
     actividad = @repositorio_actividades.find(actividad_id)
     reservas = []
     reservas_abiertas.each do |reserva|
-      if reserva.tipo == Reserva::RESERVA_ABIERTA && reserva.estado == Reserva::ESTADO_INCOMPLETA
+      if reserva.tipo == ReservaAbierta::TIPO && reserva.estado == Reserva::ESTADO_INCOMPLETA
         reserva.actividad = actividad
         reservas << reserva
       end

@@ -5,7 +5,7 @@ require_relative '../../dominio/turno'
 describe ReservaFactory do
   it 'crea una reserva abierta correctamente' do
     turno = Turno.new('2024-07-01', '10:00-11:00')
-    reserva = described_class.crear(Reserva::RESERVA_ABIERTA, 1, turno, 42, 1)
+    reserva = described_class.crear(ReservaAbierta::TIPO, 1, turno, 42, 1)
 
     expect(reserva).to be_a(ReservaAbierta)
     expect(reserva).to have_attributes(actividad_id: 1, turno:, usuario_id: 42, cancha_id: 1)
@@ -14,7 +14,7 @@ describe ReservaFactory do
 
   it 'crea una reserva cerrada correctamente' do
     turno = Turno.new('2024-07-02', '12:00-13:00')
-    reserva = described_class.crear(Reserva::RESERVA_CERRADA, 2, turno, 43, 2)
+    reserva = described_class.crear(ReservaCerrada::TIPO, 2, turno, 43, 2)
 
     expect(reserva).to be_a(ReservaCerrada)
     expect(reserva).to have_attributes(actividad_id: 2, turno:, usuario_id: 43, cancha_id: 2)

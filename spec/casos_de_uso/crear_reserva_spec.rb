@@ -30,7 +30,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(anything)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
-      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_CERRADA) }.to raise_error(UsuarioPenalizadoError)
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(UsuarioPenalizadoError)
     end
 
     it 'realiza una reserva cerrada correctamente' do # rubocop:disable RSpec/ExampleLength
@@ -38,7 +38,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
 
       allow(servicio_buscador_canchas_disponibles).to receive(:obtener_cancha_a_asignar).with(
-        actividad, Turno.new('10:00', Date.new(2025, 1, 9)), Reserva::RESERVA_CERRADA
+        actividad, Turno.new('10:00', Date.new(2025, 1, 9)), ReservaCerrada::TIPO
       ).and_return(Cancha.new(1, 1))
 
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1))
@@ -46,8 +46,8 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_reservas).to receive(:find).with(1)
       allow(repositorio_reservas).to receive(:save)
       allow(repositorio_participantes_reserva).to receive(:save)
-      reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_CERRADA)
-      expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_CERRADA)
+      reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO)
+      expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: ReservaCerrada::TIPO)
     end
 
     it 'devuelve un error si la actividad no existe' do
@@ -60,32 +60,32 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(anything)
       allow(usuario).to receive(:penalizado?).and_return(false)
       allow(repositorio_usuarios).to receive(:save).with(anything)
-      expect { casos_de_uso.ejecutar(1, id_actividad, fecha, horario, Reserva::RESERVA_CERRADA) }.to raise_error(ActividadNoEncontradaError)
+      expect { casos_de_uso.ejecutar(1, id_actividad, fecha, horario, ReservaCerrada::TIPO) }.to raise_error(ActividadNoEncontradaError)
     end
 
     it 'devuelve un error si el horario no está disponible' do
       allow(servicio_buscador_canchas_disponibles).to receive(:obtener_cancha_a_asignar).with(
-        anything, Turno.new('10:00', Date.new(2025, 1, 9)), Reserva::RESERVA_CERRADA
+        anything, Turno.new('10:00', Date.new(2025, 1, 9)), ReservaCerrada::TIPO
       ).and_raise(HorarioNoDisponibleError)
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1))
       allow(repositorio_usuarios).to receive(:find).with(2).and_return(Usuario.new('juan@gmail.com', 'Juan', 'juan123', 2))
       allow(repositorio_usuarios).to receive(:save).with(anything)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
-      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(HorarioNoDisponibleError)
     end
 
     it 'devuelve un error si el horario no es válido' do
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(Usuario.new('agustin', 'Agustin', 'agustin123', 1))
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
-      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '07:00', Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
-      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:30', Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
-      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '23:00', Reserva::RESERVA_CERRADA) }.to raise_error(HorarioNoDisponibleError)
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '07:00', ReservaCerrada::TIPO) }.to raise_error(HorarioNoDisponibleError)
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:30', ReservaCerrada::TIPO) }.to raise_error(HorarioNoDisponibleError)
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '23:00', ReservaCerrada::TIPO) }.to raise_error(HorarioNoDisponibleError)
     end
 
     it 'realiza una reserva abierta correctamente' do # rubocop:disable RSpec/ExampleLength
       actividad = Actividad.new('Tenis', 2, 1000.0, 1)
       allow(servicio_buscador_canchas_disponibles).to receive(:obtener_cancha_a_asignar).with(
-        actividad, Turno.new('10:00', Date.new(2025, 1, 9)), Reserva::RESERVA_ABIERTA
+        actividad, Turno.new('10:00', Date.new(2025, 1, 9)), ReservaAbierta::TIPO
       ).and_return(Cancha.new(1, 1))
       usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123', 1)
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
@@ -94,8 +94,8 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_reservas).to receive(:save)
       allow(repositorio_participantes_reserva).to receive(:save)
 
-      reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_ABIERTA)
-      expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: Reserva::RESERVA_ABIERTA)
+      reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaAbierta::TIPO)
+      expect(reserva).to have_attributes(actividad_id: 1, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: ReservaAbierta::TIPO)
     end
 
     it 'no se reserva por condición climática adversa' do
@@ -104,7 +104,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_usuarios).to receive(:save).with(anything)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       proveedor_clima.pronostico = PronosticoClimaNoApto.new
-      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', Reserva::RESERVA_CERRADA) }.to raise_error(CondicionClimaticaNoAptaParaReservaError)
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(CondicionClimaticaNoAptaParaReservaError)
     end
   end
 end

@@ -303,7 +303,7 @@ get '/usuarios/:id_usuario/reservas' do
   reservas = settings.obtener_reservas_usuario.ejecutar(id_usuario)
   respuesta = []
   reservas.map do |r|
-    participantes_inscriptos = r.tipo == Reserva::RESERVA_ABIERTA ? centro_deportivo.obtener_participantes_de_reserva(r.id).size : nil
+    participantes_inscriptos = r.tipo == ReservaAbierta::TIPO ? centro_deportivo.obtener_participantes_de_reserva(r.id).size : nil
     respuesta << ReservaDto.from_reserva(r, participantes_inscriptos).as_json
   end
   status 200

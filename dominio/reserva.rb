@@ -5,8 +5,6 @@ class Reserva
   ESTADO_CONFIRMADA = 'confirmada'.freeze
   ESTADO_CANCELADA = 'cancelada'.freeze
   ESTADO_AUSENTE = 'ausente'.freeze
-  RESERVA_ABIERTA = 'abierta'.freeze
-  RESERVA_CERRADA = 'cerrada'.freeze
   ESTADO_INCOMPLETA = 'incompleta'.freeze
 
   attr_accessor :actividad_id, :turno, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :actividad, :estado_actualizado_en, :estado
@@ -38,18 +36,22 @@ class Reserva
 end
 
 class ReservaAbierta < Reserva
+  TIPO = 'abierta'.freeze
+
   def initialize(actividad_id, turno, usuario_id, cancha_id)
     super(actividad_id, turno, usuario_id, cancha_id)
     @estado = ESTADO_INCOMPLETA
   end
 
   def tipo
-    RESERVA_ABIERTA
+    TIPO
   end
 end
 
 class ReservaCerrada < Reserva
+  TIPO = 'cerrada'.freeze
+
   def tipo
-    RESERVA_CERRADA
+    TIPO
   end
 end

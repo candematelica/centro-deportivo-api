@@ -19,7 +19,7 @@ class ServicioBuscadorCanchasDisponibles
     # En caso de que no se consiguiera una vacía, busca una incompleta
     if cancha.nil?
       cancha = resultados.buscar_incompletas(turno.horario).first
-      debe_cancelar_incompletas = (tipo == Reserva::RESERVA_CERRADA)
+      debe_cancelar_incompletas = (tipo == ReservaCerrada::TIPO)
     end
 
     raise HorarioNoDisponibleError if cancha.nil?

@@ -47,8 +47,8 @@ describe RepositorioReservas, integration: true do
 
   describe 'find_by_usuario' do
     it 'deberia recuperar las reservas por usuario_id' do
-      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 1, Turno.new('15:00', Date.new(2025, 11, 12)), 1, 1))
-      repositorio.save(ReservaFactory.crear(Reserva::RESERVA_CERRADA, 2, Turno.new('16:00', Date.new(2025, 11, 12)), 1, 2))
+      repositorio.save(ReservaFactory.crear(ReservaCerrada::TIPO, 1, Turno.new('15:00', Date.new(2025, 11, 12)), 1, 1))
+      repositorio.save(ReservaFactory.crear(ReservaCerrada::TIPO, 2, Turno.new('16:00', Date.new(2025, 11, 12)), 1, 2))
 
       reservas_encontradas = repositorio.find_by_usuario(1)
 
