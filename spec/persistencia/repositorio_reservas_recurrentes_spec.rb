@@ -23,7 +23,7 @@ describe RepositorioReservasRecurrentes, integration: true do
     reserva_recurrente = ReservaRecurrente.new(
       usuario:,
       actividad:,
-      dia_semana: ReservaRecurrente::DIA_LUNES,
+      dia_semana: DiaSemana::LUNES,
       horario: '18:00',
       cancha_id: 1
     )
@@ -36,14 +36,14 @@ describe RepositorioReservasRecurrentes, integration: true do
       repositorio.save(ReservaRecurrente.new(
                          usuario:,
                          actividad:,
-                         dia_semana: ReservaRecurrente::DIA_LUNES,
+                         dia_semana: DiaSemana::LUNES,
                          horario: '15:00',
                          cancha_id: 1
                        ))
       repositorio.save(ReservaRecurrente.new(
                          usuario:,
                          actividad:,
-                         dia_semana: ReservaRecurrente::DIA_MARTES,
+                         dia_semana: DiaSemana::MARTES,
                          horario: '16:00',
                          cancha_id: 2
                        ))
@@ -52,8 +52,8 @@ describe RepositorioReservasRecurrentes, integration: true do
 
       expect(reservas_encontradas.size).to eq(2)
       expect(reservas_encontradas).to include(
-        have_attributes(dia_semana: ReservaRecurrente::DIA_LUNES, horario: '15:00'),
-        have_attributes(dia_semana: ReservaRecurrente::DIA_MARTES, horario: '16:00')
+        have_attributes(dia_semana: DiaSemana::LUNES, horario: '15:00'),
+        have_attributes(dia_semana: DiaSemana::MARTES, horario: '16:00')
       )
     end
   end
@@ -67,14 +67,14 @@ describe RepositorioReservasRecurrentes, integration: true do
       repositorio.save(ReservaRecurrente.new(
                          usuario:,
                          actividad:,
-                         dia_semana: ReservaRecurrente::DIA_LUNES,
+                         dia_semana: DiaSemana::LUNES,
                          horario: '15:00',
                          cancha_id: 1
                        ))
       repositorio.save(ReservaRecurrente.new(
                          usuario:,
                          actividad:,
-                         dia_semana: ReservaRecurrente::DIA_LUNES,
+                         dia_semana: DiaSemana::LUNES,
                          horario: '16:00',
                          cancha_id: 2
                        ))
@@ -82,24 +82,24 @@ describe RepositorioReservasRecurrentes, integration: true do
       repositorio.save(ReservaRecurrente.new(
                          usuario:,
                          actividad:,
-                         dia_semana: ReservaRecurrente::DIA_MARTES,
+                         dia_semana: DiaSemana::MARTES,
                          horario: '17:00',
                          cancha_id: 1
                        ))
       repositorio.save(ReservaRecurrente.new(
                          usuario:,
                          actividad:,
-                         dia_semana: ReservaRecurrente::DIA_LUNES,
+                         dia_semana: DiaSemana::LUNES,
                          horario: '18:00',
                          cancha_id: 3
                        ))
 
-      reservas_encontradas = repositorio.find_by_dia_semana_y_canchas(ReservaRecurrente::DIA_LUNES, [cancha1, cancha2])
+      reservas_encontradas = repositorio.find_by_dia_semana_y_canchas(DiaSemana::LUNES, [cancha1, cancha2])
 
       expect(reservas_encontradas.size).to eq(2)
       expect(reservas_encontradas).to include(
-        have_attributes(dia_semana: ReservaRecurrente::DIA_LUNES, horario: '15:00', cancha_id: 1),
-        have_attributes(dia_semana: ReservaRecurrente::DIA_LUNES, horario: '16:00', cancha_id: 2)
+        have_attributes(dia_semana: DiaSemana::LUNES, horario: '15:00', cancha_id: 1),
+        have_attributes(dia_semana: DiaSemana::LUNES, horario: '16:00', cancha_id: 2)
       )
     end
 
@@ -107,12 +107,12 @@ describe RepositorioReservasRecurrentes, integration: true do
       repositorio.save(ReservaRecurrente.new(
                          usuario:,
                          actividad:,
-                         dia_semana: ReservaRecurrente::DIA_MARTES,
+                         dia_semana: DiaSemana::MARTES,
                          horario: '15:00',
                          cancha_id: 1
                        ))
 
-      reservas_encontradas = repositorio.find_by_dia_semana_y_canchas(ReservaRecurrente::DIA_LUNES, [instance_double('Cancha', id: 1), instance_double('Cancha', id: 2)])
+      reservas_encontradas = repositorio.find_by_dia_semana_y_canchas(DiaSemana::LUNES, [instance_double('Cancha', id: 1), instance_double('Cancha', id: 2)])
 
       expect(reservas_encontradas).to be_empty
     end
