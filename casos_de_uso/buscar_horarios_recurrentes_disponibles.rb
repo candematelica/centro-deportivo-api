@@ -3,28 +3,18 @@ class BuscarHorariosRecurrentesDisponibles
   HORA_APERTURA = 8
   HORA_CIERRE = 22
 
-  def initialize(proveedor_fecha, repositorio_canchas, repositorio_actividades, repositorio_reservas_recurrentes, repositorio_reservas)
-    @repositorio_canchas = repositorio_canchas
+  def initialize(repositorio_actividades, servicio_buscador_canchas_disponibles)
     @repositorio_actividades = repositorio_actividades
-    @proveedor_fecha = proveedor_fecha
-    @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
-    @repositorio_reservas = repositorio_reservas
+    @servicio_buscador_canchas_disponibles = servicio_buscador_canchas_disponibles
   end
 
   def ejecutar(actividad_id, dia_semana)
     actividad = @repositorio_actividades.find(actividad_id)
-    buscador_canchas = BuscadorCanchasRecurrentesDisponibles.new(
-      @repositorio_canchas,
-      @repositorio_reservas,
-      @repositorio_reservas_recurrentes,
-      dia_semana,
-      actividad
-    )
 
     horarios_disponibles = []
 
     generar_horarios_habilitados.each do |horario|
-      next if buscador_canchas.buscar_vacias(horario).empty? && buscador_canchas.buscar_incompletas(horario).empty?
+      next if @servicio_buscador_canchas_disponibles.obtener_canchas_recurrentes_disponibles(actividad, TurnoRecurrente.new(horario, dia_semana)).empty?
 
       horarios_disponibles << horario
     end
@@ -35,6 +25,8 @@ class BuscarHorariosRecurrentesDisponibles
   private
 
   # TODO: Extraer a configuración modelada, quizás un método Configuracion.obtener_horarios_habilitados
+  # Además, modelar como clase Horario (o modelar hora+minuto en Turno/TurnoRecurrente), ya que no es
+  # apropiado modelar como string y formatear adentro de la lógica de negocio.
   def generar_horarios_habilitados
     horarios = []
 
