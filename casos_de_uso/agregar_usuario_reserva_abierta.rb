@@ -17,7 +17,7 @@ class AgregarUsuarioReservaAbierta
     if participantes.size < capacidad_maxima
       participante_reserva = ParticipanteReserva.new(nil, reserva:, participante: usuario)
       @repositorio_participantes.save(participante_reserva)
-
+      reserva.agregar_participante(usuario.id)
       confirmar_reserva_abierta(reserva) if (participantes.size + 1) == capacidad_maxima
     end
 

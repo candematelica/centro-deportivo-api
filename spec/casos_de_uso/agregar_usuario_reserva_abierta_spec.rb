@@ -28,6 +28,7 @@ describe AgregarUsuarioReservaAbierta do
     allow(repositorios[:reservas]).to receive(:find).with(10).and_return(reserva)
     allow(repositorios[:usuarios]).to receive(:find).with(2).and_return(usuario)
     allow(repositorios[:participantes]).to receive(:find_by_reserva).with(10).and_return([])
+    allow(reserva).to receive(:agregar_participante)
   end
 
   describe 'ejecutar' do

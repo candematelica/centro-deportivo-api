@@ -21,9 +21,8 @@ describe Reserva do
     it 'se solapan dos reservas con mismo turno' do
       turno = Turno.new('10:00', '11:00')
       reserva1 = described_class.new(actividad, turno, 1, 1)
-      reserva2 = described_class.new(actividad, turno, 1, 2)
 
-      expect(reserva1.se_solapa_con?(reserva2)).to be true
+      expect(reserva1.se_solapa_con?(1, turno)).to be true
     end
   end
 end
