@@ -11,9 +11,12 @@ Dado('que existe un usuario registrado {string}') do |nombre_usuario|
 end
 
 Dado('hoy es {string} y son las {string}') do |dia, hora|
-  parsed_date = Date.strptime(dia, '%d-%m-%Y')
-  app.settings.provider_fecha.today = parsed_date
-  app.settings.provider_fecha.now = Time.parse("#{dia} #{hora}")
+  response = Faraday.post('/test/proveedores/fecha', {
+    fecha_actual: formatear_fecha_visible_a_iso(dia),
+    hora_actual: hora
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' })
+
+  expect(response.status).to eq(200)
 end
 
 Dado('que existe la actividad {string} con {int} canchas') do |nombre_actividad, cantidad_canchas|

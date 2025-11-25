@@ -19,23 +19,6 @@ Dir[File.join(__dir__, 'servicios', '*.rb')].each { |file| require file }
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
 
-# Clase utilitaria para switchear entre proveedores en tests,
-# y que los servicios siempre referencien al proveedor actual
-# mediante este proxy.
-class ProveedorPronosticoClimaProxy
-  def initialize(proveedor_proc)
-    @proveedor_proc = proveedor_proc
-  end
-
-  def method_missing(method, *args, &block)
-    @proveedor_proc.call.send(method, *args, &block)
-  end
-
-  def respond_to_missing?(method, include_private = false)
-    @proveedor_proc.call.respond_to?(method, include_private) || super
-  end
-end
-
 configure do # rubocop:disable Metrics/BlockLength
   customer_logger = Configuration.logger
   DB = Configuration.db # rubocop:disable  Lint/ConstantDefinitionInBlock
@@ -50,10 +33,11 @@ configure do # rubocop:disable Metrics/BlockLength
   use AuthMiddleware if ENV['APP_MODE'] != 'test'
   use RetryMiddleware
 
-  # Setup proveedores
-  set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
+  # Setup proveedores + proxies
+  set :proveedor_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
+  set :proveedor_fecha_proxy, ProveedorProxy.new(-> { settings.proveedor_fecha })
   set :proveedor_pronostico_clima, ENV['APP_MODE'] == 'test' ? ProveedorPronosticoClimaTest.new : ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'], settings.logger)
-  set :proveedor_pronostico_clima_proxy, ProveedorPronosticoClimaProxy.new(-> { settings.proveedor_pronostico_clima })
+  set :proveedor_pronostico_clima_proxy, ProveedorProxy.new(-> { settings.proveedor_pronostico_clima })
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
@@ -97,13 +81,13 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_usuarios,
     settings.repositorio_actividades,
     settings.repositorio_canchas,
-    settings.provider_fecha,
+    settings.proveedor_fecha_proxy,
     settings.repositorio_reservas,
     settings.repositorio_participaciones,
     settings.repositorio_reservas_recurrentes
   )
   set :crear_reserva, CrearReserva.new(
-    settings.provider_fecha,
+    settings.proveedor_fecha_proxy,
     settings.repositorio_reservas,
     settings.repositorio_usuarios,
     settings.repositorio_actividades,
@@ -112,14 +96,14 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.servicio_buscador_canchas_disponibles
   )
   set :crear_reserva_recurrente,
-      CrearReservaRecurrente.new(settings.provider_fecha,
+      CrearReservaRecurrente.new(settings.proveedor_fecha_proxy,
                                  settings.repositorio_reservas_recurrentes,
                                  settings.repositorio_actividades,
                                  settings.repositorio_usuarios,
                                  settings.servicio_buscador_canchas_disponibles,
                                  settings.servicio_validador_disponibilidad_usuario)
   set :obtener_reservas_recurrentes_de_usuario, ObtenerReservasRecurrentesDeUsuario.new(
-    settings.provider_fecha,
+    settings.proveedor_fecha_proxy,
     settings.repositorio_reservas_recurrentes
   )
   set :buscar_horarios_recurrentes_disponibles, BuscarHorariosRecurrentesDisponibles.new(
@@ -143,12 +127,12 @@ configure do # rubocop:disable Metrics/BlockLength
   set :cancelar_reserva_recurrente, CancelarReservaRecurrente.new(
     settings.repositorio_reservas_recurrentes,
     settings.repositorio_usuarios,
-    settings.provider_fecha
+    settings.proveedor_fecha_proxy
   )
   set :cancelar_reserva_cerrada, CancelarReservaCerrada.new(
     settings.repositorio_reservas,
     settings.repositorio_usuarios,
-    settings.provider_fecha
+    settings.proveedor_fecha_proxy
   )
   set :modificar_fin_penalizacion, ModificarFinPenalizacion.new(
     settings.repositorio_usuarios
@@ -411,32 +395,6 @@ post '/reservas/:reserva_id/abiertas' do
   ReservaDto.from_reserva(reserva_actualizada).to_json
 end
 
-get '/test/proveedores/pronostico-clima' do
-  if settings.proveedor_pronostico_clima.is_a?(ProveedorPronosticoClimaTest)
-    json({ estado: 'mocked', pronosticos: settings.proveedor_pronostico_clima.pronosticos.map do |turno, pronostico|
-                                            { fecha: turno.fecha, horario: turno.horario, apto: pronostico.is_a?(PronosticoClimaApto) }
-                                          end })
-  else
-    json({ estado: 'real' })
-  end
-end
-
-post '/test/proveedores/pronostico-clima' do
-  settings.proveedor_pronostico_clima = ProveedorPronosticoClimaTest.new unless settings.proveedor_pronostico_clima.is_a?(ProveedorPronosticoClimaTest)
-
-  settings.proveedor_pronostico_clima.agregar_pronostico(
-    Turno.new(@params[:horario], Date.parse(@params[:fecha])),
-    @params[:apto] ? PronosticoClimaApto.new : PronosticoClimaNoApto.new
-  )
-
-  status 201
-  json({ pronosticos: settings.proveedor_pronostico_clima.pronosticos.map { |turno, pronostico| { fecha: turno.fecha, horario: turno.horario, apto: pronostico.is_a?(PronosticoClimaApto) } } })
-end
-
-delete '/test/proveedores/pronostico-clima' do
-  settings.proveedor_pronostico_clima = ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'], settings.logger)
-end
-
 def obtener_mensaje_segun_excepcion(error)
   {
     ActividadNoEncontradaError => 'No se encontró la actividad especificada.',
@@ -471,3 +429,4 @@ register ReservasRecurrentesRoutes
 register ActividadesRoutes
 register NotificacionesRoutes
 register UsuariosRoutes
+register TestRoutes

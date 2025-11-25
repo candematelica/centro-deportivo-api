@@ -15,8 +15,8 @@ Dado('el usuario {string} con reputacion {float} a causa de {int} asistencias y 
     horario = format('%02d:00', 10 + asistencias + i)
     crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario)
 
-    app.settings.provider_fecha.today = Date.new(2025, 11, 0o5)
-    app.settings.provider_fecha.now = Time.parse(horario)
+    app.settings.proveedor_fecha.today = Date.new(2025, 11, 0o5)
+    app.settings.proveedor_fecha.now = Time.parse(horario)
     put "/reservas/#{@reserva[:id]}/estado/ausente"
     expect(last_response.status).to eq(200)
   end
@@ -35,8 +35,8 @@ Dado('ha realizado una reserva cerrada para {string} para el día {string} a las
 end
 
 Cuando('el usuario cancela su reserva el día {string} a las {string}') do |fecha_cancelacion, horario_cancelacion|
-  app.settings.provider_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
-  app.settings.provider_fecha.now = Time.parse(horario_cancelacion)
+  app.settings.proveedor_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
+  app.settings.proveedor_fecha.now = Time.parse(horario_cancelacion)
   put "/reservas/#{@reserva[:id]}/estado/cancelada"
   expect(last_response.status).to eq(200)
 end
@@ -68,8 +68,8 @@ Dado('que el usuario {string} ha realizado una reserva cerrada para {string} par
 end
 
 Cuando('el día {string}  a las {string} cancela su turno exitosamente') do |fecha_cancelacion, horario_cancelacion|
-  app.settings.provider_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
-  app.settings.provider_fecha.now = Time.parse(horario_cancelacion)
+  app.settings.proveedor_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
+  app.settings.proveedor_fecha.now = Time.parse(horario_cancelacion)
   put "/reservas/#{@reserva_id}/estado/cancelada"
   expect(last_response.status).to eq(200)
 end
@@ -100,8 +100,8 @@ Y('su próxima fecha es {string}') do |proxima_fecha|
 end
 
 Cuando('el usuario cancela su reserva recurrente el día {string} a las {string}') do |fecha_cancelacion, horario_cancelacion|
-  app.settings.provider_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
-  app.settings.provider_fecha.now = Time.parse(horario_cancelacion)
+  app.settings.proveedor_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
+  app.settings.proveedor_fecha.now = Time.parse(horario_cancelacion)
   put "/reservas-recurrentes/#{@reserva_recurrente[:id]}/estado/cancelada"
   expect(last_response.status).to eq(200)
 end

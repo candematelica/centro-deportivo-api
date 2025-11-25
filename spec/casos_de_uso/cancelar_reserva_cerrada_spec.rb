@@ -3,7 +3,7 @@ require_relative '../../dominio/reserva_factory'
 require_relative '../../dominio/reserva'
 require_relative '../../dominio/turno'
 require_relative '../../dominio/usuario'
-require_relative '../../proveedor/proveedor_fecha'
+require_relative '../../proveedor/proveedor_fecha_test'
 
 describe CancelarReservaCerrada do
   let(:repositorios) do

@@ -56,5 +56,5 @@ Dado('que realicé una reserva para la actividad {string} el {string} a las {str
   crear_usuario_con_reserva_para(nombre_actividad, fecha, horario)
 
   fecha = Date.strptime(fecha, '%d-%m-%Y')
-  app.settings.provider_fecha.today = fecha + 2
+  app.settings.proveedor_fecha.today = fecha + 2
 end

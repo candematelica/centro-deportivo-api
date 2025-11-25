@@ -1,6 +1,6 @@
 Dado('que el día {string} realicé una reserva recurrente para {string} los días {string} a las {string}') do |fecha, nombre_actividad, dia, horario|
   parsed_date = Date.strptime(fecha, '%d-%m-%Y')
-  app.settings.provider_fecha.today = parsed_date
+  app.settings.proveedor_fecha.today = parsed_date
   crear_reserva_recurrente_para_usuario(@usuario_id, nombre_actividad, dia, horario)
 end
 

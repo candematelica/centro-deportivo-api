@@ -1,7 +1,7 @@
 require_relative '../../casos_de_uso/cancelar_reserva_recurrente'
 require_relative '../../dominio/usuario'
 require_relative '../../dominio/reserva_recurrente'
-require_relative '../../proveedor/proveedor_fecha'
+require_relative '../../proveedor/proveedor_fecha_test'
 
 describe CancelarReservaRecurrente do
   let(:repositorio_reservas_recurrentes) { instance_double('RepositorioReservasRecurrentes') }
