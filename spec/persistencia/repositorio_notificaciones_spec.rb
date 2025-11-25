@@ -56,4 +56,22 @@ describe RepositorioNotificaciones, integration: true do
       )
     end
   end
+
+  describe 'actualizar_estado_multiple' do
+    it 'deberia actualizar el estado de multiples notificaciones' do # rubocop:disable RSpec/ExampleLength
+      notificacion1 = NotificacionReservaAbiertaCompletada.new(usuarios[0], reservas[0], Notificacion::ESTADO_PENDIENTE)
+      notificacion2 = NotificacionReservaAbiertaCancelada.new(usuarios[1], reservas[1], Notificacion::ESTADO_PENDIENTE)
+      repositorio.save(notificacion1)
+      repositorio.save(notificacion2)
+
+      repositorio.actualizar_estado_multiple([notificacion1, notificacion2], Notificacion::ESTADO_ENVIADA)
+
+      notificaciones_actualizadas = repositorio.find_by_estado(Notificacion::ESTADO_ENVIADA)
+      expect(notificaciones_actualizadas.size).to eq(2)
+      expect(notificaciones_actualizadas).to include(
+        have_attributes(id: notificacion1.id, estado: Notificacion::ESTADO_ENVIADA),
+        have_attributes(id: notificacion2.id, estado: Notificacion::ESTADO_ENVIADA)
+      )
+    end
+  end
 end

@@ -13,6 +13,11 @@ class RepositorioNotificaciones < AbstractRepository
     load_collection(found_records)
   end
 
+  def actualizar_estado_multiple(notificaciones, nuevo_estado)
+    ids = notificaciones.map(&:id)
+    dataset.where(id: ids).update(estado: nuevo_estado)
+  end
+
   protected
 
   def load_object(a_hash)

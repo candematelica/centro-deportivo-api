@@ -24,7 +24,7 @@ describe CancelarReservaRecurrente do
     expect(caso_de_uso.ejecutar(1)).to eq(reserva_recurrente)
   end
 
-  it 'cancelar reserva recurrente con menos de 24 horas de anticipación afecta reputación' do
+  it 'cancelar reserva recurrente con menos de 24 horas de anticipación afecta reputación' do # rubocop:disable RSpec/ExampleLength
     proveedor_fecha.today = Date.new(2025, 11, 23)
     proveedor_fecha.now = Time.new(2025, 11, 23, 10, 1, 0)
     usuario.id = 1

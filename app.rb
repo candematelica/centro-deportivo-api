@@ -133,6 +133,9 @@ configure do # rubocop:disable Metrics/BlockLength
   set :registrar_usuario, RegistrarUsuario.new(
     settings.repositorio_usuarios
   )
+  set :consumir_notificaciones_pendientes, ConsumirNotificacionesPendientes.new(
+    settings.repositorio_notificaciones
+  )
 end
 
 def habilitar_cors(response)

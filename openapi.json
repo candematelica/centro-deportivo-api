@@ -1166,6 +1166,47 @@
           "notificaciones"
         ]
       }
+    },
+    "/notificaciones/consumir-pendientes": {
+      "post": {
+        "summary": "Consumir notificaciones pendientes",
+        "description": "Obtiene todas las notificaciones con estado pendiente y las marca como enviadas",
+        "operationId": "Consumir notificaciones pendientes",
+        "responses": {
+          "200": {
+            "description": "Notificaciones consumidas exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notificacion"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al consumir notificaciones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al consumir notificaciones pendientes."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "notificaciones"
+        ]
+      }
     }
   },
   "components": {
