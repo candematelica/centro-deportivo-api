@@ -43,3 +43,15 @@ def unirse_a_reserva_abierta(usuario_id, actividad_id, fecha, horario)
 
   expect(last_response.status).to eq(200)
 end
+
+def crear_reserva_abierta_para_usuario(usuario_id, actividad_id, fecha, horario)
+  post '/reservas', {
+    actividad_id:,
+    fecha: formatear_fecha_visible_a_iso(fecha),
+    horario:,
+    usuario_id:,
+    tipo_reserva: 'abierta'
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+
+  expect(last_response.status).to eq(201)
+end

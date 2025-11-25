@@ -45,3 +45,4 @@ Característica: Reserva de cancha
     Cuando se consulta los turnos disponibles para la actividad "Futbol 5" el día "10-11-2025"
     Entonces el primer turno disponible es a las "08:00"
     Y el último turno disponible es a las "22:00"
+    
