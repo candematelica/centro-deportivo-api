@@ -58,7 +58,7 @@ class ReservaAbierta < Reserva
   end
 
   def se_solapa_con?(usuario_id, turno)
-    @turno == turno && @pariticipantes.include?(usuario_id) ? true : false
+    @turno == turno && @pariticipantes.include?(usuario_id) && @estado != ESTADO_CANCELADA ? true : false
   end
 end
 
@@ -70,6 +70,6 @@ class ReservaCerrada < Reserva
   end
 
   def se_solapa_con?(usuario_id, turno)
-    @usuario_id == usuario_id && @turno == turno ? true : false
+    @usuario_id == usuario_id && @turno == turno && @estado != ESTADO_CANCELADA ? true : false
   end
 end

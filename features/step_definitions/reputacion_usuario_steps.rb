@@ -1,5 +1,5 @@
 # rubocop:disable Metrics/AbcSize
-def crear_cancha_y_reserva_para_usuario(usuario_id, id_actividad, horario)
+def crear_cancha_y_reserva_para_usuario(usuario_id, id_actividad, horario, fecha = Date.new(2024, 7, 20))
   app.settings.provider_fecha.today = Date.new(2025, 11, 0o6)
   post '/canchas', { id_actividad: }.to_json, { 'CONTENT_TYPE' => 'application/json' }
   expect(last_response.status).to eq(201)
@@ -7,12 +7,11 @@ def crear_cancha_y_reserva_para_usuario(usuario_id, id_actividad, horario)
 
   post '/reservas', {
     usuario_id:,
-    fecha: '2024-07-14',
+    fecha:,
     horario:,
     actividad_id: id_actividad,
     tipo_reserva: 'cerrada'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-
   expect(last_response.status).to eq(201)
   @reserva = JSON.parse(last_response.body, symbolize_names: true)
 end
@@ -26,15 +25,14 @@ Dado('que he asistido {int} veces') do |asistencias_veces|
   @actividad = JSON.parse(last_response.body, symbolize_names: true)
   (1..asistencias_veces).each do |i|
     horario = format('%02d:00', 10 + i)
-    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad[:id], horario)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad[:id], horario, Date.new(2024, 6, 20))
   end
 end
 
 Dado('he cancelado anticipadamente {int} veces') do |asistencias_veces|
   (1..asistencias_veces).each do |i|
     horario = format('%02d:00', 10 + i)
-    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad[:id], horario)
-
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad[:id], horario, Date.new(2024, 7, 20))
     put "/reservas/#{@reserva[:id]}", {
       estado: 'cancelada'
     }.to_json, { 'CONTENT_TYPE' => 'application/json' }
@@ -45,7 +43,7 @@ Dado('he faltado {int} veces') do |inasistencias_veces|
   reservas_creadas = []
   (1..inasistencias_veces).each do |i|
     horario = format('%02d:00', 10 + i)
-    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad[:id], horario)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad[:id], horario, Date.new(2024, 7, 15))
     reservas_creadas << @reserva[:id] # Guardar el ID de cada reserva creada
   end
 
@@ -89,13 +87,10 @@ Dado('un usuario con una reputación de {float} estrellas') do |reputacion|
   total_reservas = 10
   reservas_ausentes = ((5 - reputacion) * total_reservas / 5).to_i
 
-  app.settings.provider_fecha.today = Date.new(2024, 7, 10)
-
   (1..total_reservas).each do |i|
     horario = format('%02d:00', 8 + i)
-    crear_cancha_y_reserva_para_usuario(@usuario_id, actividad[:id], horario)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, actividad[:id], horario, Date.new(2024, 7, 10))
   end
-
   app.settings.provider_fecha.today = Date.new(2024, 7, 16)
   reservas = app.settings.centro_deportivo.obtener_reservas_de_usuario(@usuario_id)
   (0...reservas_ausentes).each do |i|

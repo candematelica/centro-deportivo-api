@@ -46,6 +46,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_reservas).to receive(:find).with(1)
       allow(repositorio_reservas).to receive(:save)
       allow(repositorio_participantes_reserva).to receive(:save)
+      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return(nil)
       reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO)
       expect(reserva).to have_attributes(actividad:, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: ReservaCerrada::TIPO)
     end
@@ -69,6 +70,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(Usuario.new('juan@gmail.com', 'Juan', 'juan123'))
       allow(repositorio_usuarios).to receive(:save).with(anything)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return(nil)
       expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(HorarioNoDisponibleError)
     end
 
@@ -92,6 +94,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_actividades).to receive(:find).with(1).and_return(actividad)
       allow(repositorio_reservas).to receive(:save)
       allow(repositorio_participantes_reserva).to receive(:save)
+      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return(nil)
 
       reserva = casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaAbierta::TIPO)
       expect(reserva).to have_attributes(actividad:, fecha: Date.new(2025, 1, 9), horario: '10:00', usuario_id: 1, tipo: ReservaAbierta::TIPO)
@@ -102,11 +105,23 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       allow(repositorio_usuarios).to receive(:save).with(anything)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return(nil)
       proveedor_clima.agregar_pronostico(
         Turno.new('10:00', Date.new(2025, 1, 9)),
         PronosticoClimaNoApto.new
       )
       expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(CondicionClimaticaNoAptaParaReservaError)
+    end
+
+    it 'no se reserva si hay una reserva solapada' do
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123')
+      reserva = ReservaCerrada.new(Actividad.new('Tenis', 2, 1000.0, 1), Turno.new('10:00', Date.new(2025, 1, 9)), 1, 1)
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_usuarios).to receive(:save).with(anything)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_reservas).to receive(:save).with(reserva)
+      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva])
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(ReservaSolapadaError)
     end
   end
 end

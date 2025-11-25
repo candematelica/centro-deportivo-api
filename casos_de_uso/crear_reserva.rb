@@ -22,12 +22,20 @@ class CrearReserva
     # usuario.resetear_penalizacion_si_expiro(@proveedor_fecha.obtener_fecha_actual)
     actividad = obtener_y_validar_actividad(actividad_id)
     turno = Turno.new(horario, fecha)
+    verificar_reserva_solapada(usuario_id, turno)
     verificar_condicion_climatica(turno)
     cancha = @servicio_buscador_canchas_disponibles.obtener_cancha_a_asignar(actividad, turno, tipo)
     crear_reserva(usuario, actividad, turno, tipo, cancha)
   end
 
   private
+
+  def verificar_reserva_solapada(usuario_id, turno)
+    reservas_usuario = @repositorio_reservas.find_by_usuario(usuario_id) || []
+    reservas_usuario.each do |reserva|
+      raise ReservaSolapadaError if reserva.se_solapa_con?(usuario_id, turno)
+    end
+  end
 
   def obtener_y_validar_actividad(actividad_id)
     @repositorio_actividades.find(actividad_id)
