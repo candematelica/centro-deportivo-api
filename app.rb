@@ -440,7 +440,8 @@ def obtener_mensaje_segun_excepcion(error)
     TipoDeReservaInvalidoError => 'Tipo de reserva no válido.',
     ReservaYaConfirmadaError => 'La reserva ya ha alcanzado su capacidad máxima.',
     ReservaNoEncontradaError => 'No se encontró la reserva especificada.',
-    CondicionClimaticaNoAptaParaReservaError => 'Las condiciones climáticas no son aptas para realizar la reserva.'
+    CondicionClimaticaNoAptaParaReservaError => 'Las condiciones climáticas no son aptas para realizar la reserva.',
+    ReservaSolapadaError => 'Ya tienes una reserva para el turno seleccionado.'
   }[error.class]
 end
 

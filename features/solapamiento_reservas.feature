@@ -16,7 +16,7 @@ Escenario: US23.2 - Reserva recurrente fallida por solapamiento con otra reserva
     Dado que hice una reserva recurrente para la actividad "Tenis" los "lunes" a las "15:00"
 Cuando  quiero hacer una reserva recurrente para la actividad "Ajedrez" los "lunes" a las "15:00"
     Entonces no se realiza la reserva debido a que ya cuento con una reserva en ese horario
-@wip
+
   Escenario: US23.3 - Reserva fallida por falta solapamiento con otra reserva
     Dado que hice una reserva para "Ajedrez" los "10-11-2025" a las "15:00"
     Cuando quiero hacer una reserva para "Tenis" los "10-11-2025" a las "15:00"
