@@ -33,6 +33,10 @@ class Reserva
   def tipo
     raise NotImplementedError, 'Este método debe ser implementado en las subclases'
   end
+
+  def se_solapa_con?(otra_reserva)
+    raise NotImplementedError, 'Este método debe ser implementado en las subclases'
+  end
 end
 
 class ReservaAbierta < Reserva
@@ -53,5 +57,9 @@ class ReservaCerrada < Reserva
 
   def tipo
     TIPO
+  end
+
+  def se_solapa_con?(otra_reserva)
+    @usuario_id == otra_reserva.usuario_id && @turno == otra_reserva.turno ? true : false
   end
 end
