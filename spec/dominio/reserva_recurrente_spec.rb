@@ -38,4 +38,13 @@ describe ReservaRecurrente do
       expect(reserva.estado_actualizado_en).to eq(Time.new(2024, 5, 1, 10, 0, 0))
     end
   end
+
+  describe 'se_solapa_con?' do
+    let(:reserva) { described_class.new(actividad:, usuario:, dia_semana: 'jueves', horario: '14:00', cancha_id: 1) }
+    let(:turno_matching) { instance_double('TurnoRecurrente', dia_semana: 'jueves', horario: '14:00') }
+
+    it 'devuelve true si el usuario y el turno coinciden y el estado no es cancelado' do
+      expect(reserva.se_solapa_con?(42, turno_matching)).to be true
+    end
+  end
 end
