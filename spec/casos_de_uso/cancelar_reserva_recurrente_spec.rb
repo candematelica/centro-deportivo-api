@@ -25,14 +25,15 @@ describe CancelarReservaRecurrente do
   end
 
   it 'cancelar reserva recurrente con menos de 24 horas de anticipación afecta reputación' do
+    proveedor_fecha.today = Date.new(2025, 11, 23)
+    proveedor_fecha.now = Time.new(2025, 11, 23, 10, 1, 0)
     usuario.id = 1
     reserva_recurrente = ReservaRecurrente.new(usuario:, actividad: Actividad.new('Tenis', 2, 1000), dia_semana: 'lunes', horario: '10:00', cancha_id: 1)
+    reserva_recurrente.proxima_fecha = Date.new(2025, 11, 24) # Día siguiente
     allow(repositorio_reservas_recurrentes).to receive(:find).with(1).and_return(reserva_recurrente)
     allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
     allow(repositorio_usuarios).to receive(:save).with(usuario)
     expect(repositorio_reservas_recurrentes).to receive(:save).with(reserva_recurrente)
-    proveedor_fecha.today = Date.new(2025, 11, 23)
-    proveedor_fecha.now = Time.new(2025, 11, 23, 10, 1, 0)
 
     caso_de_uso.ejecutar(1)
 
