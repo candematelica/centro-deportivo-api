@@ -27,16 +27,7 @@ class ReservaRecurrente
     @estado_actualizado_en = estado_actualizado_en
   end
 
-  def se_solapa_con?(usuario_id, turno)
-    @usuario.id == usuario_id && mismo_turno_y_estado_no_cancelado?(turno) ? true : false
-  end
-
   private
-
-  # TODO: analizar posible modularizacion se repite en reserva
-  def mismo_turno_y_estado_no_cancelado?(turno)
-    @dia_semana == turno.dia_semana && @horario == turno.horario && @estado != ESTADO_CANCELADA
-  end
 
   def validar_atributos
     raise ArgumentError, "Día de la semana inválido: #{@dia_semana}" unless DiaSemana::TODOS.include?(@dia_semana)

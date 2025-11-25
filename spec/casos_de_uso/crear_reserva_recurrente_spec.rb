@@ -6,13 +6,15 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
   let(:repositorio_reservas_recurrentes) { instance_double('RepositorioReservasRecurrentes') }
   let(:repositorio_actividades) { instance_double('RepositorioActividades') }
   let(:servicio_buscador_canchas_disponibles) { instance_double('ServicioBuscadorCanchasDisponibles') }
+  let(:servicio_validador_disponibilidad_usuario) { instance_double('ServicioValidadorDisponibilidadUsuario') }
   let(:caso_de_uso) do
     described_class.new(
       proveedor_fecha,
       repositorio_reservas_recurrentes,
       repositorio_actividades,
       repositorio_usuarios,
-      servicio_buscador_canchas_disponibles
+      servicio_buscador_canchas_disponibles,
+      servicio_validador_disponibilidad_usuario
     )
   end
 
@@ -52,6 +54,7 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
     allow(repositorio_reservas_recurrentes).to receive(:save)
     allow(repositorio_reservas_recurrentes).to receive(:find_by_usuario).with(usuario.id).and_return([])
     allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(proveedor_fecha.obtener_fecha_actual)
+    allow(servicio_validador_disponibilidad_usuario).to receive(:validar_disponibilidad)
 
     expect(caso_de_uso.ejecutar(1, 1, 'lunes', '19:00')).to have_attributes(
       usuario:, actividad:, dia_semana: 'lunes', horario: '19:00', cancha_id: 1
@@ -63,6 +66,7 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
     usuario = registrar_double_usuario
     allow(repositorio_reservas_recurrentes).to receive(:find_by_usuario).with(usuario.id).and_return([])
     allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(proveedor_fecha.obtener_fecha_actual)
+    allow(servicio_validador_disponibilidad_usuario).to receive(:validar_disponibilidad)
 
     expect do
       caso_de_uso.ejecutar(1, usuario.id, DiaSemana::LUNES, '19:00')
@@ -72,9 +76,8 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
   it 'lanza error si la reserva recurrente se solapa con otra existente' do
     usuario = registrar_double_usuario
     actividad = registrar_doubles_actividad_con_cancha(cancha: instance_double('Cancha', id: 1))
-    allow(repositorio_reservas_recurrentes).to receive(:find_by_usuario).with(usuario.id).and_return(
-      [instance_double('ReservaRecurrente', se_solapa_con?: true)]
-    )
+    # validator should raise ReservaSolapadaError when overlap detected
+    allow(servicio_validador_disponibilidad_usuario).to receive(:validar_disponibilidad).and_raise(ReservaSolapadaError)
     allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(proveedor_fecha.obtener_fecha_actual)
 
     expect do

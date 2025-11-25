@@ -1,17 +1,21 @@
 class CrearReservaRecurrente
+  # rubocop:disable Metrics/ParameterLists
   def initialize(
     proveedor_fecha,
     repositorio_reservas_recurrentes,
     repositorio_actividades,
     repositorio_usuarios,
-    servicio_buscador_canchas_disponibles
+    servicio_buscador_canchas_disponibles,
+    servicio_validador_disponibilidad_usuario
   )
     @proveedor_fecha = proveedor_fecha
     @repositorio_reservas_recurrentes = repositorio_reservas_recurrentes
     @repositorio_actividades = repositorio_actividades
     @repositorio_usuarios = repositorio_usuarios
     @servicio_buscador_canchas_disponibles = servicio_buscador_canchas_disponibles
+    @servicio_validador_disponibilidad_usuario = servicio_validador_disponibilidad_usuario
   end
+  # rubocop:enable Metrics/ParameterLists
 
   def ejecutar(usuario_id, actividad_id, dia_semana, horario)
     usuario = @repositorio_usuarios.find(usuario_id)
@@ -20,7 +24,7 @@ class CrearReservaRecurrente
 
     turno = TurnoRecurrente.new(horario, dia_semana)
 
-    verificar_solapamiento(usuario.id, turno)
+    @servicio_validador_disponibilidad_usuario.validar_disponibilidad(usuario_id, turno)
 
     cancha_asignada = @servicio_buscador_canchas_disponibles.obtener_cancha_recurrente_a_asignar(
       actividad,
@@ -39,12 +43,5 @@ class CrearReservaRecurrente
     @repositorio_reservas_recurrentes.save(reserva_recurrente)
 
     reserva_recurrente
-  end
-
-  def verificar_solapamiento(usuario_id, turno)
-    reservas_recurrentes = @repositorio_reservas_recurrentes.find_by_usuario(usuario_id)
-    reservas_recurrentes.each do |reserva|
-      raise ReservaSolapadaError if reserva.se_solapa_con?(usuario_id, turno)
-    end
   end
 end

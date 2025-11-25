@@ -85,6 +85,13 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.servicio_enviador_notificaciones
   )
 
+  set :servicio_validador_disponibilidad_usuario, ServicioValidadorDisponibilidadUsuario.new(
+    settings.repositorio_reservas_recurrentes,
+    settings.repositorio_reservas,
+    settings.repositorio_usuarios,
+    settings.repositorio_participaciones
+  )
+
   # Setup CentroDeportivo + Casos de Uso
   set :centro_deportivo, CentroDeportivo.new(
     settings.repositorio_usuarios,
@@ -109,7 +116,8 @@ configure do # rubocop:disable Metrics/BlockLength
                                  settings.repositorio_reservas_recurrentes,
                                  settings.repositorio_actividades,
                                  settings.repositorio_usuarios,
-                                 settings.servicio_buscador_canchas_disponibles)
+                                 settings.servicio_buscador_canchas_disponibles,
+                                 settings.servicio_validador_disponibilidad_usuario)
   set :obtener_reservas_recurrentes_de_usuario, ObtenerReservasRecurrentesDeUsuario.new(
     settings.provider_fecha,
     settings.repositorio_reservas_recurrentes

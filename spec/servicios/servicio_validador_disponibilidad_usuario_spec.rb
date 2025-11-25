@@ -18,16 +18,34 @@ describe ServicioValidadorDisponibilidadUsuario do
       repositorios[:participantes]
     )
   end
+  let(:usuario) { instance_double('Usuario', id: 1) }
+  let(:turno) { instance_double('TurnoRecurrente', horario: '10:00', dia_semana: 'Lunes') }
+  let(:reserva_existente) do
+    r = instance_double('ReservaRecurrente')
+    allow(r).to receive(:usuario).and_return(usuario)
+    allow(r).to receive(:dia_semana).and_return(turno.dia_semana)
+    allow(r).to receive(:horario).and_return(turno.horario)
+    allow(r).to receive(:estado).and_return('activa')
+    r
+  end
+
+  before(:each) do
+    allow(repositorios[:reservas_recurrentes]).to receive(:find_by_usuario).with(1).and_return([reserva_existente])
+  end
 
   it 'levanta error si el usuario tiene una reserva recurrente que se solapa con el nuevo turno' do
-    usuario_id = 1
-    turno = instance_double('TurnoRecurrente', horario: '10:00', dia_semana: 'Lunes')
-    reserva_existente = instance_double('ReservaRecurrente')
-
-    allow(repositorios[:reservas_recurrentes]).to receive(:find_by_usuario).with(usuario_id).and_return([reserva_existente])
-    allow(reserva_existente).to receive(:se_solapa_con?).with(usuario_id, turno).and_return(true)
     expect do
-      servicio.validar_disponibilidad(usuario_id, turno)
+      servicio.validar_disponibilidad(1, turno)
     end.to raise_error(ReservaSolapadaError)
+  end
+
+  it 'levanta error para reserva puntual solapada (flujo abierta)' do
+    turno = instance_double('Turno') # same object used in reservation so `==` works with doubles
+    reserva = instance_double('Reserva', turno:, usuario_id: 1, estado: 'confirmada')
+
+    allow(repositorios[:reservas]).to receive(:find_by_usuario).with(1).and_return([reserva])
+    allow(repositorios[:participantes]).to receive(:find_by_usuario).with(1).and_return([])
+
+    expect { servicio.validar_disponibilidad(1, turno) }.to raise_error(ReservaSolapadaError)
   end
 end
