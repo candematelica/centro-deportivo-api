@@ -24,5 +24,5 @@ Escenario: US8.3 - Reserva recurrente de cancha exitosa
 
 Escenario: US8.4 - No es posible realizar una reserva abierta si se pronostica lluvia
     Dado que se pronostica lluvia para el "03-11-2025" a las "12:00"
-    Cuando creo una reserva abierta para "Tenis" el "09-11-2025" a las "15:00"
+    Cuando creo una reserva abierta para "Tenis" el "03-11-2025" a las "12:00"
     Entonces no se realiza la reserva por mal clima

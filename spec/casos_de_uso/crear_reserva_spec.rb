@@ -102,7 +102,10 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
       allow(repositorio_usuarios).to receive(:save).with(anything)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
-      proveedor_clima.pronostico = PronosticoClimaNoApto.new
+      proveedor_clima.agregar_pronostico(
+        Turno.new('10:00', Date.new(2025, 1, 9)),
+        PronosticoClimaNoApto.new
+      )
       expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(CondicionClimaticaNoAptaParaReservaError)
     end
   end

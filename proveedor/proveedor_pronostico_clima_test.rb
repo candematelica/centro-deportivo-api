@@ -1,11 +1,19 @@
 class ProveedorPronosticoClimaTest
+  attr_reader :pronosticos
+
   def initialize
-    @pronostico = PronosticoClimaApto.new
+    @pronosticos = {}
   end
 
-  def obtener_pronostico(_turno)
-    @pronostico
+  def obtener_pronostico(turno)
+    @pronosticos[turno] || PronosticoClimaApto.new
   end
 
-  attr_writer :pronostico
+  def agregar_pronostico(turno, pronostico)
+    @pronosticos[turno] = pronostico
+  end
+
+  def limpiar_pronosticos
+    @pronosticos = {}
+  end
 end

@@ -19,6 +19,23 @@ Dir[File.join(__dir__, 'servicios', '*.rb')].each { |file| require file }
 CARPETA_VISTAS = 'vistas'.freeze
 FILEPATH_RELATIVO_OPENAPI = './openapi.json'.freeze
 
+# Clase utilitaria para switchear entre proveedores en tests,
+# y que los servicios siempre referencien al proveedor actual
+# mediante este proxy.
+class ProveedorPronosticoClimaProxy
+  def initialize(proveedor_proc)
+    @proveedor_proc = proveedor_proc
+  end
+
+  def method_missing(method, *args, &block)
+    @proveedor_proc.call.send(method, *args, &block)
+  end
+
+  def respond_to_missing?(method, include_private = false)
+    @proveedor_proc.call.respond_to?(method, include_private) || super
+  end
+end
+
 configure do # rubocop:disable Metrics/BlockLength
   customer_logger = Configuration.logger
   DB = Configuration.db # rubocop:disable  Lint/ConstantDefinitionInBlock
@@ -36,6 +53,7 @@ configure do # rubocop:disable Metrics/BlockLength
   # Setup proveedores
   set :provider_fecha, ENV['APP_MODE'] == 'test' ? ProveedorFechaTest.new : ProveedorFecha.new
   set :proveedor_pronostico_clima, ENV['APP_MODE'] == 'test' ? ProveedorPronosticoClimaTest.new : ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'], settings.logger)
+  set :proveedor_pronostico_clima_proxy, ProveedorPronosticoClimaProxy.new(-> { settings.proveedor_pronostico_clima })
 
   # Setup Repositorios
   set :repositorio_actividades, RepositorioActividades.new
@@ -83,7 +101,7 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_usuarios,
     settings.repositorio_actividades,
     settings.repositorio_participaciones,
-    settings.proveedor_pronostico_clima,
+    settings.proveedor_pronostico_clima_proxy,
     settings.servicio_buscador_canchas_disponibles
   )
   set :crear_reserva_recurrente,
@@ -185,7 +203,7 @@ post '/reset' do
   RepositorioCanchas.new.delete_all
   settings.repositorio_reservas.delete_all
   settings.repositorio_notificaciones.delete_all
-  settings.proveedor_pronostico_clima.pronostico = PronosticoClimaApto.new if ENV['APP_MODE'] == 'test'
+  settings.proveedor_pronostico_clima.limpiar_pronosticos if ENV['APP_MODE'] == 'test'
   status 200
 end
 
@@ -383,6 +401,32 @@ post '/reservas/:reserva_id/abiertas' do
   reserva_actualizada = settings.agregar_usuario_a_reserva_abierta.ejecutar(id_reserva, id_usuario)
   status 200
   ReservaDto.from_reserva(reserva_actualizada).to_json
+end
+
+get '/test/proveedores/pronostico-clima' do
+  if settings.proveedor_pronostico_clima.is_a?(ProveedorPronosticoClimaTest)
+    json({ estado: 'mocked', pronosticos: settings.proveedor_pronostico_clima.pronosticos.map do |turno, pronostico|
+                                            { fecha: turno.fecha, horario: turno.horario, apto: pronostico.is_a?(PronosticoClimaApto) }
+                                          end })
+  else
+    json({ estado: 'real' })
+  end
+end
+
+post '/test/proveedores/pronostico-clima' do
+  settings.proveedor_pronostico_clima = ProveedorPronosticoClimaTest.new unless settings.proveedor_pronostico_clima.is_a?(ProveedorPronosticoClimaTest)
+
+  settings.proveedor_pronostico_clima.agregar_pronostico(
+    Turno.new(@params[:horario], Date.parse(@params[:fecha])),
+    @params[:apto] ? PronosticoClimaApto.new : PronosticoClimaNoApto.new
+  )
+
+  status 201
+  json({ pronosticos: settings.proveedor_pronostico_clima.pronosticos.map { |turno, pronostico| { fecha: turno.fecha, horario: turno.horario, apto: pronostico.is_a?(PronosticoClimaApto) } } })
+end
+
+delete '/test/proveedores/pronostico-clima' do
+  settings.proveedor_pronostico_clima = ProveedorPronosticoClimaWeatherApi.new(ENV['WEATHER_API_TOKEN'], settings.logger)
 end
 
 def obtener_mensaje_segun_excepcion(error)

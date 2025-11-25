@@ -1,5 +1,9 @@
+def formatear_fecha_visible_a_date(fecha)
+  Date.strptime(fecha, '%d-%m-%Y')
+end
+
 def formatear_fecha_visible_a_iso(fecha)
-  Date.strptime(fecha, '%d-%m-%Y').to_s
+  formatear_fecha_visible_a_date(fecha).to_s
 end
 
 def crear_reserva_para_usuario(usuario_id, nombre_actividad, fecha, horario)

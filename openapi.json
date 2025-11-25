@@ -43,6 +43,10 @@
     {
       "name": "notificaciones",
       "description": "Operaciones sobre las notificaciones"
+    },
+    {
+      "name": "test",
+      "description": "Operaciones disponibles en ambientes de test"
     }
   ],
   "paths": {
@@ -1207,6 +1211,114 @@
           "notificaciones"
         ]
       }
+    },
+    "/test/proveedores/pronostico-clima": {
+      "get": {
+        "summary": "Obtener pronósticos simulados configurados",
+        "description": "Obtiene todos los pronósticos configurados para el proveedor de clima en el ambiente de test",
+        "operationId": "Obtener pronósticos simulados",
+        "responses": {
+          "200": {
+            "description": "Pronósticos simulados obtenidos exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pronosticos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PronosticoClima"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "test"
+        ]
+      },
+      "post": {
+        "summary": "Simular respuesta del proveedor de pronóstico del clima",
+        "description": "Configura una respuesta simulada para el proveedor de pronóstico del clima en el ambiente de test",
+        "operationId": "Configurar pronóstico clima simulado",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PronosticoClima"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pronóstico simulado configurado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string",
+                      "example": "Pronóstico configurado exitosamente"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error al configurar el pronóstico",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Error al configurar pronóstico simulado."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "test"
+        ]
+      },
+      "delete": {
+        "summary": "Limpiar pronósticos simulados",
+        "description": "Elimina el uso de pronósticos simulados en el ambiente de test, restaurando el comportamiento normal.",
+        "operationId": "Limpiar pronósticos simulados",
+        "responses": {
+          "200": {
+            "description": "Pronósticos simulados eliminados exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string",
+                      "example": "Pronósticos simulados eliminados exitosamente"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "test"
+        ]
+      }
     }
   },
   "components": {
@@ -1560,6 +1672,28 @@
             "example": "2025-11-24"
           }
         }
+      },
+      "PronosticoClima": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "description": "Fecha para el pronóstico en formato yyyy-mm-dd",
+            "example": "2025-11-30"
+          },
+          "horario": {
+            "type": "string",
+            "description": "Horario para el pronóstico en formato HH:MM",
+            "example": "14:00"
+          },
+          "apto": {
+            "type": "boolean",
+            "description": "Estado del clima pronosticado (apto o no apto)",
+            "example": true
+          }
+        },
+        "required": ["fecha", "horario", "apto"]
       }
     },
     "requestBodies": {},
