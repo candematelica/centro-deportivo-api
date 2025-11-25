@@ -18,9 +18,13 @@ class CrearReservaRecurrente
     usuario.resetear_penalizacion_si_expiro(@proveedor_fecha.obtener_fecha_actual)
     actividad = @repositorio_actividades.find(actividad_id)
 
+    turno = TurnoRecurrente.new(horario, dia_semana)
+
+    verificar_solapamiento(usuario.id, turno)
+
     cancha_asignada = @servicio_buscador_canchas_disponibles.obtener_cancha_recurrente_a_asignar(
       actividad,
-      TurnoRecurrente.new(horario, dia_semana)
+      turno
     )
     raise HorarioNoDisponibleError if cancha_asignada.nil?
 
@@ -35,5 +39,12 @@ class CrearReservaRecurrente
     @repositorio_reservas_recurrentes.save(reserva_recurrente)
 
     reserva_recurrente
+  end
+
+  def verificar_solapamiento(usuario_id, turno)
+    reservas_recurrentes = @repositorio_reservas_recurrentes.find_by_usuario(usuario_id)
+    reservas_recurrentes.each do |reserva|
+      raise ReservaSolapadaError if reserva.se_solapa_con?(usuario_id, turno)
+    end
   end
 end

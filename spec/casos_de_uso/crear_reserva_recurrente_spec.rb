@@ -50,6 +50,7 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
     usuario = registrar_double_usuario
     actividad = registrar_doubles_actividad_con_cancha(cancha: instance_double('Cancha', id: 1))
     allow(repositorio_reservas_recurrentes).to receive(:save)
+    allow(repositorio_reservas_recurrentes).to receive(:find_by_usuario).with(usuario.id).and_return([])
     allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(proveedor_fecha.obtener_fecha_actual)
 
     expect(caso_de_uso.ejecutar(1, 1, 'lunes', '19:00')).to have_attributes(
@@ -60,10 +61,24 @@ describe CrearReservaRecurrente do # rubocop:disable RSpec/MultipleMemoizedHelpe
   it 'lanza error si el horario no esta disponible' do
     registrar_doubles_actividad_con_cancha
     usuario = registrar_double_usuario
+    allow(repositorio_reservas_recurrentes).to receive(:find_by_usuario).with(usuario.id).and_return([])
     allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(proveedor_fecha.obtener_fecha_actual)
 
     expect do
       caso_de_uso.ejecutar(1, usuario.id, DiaSemana::LUNES, '19:00')
     end.to raise_error(HorarioNoDisponibleError)
+  end
+
+  it 'lanza error si la reserva recurrente se solapa con otra existente' do
+    usuario = registrar_double_usuario
+    actividad = registrar_doubles_actividad_con_cancha(cancha: instance_double('Cancha', id: 1))
+    allow(repositorio_reservas_recurrentes).to receive(:find_by_usuario).with(usuario.id).and_return(
+      [instance_double('ReservaRecurrente', se_solapa_con?: true)]
+    )
+    allow(usuario).to receive(:resetear_penalizacion_si_expiro).with(proveedor_fecha.obtener_fecha_actual)
+
+    expect do
+      caso_de_uso.ejecutar(usuario.id, actividad.id, DiaSemana::LUNES, '19:00')
+    end.to raise_error(ReservaSolapadaError)
   end
 end
