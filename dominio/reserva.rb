@@ -43,6 +43,12 @@ class Reserva
   def se_solapa_con?(usuario_id, turno)
     raise NotImplementedError, 'Este método debe ser implementado en las subclases'
   end
+
+  private
+
+  def mismo_turno_y_estado_no_cancelado?(turno)
+    @turno == turno && @estado != ESTADO_CANCELADA
+  end
 end
 
 class ReservaAbierta < Reserva
@@ -58,7 +64,7 @@ class ReservaAbierta < Reserva
   end
 
   def se_solapa_con?(usuario_id, turno)
-    @turno == turno && @pariticipantes.include?(usuario_id) && @estado != ESTADO_CANCELADA ? true : false
+    mismo_turno_y_estado_no_cancelado?(turno) && @pariticipantes.include?(usuario_id) ? true : false
   end
 end
 
@@ -70,6 +76,6 @@ class ReservaCerrada < Reserva
   end
 
   def se_solapa_con?(usuario_id, turno)
-    @usuario_id == usuario_id && @turno == turno && @estado != ESTADO_CANCELADA ? true : false
+    @usuario_id == usuario_id && mismo_turno_y_estado_no_cancelado?(turno) ? true : false
   end
 end
