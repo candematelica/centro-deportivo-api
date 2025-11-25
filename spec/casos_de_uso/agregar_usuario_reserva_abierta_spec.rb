@@ -21,7 +21,7 @@ describe AgregarUsuarioReservaAbierta do
   end
 
   let(:usuario) { instance_double('Usuario', id: 2) }
-  let(:reserva) { instance_double('ReservaAbierta', id: 10, actividad: instance_double('Actividad', id: 5, participantes: 3)) }
+  let(:reserva) { instance_double('ReservaAbierta', id: 10, actividad: instance_double('Actividad', id: 5, participantes: 3), usuario_id: 5) }
 
   before(:each) do
     allow(usuario).to receive(:penalizado?).and_return(false)
@@ -29,6 +29,7 @@ describe AgregarUsuarioReservaAbierta do
     allow(repositorios[:usuarios]).to receive(:find).with(2).and_return(usuario)
     allow(repositorios[:participantes]).to receive(:find_by_reserva).with(10).and_return([])
     allow(reserva).to receive(:agregar_participante)
+    allow(reserva).to receive(:se_solapa_con?)
   end
 
   describe 'ejecutar' do
@@ -60,6 +61,7 @@ describe AgregarUsuarioReservaAbierta do
       participantes_finales = participantes_iniciales + [instance_double('ParticipanteReserva', participante: usuario)]
       allow(repositorios[:participantes]).to receive(:find_by_reserva).with(10).and_return(
         participantes_iniciales,
+        participantes_iniciales,
         participantes_finales
       )
       allow(reserva).to receive(:modificar_estado).with(Reserva::ESTADO_CONFIRMADA)
@@ -78,6 +80,23 @@ describe AgregarUsuarioReservaAbierta do
       end
 
       expect(caso_de_uso.ejecutar(10, 2)).to eq(reserva)
+    end
+
+    it 'no agrega un usuario si el usuario ya es participante de la reserva' do
+      allow(repositorios[:reservas]).to receive(:find).with(10).and_return(reserva)
+      allow(reserva).to receive(:modificar_estado).with(Reserva::ESTADO_CONFIRMADA)
+      allow(repositorios[:reservas]).to receive(:save).with(reserva)
+      allow(repositorios[:participantes]).to receive(:save)
+      allow(reserva).to receive(:turno)
+      usuario2 = instance_double('Usuario', id: 5)
+      allow(usuario2).to receive(:penalizado?).and_return(false)
+      allow(repositorios[:usuarios]).to receive(:find).with(5).and_return(usuario2)
+
+      # Simular que el usuario (id: 5) ya figura entre los participantes
+      participante_existente = instance_double('ParticipanteReserva', participante: instance_double('Usuario', id: 5))
+      allow(repositorios[:participantes]).to receive(:find_by_reserva).with(10).and_return([participante_existente])
+
+      expect { caso_de_uso.ejecutar(10, 5) }.to raise_error(ReservaSolapadaError)
     end
     # rubocop:enable RSpec/ExampleLength
   end
