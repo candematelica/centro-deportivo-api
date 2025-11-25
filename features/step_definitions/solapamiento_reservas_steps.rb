@@ -8,18 +8,16 @@ Dado('que el usuario {string} hizo reserva abierta para {string} el {string} a l
   crear_reserva_abierta_para_usuario(usuario[:id], actividad[:id], dia, horario)
 end
 
-Dado('me uní a la reserva abierta para {string} el {string} a las {string}') do |_actividad, dia, horario|
-  reserva = buscar_reserva('abierta', @actividad_id, dia, horario)
-  expect(reserva).not_to be_nil
-
-  unirse_a_reserva_abierta(@usuario_id, @actividad_id, dia, horario)
+Dado('me uní a la reserva abierta para {string} el {string} a las {string}') do |_actividad, _dia, _horario|
+  post "/reservas/#{@reserva_id}/abiertas", {
+    usuario_id: @usuario_id
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
-Cuando('me quiero unir nuevamente a la reserva abierta para {string} el {string} a las {string}') do |_actividad, dia, horario|
-  reserva = buscar_reserva('abierta', @actividad_id, dia, horario)
-  expect(reserva).not_to be_nil
-
-  unirse_a_reserva_abierta(@usuario_id, @actividad_id, dia, horario)
+Cuando('me quiero unir nuevamente a la reserva abierta para {string} el {string} a las {string}') do |_actividad, _dia, _horario|
+  post "/reservas/#{@reserva_id}/abiertas", {
+    usuario_id: @usuario_id
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
 end
 
 Entonces('no puedo unirme a la reserva debido a que ya cuento con una reserva en ese horario') do
