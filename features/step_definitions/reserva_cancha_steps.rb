@@ -93,7 +93,7 @@ end
 Cuando('reservo un turno para {string} para el día {string} a las {string}') do |actividad, fecha, horario|
   @horario = horario
   @fecha = formatear_fecha_visible_a_iso(fecha)
-  actividad_obj = app.settings.centro_deportivo.buscar_actividades.find { |a| |a.nombre == actividad }
+  actividad_obj = app.settings.centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }
   @actividad_id = actividad_obj.id
   @usuario_id = 1 
   @response = faraday.post('reservas', { actividad_id: @actividad_id,
