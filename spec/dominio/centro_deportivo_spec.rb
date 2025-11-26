@@ -97,6 +97,7 @@ describe CentroDeportivo do
     # rubocop :disable RSpec/ExampleLength
     it 'devuelve solo los horarios disponibles si hay reservas para una sola cancha' do
       proveedor_fecha.today = Date.new(2025, 11, 20)
+      proveedor_fecha.now = DateTime.new(2025, 11, 20, 7, 0, 0)
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1)])
       allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)
@@ -116,6 +117,8 @@ describe CentroDeportivo do
 
     it 'devuelve solo los horarios disponibles para múltiples canchas' do
       proveedor_fecha.today = Date.new(2025, 11, 20)
+      proveedor_fecha.now = DateTime.new(2025, 11, 20, 7, 0, 0)
+
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_canchas).to receive(:find_by_actividad).with(1).and_return([Cancha.new(1, 1), Cancha.new(1, 2)])
       allow(repositorio_reservas_recurrentes).to receive(:find_by_dia_semana_y_canchas)

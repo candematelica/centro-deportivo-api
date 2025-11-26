@@ -68,7 +68,7 @@ end
 
 Cuando('el día {string}  a las {string} cancela su turno exitosamente') do |fecha_cancelacion, horario_cancelacion|
   app.settings.proveedor_fecha.today = formatear_fecha_visible_a_iso(fecha_cancelacion)
-  app.settings.proveedor_fecha.now = Time.parse(horario_cancelacion)
+  app.settings.proveedor_fecha.now = Time.parse("#{fecha_cancelacion} #{horario_cancelacion}")
   put "/reservas/#{@reserva_id}/estado/cancelada"
   expect(last_response.status).to eq(200)
 end

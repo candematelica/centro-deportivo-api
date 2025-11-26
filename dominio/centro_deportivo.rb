@@ -220,13 +220,24 @@ class CentroDeportivo
     raise ActividadNoEncontradaError
   end
 
-  def horarios_validos(_fecha)
-    horarios = []
-    (HORA_APERTURA..HORA_CIERRE).each do |hora|
-      horarios << "#{hora.to_s.rjust(2, '0')}:00"
+  def horarios_validos(fecha)
+    proveedor_hora = normalize_proveedor_hora_actual
+    fecha_actual = @proveedor_fecha.obtener_fecha_actual
+
+    horas = (HORA_APERTURA..HORA_CIERRE).to_a
+
+    if fecha == fecha_actual && proveedor_hora.is_a?(Time)
+      horas = horas.select do |h|
+        Time.new(fecha.year, fecha.month, fecha.day, h, 0) >= proveedor_hora
+      end
     end
 
-    horarios
+    horas.map { |h| format('%02d:00', h) }
+  end
+
+  def normalize_proveedor_hora_actual
+    hora = @proveedor_fecha.obtener_hora_actual
+    hora.respond_to?(:to_time) && !hora.is_a?(Time) ? hora.to_time : hora
   end
 
   def obtener_actividad(actividad_id)

@@ -48,8 +48,6 @@ class CrearReserva
   end
 
   def validar_horario(fecha_date, horario)
-    # Primero validamos que el horario no sea pasado en la misma fecha,
-    # luego comprobamos que esté dentro del rango de horarios habilitados.
     validar_horario_no_pasado(fecha_date, horario)
     raise HorarioNoDisponibleError unless generar_horarios_habilitados.include?(horario)
   end
