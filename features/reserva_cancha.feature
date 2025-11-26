@@ -6,6 +6,7 @@ Característica: Reserva de cancha
     Y que existe un usuario registrado "dani"
     Y que existe un usuario registrado "cande"
     Y hoy es "03-11-2025" y son las "12:00"
+    Y que existe la actividad "Tenis" con 1 cancha
     Y que el centro deportivo está configurado en el horario de "08" a "22" horas
     Y que el centro deportivo tiene habilitado los dias "lunes,martes,miercoles,jueves,viernes"
 

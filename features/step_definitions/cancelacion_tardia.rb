@@ -30,7 +30,6 @@ Dado('ha realizado una reserva cerrada para {string} para el día {string} a las
                       horario:,
                       usuario_id: @usuario_id,
                       tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  puts "last_response body: #{last_response.body} "
   expect(last_response.status).to eq(201)
   @reserva = JSON.parse(last_response.body, symbolize_names: true)
 end
