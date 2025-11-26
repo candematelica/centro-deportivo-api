@@ -47,7 +47,6 @@ Característica: Reserva de cancha
     Entonces el primer turno disponible es a las "08:00"
     Y el último turno disponible es a las "22:00"
 
-   @wip 
   Escenario: US24.1 - Reserva de cancha en día pasado
     Dado que hoy es "03-11-2025" y son las "12:00"
     Cuando reservo un turno para "Tenis" para el día "02-11-2025" a las "12:00"

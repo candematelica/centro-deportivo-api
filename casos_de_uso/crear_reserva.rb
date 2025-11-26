@@ -18,6 +18,7 @@ class CrearReserva
   # rubocop:enable Metrics/ParameterLists
 
   def ejecutar(usuario_id, actividad_id, fecha, horario, tipo)
+    raise FechaNoValidaError if fecha < @proveedor_fecha.obtener_fecha_actual
     raise HorarioNoDisponibleError unless generar_horarios_habilitados.include?(horario)
 
     usuario = obtener_y_validar_usuario(usuario_id)

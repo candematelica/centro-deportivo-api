@@ -9,13 +9,12 @@ Dado('el usuario {string} con reputacion {float} a causa de {int} asistencias y 
   @usuario_id = @usuario[:id]
   (1..asistencias).each do |i|
     horario = format('%02d:00', 10 + i)
-    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario, Date.new(2025, 11, 8))
   end
   (1..inasistencias).each do |i|
     horario = format('%02d:00', 10 + asistencias + i)
-    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario)
-
-    app.settings.proveedor_fecha.today = Date.new(2025, 11, 0o5)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario, Date.new(2025, 11, 8))
+    app.settings.proveedor_fecha.today = Date.new(2025, 11, 8)
     app.settings.proveedor_fecha.now = Time.parse(horario)
     put "/reservas/#{@reserva[:id]}/estado/ausente"
     expect(last_response.status).to eq(200)

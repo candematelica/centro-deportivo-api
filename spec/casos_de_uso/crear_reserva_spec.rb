@@ -28,6 +28,11 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
   end
 
   describe 'ejecutar' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+    before(:each) do
+      # Fecha por defecto para los ejemplos de este spec
+      proveedor_fecha.today = Date.new(2025, 1, 8)
+    end
+
     it 'lanza error si usuario tiene baja reputacion' do
       usuario = instance_double('Usuario', reputacion: instance_double('Reputacion', penalizado?: true))
       actividad = Actividad.new('Padel', 4, 1500.0, 1)
@@ -129,6 +134,16 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva])
       allow(servicio_validador_disponibilidad_usuario).to receive(:validar_disponibilidad).and_raise(ReservaSolapadaError)
       expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(ReservaSolapadaError)
+    end
+
+    it 'no se reserva en día pasado' do
+      usuario = Usuario.new('juan@gmail.com', 'Juan', 'juan123')
+
+      allow(repositorio_usuarios).to receive(:find).with(1).and_return(usuario)
+      allow(repositorio_usuarios).to receive(:save).with(anything)
+      allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
+      allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return(nil)
+      expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 7), '10:00', ReservaCerrada::TIPO) }.to raise_error(FechaNoValidaError)
     end
   end
 end

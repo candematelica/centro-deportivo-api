@@ -46,6 +46,8 @@ Entonces('no es posible confirmar la ausencia') do
 end
 
 Dado('que realicé una reserva para la actividad {string} el {string} a las {string} y no asistí') do |nombre_actividad, fecha, horario|
+  app.settings.proveedor_fecha.today = Date.strptime(fecha, '%d-%m-%Y')
+  app.settings.proveedor_fecha.now = Time.parse("#{fecha} #{horario}")
   crear_usuario_con_reserva_para(nombre_actividad, fecha, horario)
 
   put "/reservas/#{@reserva[:id]}/estado/ausente"
@@ -53,6 +55,8 @@ Dado('que realicé una reserva para la actividad {string} el {string} a las {str
 end
 
 Dado('que realicé una reserva para la actividad {string} el {string} a las {string} y asistí') do |nombre_actividad, fecha, horario|
+  app.settings.proveedor_fecha.today = Date.strptime(fecha, '%d-%m-%Y')
+  app.settings.proveedor_fecha.now = Time.parse("#{fecha} #{horario}")
   crear_usuario_con_reserva_para(nombre_actividad, fecha, horario)
 
   fecha = Date.strptime(fecha, '%d-%m-%Y')
