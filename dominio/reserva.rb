@@ -7,6 +7,7 @@ class Reserva
   ESTADO_AUSENTE = 'ausente'.freeze
   ESTADO_INCOMPLETA = 'incompleta'.freeze
 
+  # TODO: Referenciar a objetos Usuario y Cancha en lugar de solo sus IDs.
   attr_accessor :actividad, :turno, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :estado_actualizado_en, :estado
 
   def initialize(actividad, turno, usuario_id, cancha_id)

@@ -1,3 +1,9 @@
+# TODOS:
+# - Los nuevos endpoints agregados se crearon en '/routes', se deberían extraer anteriores.
+# - Todos los endpoints tienen un logger.debug inicial con el mismo propósito,
+#   sería ideal sacarlos al hook before.
+# - Quedaría más limpio que la creación de repositorios, proveedores y casos de uso
+#   se haga en archivos separados, dejando app.rb solo para configuración de Sinatra + cargar rutas
 require 'sinatra'
 require 'sinatra/json'
 require 'sequel'

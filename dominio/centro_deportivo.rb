@@ -11,13 +11,15 @@ class ReservaNoEncontradaError < CentroDeportivoError; end
 
 class TipoDeReservaInvalidoError < CentroDeportivoError; end
 
+# TODO: Esta clase fue nuestro sistema inicial, creció mucho y pendiente de refactorizar
+# a Use Cases + Servicios. Las nuevas funcionalidades fueron implementadas como casos de usos.
 # rubocop:disable Metrics/ClassLength
 class CentroDeportivo
+  # TODO: Estas constantes se planean extraerse en una configuración externa
+  # via archivos ENV.
   HORA_APERTURA = 8
   HORA_CIERRE = 22
   RANGO_DIAS_RESERVA = 7
-  REPUTACION_PENALIZACION = 3.8
-  DIAS_PENALIZACION_AUSENCIA = 30
 
   # rubocop:disable Metrics/ParameterLists
   def initialize(repositorio_usuarios, repositorio_actividades, repositorio_canchas, proveedor_fecha, repositorio_reservas, repositorio_participantes_reserva, repositorio_reservas_recurrentes)
@@ -229,6 +231,8 @@ class CentroDeportivo
     raise ActividadNoEncontradaError
   end
 
+  # TODO: No resulta apropiado generar horarios como strings formateados, debería
+  # refactorizarse una clase Horario o adentro de Turno/TurnoRecurrente.
   def horarios_validos(fecha)
     proveedor_hora = normalize_proveedor_hora_actual
     fecha_actual = @proveedor_fecha.obtener_fecha_actual

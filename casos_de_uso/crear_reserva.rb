@@ -120,6 +120,9 @@ class CrearReserva
     @repositorio_usuarios.save(usuario)
   end
 
+  # TODO: No resulta apropiado generar horarios como strings formateados, debería
+  # refactorizarse una clase Horario o adentro de Turno/TurnoRecurrente - Este método
+  # debería extraerse a un servicio puesto que se utiliza en varios lugares.
   def generar_horarios_habilitados
     horarios = []
 

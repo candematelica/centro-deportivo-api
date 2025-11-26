@@ -2,6 +2,7 @@ class ReservaRecurrente
   ESTADO_ACTIVA = 'activa'.freeze
   ESTADO_CANCELADA = 'cancelada'.freeze
 
+  # TODO: Referenciar a objeto Cancha en lugar de solo su IDs.
   attr_reader :usuario, :actividad, :dia_semana, :horario, :cancha_id
   attr_accessor :id, :created_on, :updated_on, :proxima_fecha, :estado_actualizado_en, :estado
 
