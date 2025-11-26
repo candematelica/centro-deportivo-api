@@ -31,6 +31,7 @@ describe ServicioValidadorDisponibilidadUsuario do
 
   before(:each) do
     allow(repositorios[:reservas_recurrentes]).to receive(:find_by_usuario).with(1).and_return([reserva_existente])
+    allow(repositorios[:participantes]).to receive(:find_by_usuario).with(1).and_return([])
   end
 
   it 'levanta error si el usuario tiene una reserva recurrente que se solapa con el nuevo turno' do
@@ -59,10 +60,3 @@ describe ServicioValidadorDisponibilidadUsuario do
     expect { servicio.validar_disponibilidad(1, turno) }.to raise_error(ReservaSolapadaError)
   end
 end
-
-# CASOS:
-# abierta - abierta
-# recurrente - recurrente
-# abierta - recurrente
-# recurrente - cerrada
-# cerrada - cerrada
