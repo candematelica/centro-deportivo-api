@@ -18,7 +18,7 @@ class ProveedorPronosticoClimaWeatherApi
   def obtener_pronostico(turno)
     @logger.debug("[ProveedorPronosticoClimaWeatherApi] Obteniendo pronóstico para turno: #{turno.inspect}")
 
-    response = Faraday.get("http://api.weatherapi.com/v1/forecast.json?key=#{@token_api}&q=#{LAT},#{LON}&days=7&aqi=no&alerts=no")
+    response = Faraday.get("http://api.weatherapi.com/v1/forecast.json?key=#{@token_api}&q=#{LAT},#{LON}&days=14&aqi=no&alerts=no")
     if response.status != 200
       @logger.error("[ProveedorPronosticoClimaWeatherApi] Error al obtener pronóstico: #{response.status} - #{response.body}")
       raise NoSePudoObtenerPronosticoError
