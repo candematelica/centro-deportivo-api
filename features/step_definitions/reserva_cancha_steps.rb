@@ -1,11 +1,11 @@
 Dado('que existe un usuario registrado {string}') do |nombre_usuario|
-  post '/usuarios', {
+  response = faraday.post('usuarios', {
     username: nombre_usuario,
     nombre: nombre_usuario,
     email: "#{nombre_usuario}@test.com"
-  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' })
 
-  expect(last_response.status).to eq(201)
+  expect(response.status).to eq(201)
 end
 
 Dado('hoy es {string} y son las {string}') do |dia, hora|

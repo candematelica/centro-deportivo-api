@@ -6,13 +6,13 @@ Cuando('hago una reserva recurrente para la actividad {string} los {string} a la
 end
 
 Cuando('consulto mi historial de reservas recurrentes') do
-  get "/usuarios/#{@usuario_id}/reservas-recurrentes"
-  expect(last_response.status).to eq(200)
+  @response = faraday.get("usuarios/#{@usuario_id}/reservas-recurrentes")
+  expect(@response.status).to eq(200)
 end
 
 Entonces('veo la reserva recurrente para {string} los {string} a las {string} con próxima fecha {string}') do |nombre_actividad, dia, horario, proxima_fecha|
   actividad = buscar_actividad_por_nombre(nombre_actividad)
-  reserva_recurrente = JSON.parse(last_response.body).find do |rr|
+  reserva_recurrente = JSON.parse(@response.body).find do |rr|
     rr['dia_semana'] == obtener_dia_id_interno(dia) &&
       rr['horario'] == horario &&
       rr['actividad']['id'] == actividad[:id] &&

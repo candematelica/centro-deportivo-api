@@ -7,6 +7,7 @@ Característica: Reserva de cancha recurrente
     Y que existe un usuario registrado "cande"
     Y hoy es "03-11-2025" y son las "12:00"
 
+  @acceptance
   Escenario: US15.1 - Reserva recurrente de cancha exitosa
     Dado que soy un usuario registrado
     Y que existe la actividad "Tenis" con 1 cancha
