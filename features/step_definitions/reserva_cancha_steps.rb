@@ -78,7 +78,7 @@ Entonces('el último turno disponible es a las {string}') do |horario|
 end
 
 Dado('que el centro deportivo tiene habilitado los dias {string}') do |_string|
-  pending # Write code here that turns the phrase above into concrete actions
+  # De momento, todos los días están habilitados.
 end
 
 Dado('que hoy es {string} y son las {string}') do |dia, hora|

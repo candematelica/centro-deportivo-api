@@ -423,7 +423,8 @@ def obtener_mensaje_segun_excepcion(error)
     CondicionClimaticaNoAptaParaReservaError => 'Las condiciones climáticas no son aptas para realizar la reserva.',
     ReservaSolapadaError => 'Ya tienes una reserva para el turno seleccionado',
     FechaNoValidaError => 'La fecha de la reserva no es válida.',
-    HorarioNoValidoError => 'El horario de la reserva no es válido.'
+    HorarioNoValidoError => 'El horario de la reserva no es válido.',
+    DiaNoHabilitadoError => 'El día seleccionado no es hábil para reservas.'
   }[error.class]
 end
 
