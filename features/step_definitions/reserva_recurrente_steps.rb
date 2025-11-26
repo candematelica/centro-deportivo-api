@@ -24,7 +24,7 @@ end
 
 Cuando('el usuario {string} hace una reserva recurrente para {string} los {string} a las {string}') do |username, nombre_actividad, dia, horario|
   usuario = obtener_usuario_por_username(username)
-  crear_reserva_recurrente_para_usuario(usuario.id, nombre_actividad, dia, horario)
+  crear_reserva_recurrente_para_usuario(usuario[:id], nombre_actividad, dia, horario)
 
   @rr_usuario = usuario
   @rr_actividad = buscar_actividad_por_nombre(nombre_actividad)
@@ -34,16 +34,16 @@ end
 
 Cuando('el usuario {string} hace una reserva para {string} el {string} a las {string}') do |username, nombre_actividad, fecha, horario|
   usuario = obtener_usuario_por_username(username)
-  crear_reserva_para_usuario(usuario.id, nombre_actividad, fecha, horario)
+  crear_reserva_para_usuario(usuario[:id], nombre_actividad, fecha, horario)
   @fecha = formatear_fecha_visible_a_iso(fecha)
-  @usuario_id = usuario.id
+  @usuario_id = usuario[:id]
   @horario = horario
   @actividad_id = buscar_actividad_por_nombre(nombre_actividad).id
 end
 
 Dado('que el usuario {string} hizo una reserva para {string} el {string} a las {string}') do |username, nombre_actividad, fecha, horario|
   usuario = obtener_usuario_por_username(username)
-  crear_reserva_para_usuario(usuario.id, nombre_actividad, fecha, horario)
+  crear_reserva_para_usuario(usuario[:id], nombre_actividad, fecha, horario)
 end
 
 Entonces('se realiza la reserva recurrente exitosamente') do
@@ -51,7 +51,7 @@ Entonces('se realiza la reserva recurrente exitosamente') do
   reserva_recurrente = JSON.parse(last_response.body, symbolize_names: true)
   expect(reserva_recurrente).to have_key(:id)
   expect(reserva_recurrente[:actividad][:id]).to eq(@rr_actividad.id)
-  expect(reserva_recurrente[:usuario][:id]).to eq(@rr_usuario.id)
+  expect(reserva_recurrente[:usuario][:id]).to eq(@rr_usuario[:id])
   expect(reserva_recurrente[:dia_semana]).to eq(obtener_dia_id_interno(@rr_dia))
   expect(reserva_recurrente[:horario]).to eq(@rr_horario)
 end

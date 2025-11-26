@@ -9,7 +9,7 @@ end
 Cuando('el usuario {string} se une a la reserva abierta para {string} el {string} a las {string}') do |username, actividad_nombre, fecha, horario|
   actividad = buscar_actividad_por_nombre(actividad_nombre)
   usuario = obtener_usuario_por_username(username)
-  unirse_a_reserva_abierta(usuario.id, actividad.id, fecha, horario)
+  unirse_a_reserva_abierta(usuario[:id], actividad.id, fecha, horario)
 end
 
 Entonces('se notifica al usuario {string} que se completó la reserva abierta para {string} el {string} a las {string}') do |username, actividad_nombre, fecha, horario|

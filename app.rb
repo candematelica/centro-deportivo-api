@@ -212,6 +212,12 @@ get '/usuarios/por-username/:username' do
   username = params[:username]
   logger.debug("GET /usuarios/por-username/#{username}: #{@params}")
   usuario = centro_deportivo.obtener_usuario_por_username(username)
+
+  if usuario.nil?
+    status 404
+    return json({ error: 'Usuario no encontrado.' })
+  end
+
   status 200
   UsuarioDto.from_usuario(usuario).to_json
 end
