@@ -16,6 +16,7 @@ class ServicioValidadorDisponibilidadUsuario
       validar_disponibilidad_entre_recurrente(usuario_id, turno)
     else
       validar_disponibilidad_entre_abierta(usuario_id, turno)
+      validar_disponibilidad_entre_cerrada(usuario_id, turno)
     end
   end
 
@@ -38,6 +39,13 @@ class ServicioValidadorDisponibilidadUsuario
     participaciones = @repositorio_participaciones.find_by_usuario(usuario_id) || []
     participaciones.each do |participacion|
       raise ReservaSolapadaError if participacion_reserva_solapa?(participacion, turno)
+    end
+  end
+
+  def validar_disponibilidad_entre_cerrada(usuario_id, turno)
+    reservas = @repositorio_reservas.find_by_usuario(usuario_id) || []
+    reservas.each do |reserva|
+      raise ReservaSolapadaError if reserva_puntual_solapa?(reserva, usuario_id, turno)
     end
   end
 

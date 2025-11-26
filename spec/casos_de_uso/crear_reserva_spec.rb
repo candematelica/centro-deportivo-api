@@ -9,6 +9,8 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
   let(:servicio_buscador_canchas_disponibles) { instance_double('ServicioBuscadorCanchasDisponibles') }
   let(:repositorio_reservas) { instance_double('RepositorioReservas') }
   let(:repositorio_participantes_reserva) { instance_double('RepositorioParticipantesReserva') }
+  let(:servicio_validador_disponibilidad_usuario) { instance_double('ServicioValidadorDisponibilidadUsuario') }
+
   let(:casos_de_uso) do
     described_class.new(
       proveedor_fecha,
@@ -17,7 +19,8 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       repositorio_actividades,
       repositorio_participantes_reserva,
       proveedor_clima,
-      servicio_buscador_canchas_disponibles
+      servicio_buscador_canchas_disponibles,
+      servicio_validador_disponibilidad_usuario
     )
   end
 

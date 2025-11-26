@@ -93,7 +93,8 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_actividades,
     settings.repositorio_participaciones,
     settings.proveedor_pronostico_clima_proxy,
-    settings.servicio_buscador_canchas_disponibles
+    settings.servicio_buscador_canchas_disponibles,
+    settings.servicio_validador_disponibilidad_usuario
   )
   set :crear_reserva_recurrente,
       CrearReservaRecurrente.new(settings.proveedor_fecha_proxy,

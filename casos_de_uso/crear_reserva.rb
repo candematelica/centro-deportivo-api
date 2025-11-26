@@ -4,7 +4,8 @@ class CrearReserva
   HORA_CIERRE = 22
 
   # rubocop:disable Metrics/ParameterLists
-  def initialize(proveedor_fecha, repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_participantes_reserva, proveedor_clima, servicio_buscador_canchas_disponibles)
+  def initialize(proveedor_fecha, repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_participantes_reserva, proveedor_clima, servicio_buscador_canchas_disponibles,
+                 servicio_validador_disponibilidad_usuario)
     @proveedor_fecha = proveedor_fecha
     @repositorio_reservas = repositorio_reservas
     @repositorio_usuarios = repositorio_usuarios
@@ -12,6 +13,7 @@ class CrearReserva
     @repositorio_participantes_reserva = repositorio_participantes_reserva
     @proveedor_clima = proveedor_clima
     @servicio_buscador_canchas_disponibles = servicio_buscador_canchas_disponibles
+    @servicio_validador_disponibilidad_usuario = servicio_validador_disponibilidad_usuario
   end
   # rubocop:enable Metrics/ParameterLists
 
