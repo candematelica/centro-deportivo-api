@@ -4,8 +4,10 @@ require 'rack/test'
 require 'rspec/expectations'
 require 'faraday'
 
+IS_ACCEPTANCE = !(ENV['TARGET_HOST'].nil?)
+
 # If TARGET_HOST is provided, we will target that host instead of running the app locally
-if ENV['TARGET_HOST'].nil?
+if not IS_ACCEPTANCE
   require_relative '../../app.rb'
 
   DB = Configuration.db
@@ -22,12 +24,27 @@ if ENV['TARGET_HOST'].nil?
 end
 
 def faraday
-  if ENV['TARGET_HOST'].nil?
-    Faraday
-  else
+  if IS_ACCEPTANCE
     Faraday.new(url: ENV['TARGET_HOST'], headers: {
       'Authorization' => "Bearer #{ENV['AUTH_TOKEN']}"
     })
+  else
+    Faraday
+  end
+end
+
+def reset_acceptance
+  response = faraday.post('/test/reset/acceptance')
+  raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
+  response = faraday.delete('/test/proveedores/fecha')
+  raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
+  response = faraday.delete('/test/proveedores/pronostico-clima')
+  raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
+end
+
+BeforeAll do
+  if IS_ACCEPTANCE
+    reset_acceptance
   end
 end
 
@@ -38,9 +55,9 @@ After do |_scenario|
   # especificamente para tests de aceptación en pipeline,
   # para evitar estar matando siempre toda la db.
   # Manteniendo el comportamiento anterior para tests locales.
-  if ENV['TARGET_HOST'].nil?
-    faraday.post('/reset')
+  if IS_ACCEPTANCE
+    reset_acceptance
   else
-    faraday.post('/test/reset/acceptance')
+    faraday.post('/reset')
   end
 end

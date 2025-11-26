@@ -6,6 +6,7 @@ module TestRoutes
     register_get_proveedor_pronostico_clima(app)
     register_post_proveedor_pronostico_clima(app)
     register_delete_proveedor_pronostico_clima(app)
+    register_post_reset_acceptance(app)
   end
 
   def self.register_get_proveedor_fecha(app)
@@ -73,20 +74,27 @@ module TestRoutes
 
   def self.register_post_reset_acceptance(app) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     app.post '/test/reset/acceptance' do
-      usuarios_test = app.repositorio_usuarios.all.filter { |u| u.email.ends_with?('@test.com') }
+      usuarios_test = app.repositorio_usuarios.all.filter { |u| u.email.end_with?('@test.com') }
+      participaciones_test = app.repositorio_participaciones.all.filter { |p| usuarios_test.any? { |u| u.id == p.participante.id } }
       reservas_test = app.repositorio_reservas.all.filter { |r| usuarios_test.any? { |u| u.id == r.usuario_id } }
       reservas_recurrentes_test = app.repositorio_reservas_recurrentes.all.filter { |rr| usuarios_test.any? { |u| u.id == rr.usuario.id } }
 
+      puts "Resetting acceptance test data: #{usuarios_test.size} usuarios, #{participaciones_test.size} participaciones, #{reservas_test.size} reservas, #{reservas_recurrentes_test.size} reservas recurrentes."
+
+      participaciones_test.each do |participacion|
+        app.repositorio_participaciones.delete(participacion)
+      end
+
       reservas_test.each do |reserva|
-        app.repositorio_reservas.delete(reserva.id)
+        app.repositorio_reservas.delete(reserva)
       end
 
       usuarios_test.each do |usuario|
-        app.repositorio_usuarios.delete(usuario.id)
+        app.repositorio_usuarios.delete(usuario)
       end
 
       reservas_recurrentes_test.each do |reserva_recurrente|
-        app.repositorio_reservas_recurrentes.delete(reserva_recurrente.id)
+        app.repositorio_reservas_recurrentes.delete(reserva_recurrente)
       end
 
       status 200
