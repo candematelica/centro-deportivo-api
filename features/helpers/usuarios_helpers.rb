@@ -1,5 +1,5 @@
 def obtener_usuario_por_username(username)
-  response = faraday.get("/usuarios/por-username/#{username}")
+  response = faraday.get("usuarios/por-username/#{username}")
 
   return nil if response.status == 404
 

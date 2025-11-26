@@ -3,12 +3,12 @@ Dado('que soy un usuario registrado') do
   @usuario = obtener_usuario_por_username('usuario_test')
 
   if @usuario.nil?
-    response = faraday.post '/usuarios', {
+    response = faraday.post('usuarios', {
       username: 'usuario_test',
       nombre: 'usuario_test',
       email: 'usuario_test@test.com',
       telegram_chat_id: '123456789'
-    }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+    }.to_json, { 'CONTENT_TYPE' => 'application/json' })
     expect(response.status).to eq(201)
 
     @usuario = JSON.parse(response.body, symbolize_names: true)

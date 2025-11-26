@@ -1,7 +1,7 @@
 MENSAJE_ERROR_RESERVA_LLUVIA = 'Las condiciones climáticas no son aptas para realizar la reserva.'.freeze
 
 Dado('que se pronostica lluvia para el {string} a las {string}') do |dia, hora|
-  response = faraday.post('/test/proveedores/pronostico-clima', {
+  response = faraday.post('test/proveedores/pronostico-clima', {
     fecha: formatear_fecha_visible_a_iso(dia),
     horario: hora,
     apto: false
@@ -20,7 +20,7 @@ Entonces('no se realiza la reserva por mal clima') do
 end
 
 Dado('que no se pronostica lluvia para el {string} a las {string}') do |dia, hora|
-  response = faraday.post('/test/proveedores/pronostico-clima', {
+  response = faraday.post('test/proveedores/pronostico-clima', {
     fecha: formatear_fecha_visible_a_iso(dia),
     horario: hora,
     apto: true

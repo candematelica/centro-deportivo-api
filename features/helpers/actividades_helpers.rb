@@ -1,5 +1,5 @@
 def crear_actividad_con_canchas(nombre:, participantes: 2, precio: 1000, cantidad_canchas: 1) # rubocop:disable Metrics/AbcSize
-  response = faraday.post('/actividades', {
+  response = faraday.post('actividades', {
     nombre:,
     participantes:,
     precio:
@@ -8,7 +8,7 @@ def crear_actividad_con_canchas(nombre:, participantes: 2, precio: 1000, cantida
   actividad = JSON.parse(response.body, symbolize_names: true)
 
   cantidad_canchas.times do
-    response = faraday.post('/canchas', { id_actividad: actividad[:id] }.to_json, { 'CONTENT_TYPE' => 'application/json' })
+    response = faraday.post('canchas', { id_actividad: actividad[:id] }.to_json, { 'CONTENT_TYPE' => 'application/json' })
     expect(response.status).to eq(201)
   end
 
@@ -16,7 +16,7 @@ def crear_actividad_con_canchas(nombre:, participantes: 2, precio: 1000, cantida
 end
 
 def buscar_actividad_por_nombre(nombre)
-  response = faraday.get('/actividades')
+  response = faraday.get('actividades')
   expect(response.status).to eq(200)
   actividades = JSON.parse(response.body, symbolize_names: true)
   actividades.find { |actividad| actividad[:nombre] == nombre }

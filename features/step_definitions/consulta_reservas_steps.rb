@@ -3,7 +3,7 @@ Dado('no he realizado reservas') do
 end
 
 Cuando('consulto mi historial de reservas') do
-  @response = faraday.get "/usuarios/#{@usuario_id}/reservas"
+  @response = faraday.get("usuarios/#{@usuario_id}/reservas")
   expect(@response.status).to eq 200
 end
 
@@ -15,13 +15,8 @@ end
 Dado('he realizado la reserva para {string} el día {string} a las {string}') do |actividad, fecha, horario|
   @horario = horario
   @fecha = Date.strptime(fecha, '%d-%m-%Y').to_s
-  @usuario_id = app.settings.centro_deportivo.usuarios.find { |u| u.username == @nombre_usuario }.id
-  actividad_id = app.settings.centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
-  post '/reservas', { actividad_id:,
-                      fecha: @fecha,
-                      horario: @horario,
-                      usuario_id: @usuario_id,
-                      tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  crear_reserva_para_usuario(@usuario_id, actividad, fecha, horario)
+  expect(@response.status).to eq 201
 end
 
 Entonces('veo la reserva para {string} el día {string} a las {string}') do |nombre, fecha, horario|

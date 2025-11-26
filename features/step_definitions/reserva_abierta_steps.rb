@@ -21,11 +21,11 @@ end
 Cuando('creo una reserva abierta para {string} el {string} a las {string}') do |_actividad, fecha, horario|
   @fecha = formatear_fecha_visible_a_iso(fecha)
   @horario = horario
-  @response = faraday.post('/reservas', { actividad_id: @actividad_id,
-                                          fecha: @fecha,
-                                          horario:,
-                                          usuario_id: @usuario_id,
-                                          tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' })
+  @response = faraday.post('reservas', { actividad_id: @actividad_id,
+                                         fecha: @fecha,
+                                         horario:,
+                                         usuario_id: @usuario_id,
+                                         tipo_reserva: 'abierta' }.to_json, { 'CONTENT_TYPE' => 'application/json' })
 end
 
 Entonces('se crea la reserva abierta exitosamente') do

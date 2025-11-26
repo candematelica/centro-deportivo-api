@@ -43,7 +43,7 @@ Cuando('realizo la reserva para {string} el día {string} a las {string}') do |a
   @fecha = Date.strptime(fecha, '%d-%m-%Y').to_s
   @horario = horario
 
-  @response = faraday.post('/reservas', {
+  @response = faraday.post('reservas', {
     actividad_id: @actividad_id,
     fecha: @fecha,
     horario: @horario,

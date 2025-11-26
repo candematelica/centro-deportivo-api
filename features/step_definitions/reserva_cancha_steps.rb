@@ -9,7 +9,7 @@ Dado('que existe un usuario registrado {string}') do |nombre_usuario|
 end
 
 Dado('hoy es {string} y son las {string}') do |dia, hora|
-  response = faraday.post('/test/proveedores/fecha', {
+  response = faraday.post('test/proveedores/fecha', {
     fecha_actual: formatear_fecha_visible_a_iso(dia),
     hora_actual: hora
   }.to_json, { 'CONTENT_TYPE' => 'application/json' })
@@ -47,11 +47,11 @@ Cuando('el usuario {string} hace una reserva para {string} a las {string} de la 
   @fecha = formatear_fecha_visible_a_iso(fecha)
   @usuario_id = app.settings.centro_deportivo.usuarios.find { |u| u.username == username }.id
   @actividad_id = app.settings.centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
-  @response = faraday.post('/reservas', { actividad_id: @actividad_id,
-                                          fecha: @fecha,
-                                          horario: @horario,
-                                          usuario_id: @usuario_id,
-                                          tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' })
+  @response = faraday.post('reservas', { actividad_id: @actividad_id,
+                                         fecha: @fecha,
+                                         horario: @horario,
+                                         usuario_id: @usuario_id,
+                                         tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' })
 end
 
 Dado('que el centro deportivo está configurado en el horario de {string} a {string} horas') do |string, string2|

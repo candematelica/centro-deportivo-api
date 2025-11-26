@@ -1,7 +1,7 @@
 require_relative '../../lib/version'
 
 Cuando('pido get version') do
-  @response = faraday.get '/version'
+  @response = faraday.get 'version'
 end
 
 Entonces('obtengo la version de la api') do

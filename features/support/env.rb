@@ -36,9 +36,9 @@ def faraday
 end
 
 def reset_acceptance
-  response = faraday.post('/test/reset/acceptance')
+  response = faraday.post('test/reset/acceptance')
   raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
-  response = faraday.delete('/test/proveedores/fecha')
+  response = faraday.delete('test/proveedores/fecha')
   raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
 end
 
@@ -58,6 +58,6 @@ After do |_scenario|
   if IS_ACCEPTANCE
     reset_acceptance
   else
-    faraday.post('/reset')
+    faraday.post('reset')
   end
 end
