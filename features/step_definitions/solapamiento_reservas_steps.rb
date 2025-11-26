@@ -1,4 +1,4 @@
-MENSAJE_ERROR = 'Ya tienes una reserva para el turno seleccionado.'.freeze
+MENSAJE_ERROR = 'Ya tienes una reserva para el turno seleccionado'.freeze
 
 Dado('que el usuario {string} hizo reserva abierta para {string} el {string} a las {string}') do |username, actividad, dia, horario|
   usuario = obtener_usuario_por_username(username)
