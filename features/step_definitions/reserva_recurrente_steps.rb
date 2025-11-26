@@ -47,8 +47,8 @@ Dado('que el usuario {string} hizo una reserva para {string} el {string} a las {
 end
 
 Entonces('se realiza la reserva recurrente exitosamente') do
-  expect(last_response.status).to eq(201)
-  reserva_recurrente = JSON.parse(last_response.body, symbolize_names: true)
+  expect(@response.status).to eq(201)
+  reserva_recurrente = JSON.parse(@response.body, symbolize_names: true)
   expect(reserva_recurrente).to have_key(:id)
   expect(reserva_recurrente[:actividad][:id]).to eq(@rr_actividad[:id])
   expect(reserva_recurrente[:usuario][:id]).to eq(@rr_usuario[:id])

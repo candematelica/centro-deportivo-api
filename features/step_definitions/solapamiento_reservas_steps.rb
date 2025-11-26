@@ -35,8 +35,8 @@ Cuando('quiero hacer una reserva recurrente para la actividad {string} los {stri
 end
 
 Entonces('no se realiza la reserva debido a que ya cuento con una reserva en ese horario') do
-  expect(last_response.status).to eq(400)
-  error_response = JSON.parse(last_response.body, symbolize_names: true)
+  expect(@response.status).to eq(400)
+  error_response = JSON.parse(@response.body, symbolize_names: true)
   expect(error_response[:error]).to eq(MENSAJE_ERROR)
 end
 

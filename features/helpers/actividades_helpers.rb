@@ -16,9 +16,9 @@ def crear_actividad_con_canchas(nombre:, participantes: 2, precio: 1000, cantida
 end
 
 def buscar_actividad_por_nombre(nombre)
-  @response = faraday.get('/actividades')
-  expect(@response.status).to eq(200)
-  actividades = JSON.parse(@response.body, symbolize_names: true)
+  response = faraday.get('/actividades')
+  expect(response.status).to eq(200)
+  actividades = JSON.parse(response.body, symbolize_names: true)
   actividades.find { |actividad| actividad[:nombre] == nombre }
 end
 

@@ -43,14 +43,14 @@ Cuando('realizo la reserva para {string} el día {string} a las {string}') do |a
   @fecha = Date.strptime(fecha, '%d-%m-%Y').to_s
   @horario = horario
 
-  post '/reservas', {
+  @response = faraday.post('/reservas', {
     actividad_id: @actividad_id,
     fecha: @fecha,
     horario: @horario,
     usuario_id: @usuario_id,
     tipo_reserva: 'cerrada'
-  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  expect(last_response.status).to eq(201)
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' })
+  expect(@response.status).to eq(201)
 end
 
 Entonces('veo la reserva para {string} el día {string} a las {string} con estado {string}') do |actividad, fecha, horario, estado|

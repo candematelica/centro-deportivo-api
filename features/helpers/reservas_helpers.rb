@@ -12,19 +12,19 @@ def crear_reserva_para_usuario(usuario_id, nombre_actividad, fecha, horario)
   @fecha = formatear_fecha_visible_a_iso(fecha)
   @horario = horario
 
-  post '/reservas', {
+  @response = faraday.post('/reservas', {
     actividad_id: actividad[:id],
     fecha: formatear_fecha_visible_a_iso(fecha),
     horario:,
     usuario_id:,
     tipo_reserva: 'cerrada'
-  }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  }.to_json, { 'CONTENT_TYPE' => 'application/json' })
 end
 
 def buscar_reserva(tipo, actividad_id, fecha, horario) # rubocop:disable Metrics/AbcSize Razón: test helper que busca reducir duplicación
-  get '/reservas'
-  expect(last_response.status).to eq(200)
-  reservas = JSON.parse(last_response.body, symbolize_names: true)
+  response = faraday.get '/reservas'
+  expect(response.status).to eq(200)
+  reservas = JSON.parse(response.body, symbolize_names: true)
 
   reservas.find do |reserva|
     reserva[:tipo] == tipo &&
