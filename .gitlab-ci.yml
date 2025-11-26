@@ -83,7 +83,7 @@ acceptance_test_job:
   script:
     - gem install bundler --no-document
     - bundle install --without staging production
-    - TARGET_HOST=$TARGET_HOST bundle exec rake acceptance
+    - TARGET_HOST=$TARGET_HOST AUTH_TOKEN=$AUTH_TOKEN bundle exec rake acceptance
   only:
     - tags
   artifacts:
