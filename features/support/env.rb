@@ -21,6 +21,8 @@ if not IS_ACCEPTANCE
   def app
     Sinatra::Application
   end
+else
+  puts "Running acceptance tests against #{ENV['TARGET_HOST']}"
 end
 
 def faraday
@@ -37,8 +39,6 @@ def reset_acceptance
   response = faraday.post('/test/reset/acceptance')
   raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
   response = faraday.delete('/test/proveedores/fecha')
-  raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
-  response = faraday.delete('/test/proveedores/pronostico-clima')
   raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
 end
 
