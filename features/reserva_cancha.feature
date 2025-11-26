@@ -7,6 +7,7 @@ Característica: Reserva de cancha
     Y que existe un usuario registrado "cande"
     Y hoy es "03-11-2025" y son las "12:00"
     Y que el centro deportivo está configurado en el horario de "08" a "22" horas
+    Y que el centro deportivo tiene habilitado los dias "lunes,martes,miercoles,jueves,viernes"
 
   Escenario: US5.1 - Reserva de cancha exitosa
     Dado que existe la actividad "Tenis" con 1 cancha
@@ -45,4 +46,21 @@ Característica: Reserva de cancha
     Cuando se consulta los turnos disponibles para la actividad "Tenis" el día "10-11-2025"
     Entonces el primer turno disponible es a las "08:00"
     Y el último turno disponible es a las "22:00"
-    
+
+   @wip 
+  Escenario: US24.1 - Reserva de cancha en día pasado
+    Dado que hoy es "03-11-2025" y son las "12:00"
+    Cuando reservo un turno para "Tenis" para el día "02-11-2025" a las "12:00"
+    Entonces no se realiza la reserva
+
+@wip
+  Escenario: US24.2 - Reserva de cancha mismo día en horario pasado
+    Dado que hoy es "03-11-2025" y son las "12:00"
+    Cuando reservo un turno para "Tenis" para el día "03-11-2025" a las "10:00"
+    Entonces no se realiza la reserva
+
+@wip
+  Escenario: US24.3 - Reserva de cancha en día no habilitado
+    Dado que hoy es "03-11-2025" y son las "12:00"
+    Cuando reservo un turno para "Tenis" para el día "08-11-2025" a las "10:00"
+    Entonces no se realiza la reserva
