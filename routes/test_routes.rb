@@ -79,7 +79,7 @@ module TestRoutes
       reservas_test = app.repositorio_reservas.all.filter { |r| usuarios_test.any? { |u| u.id == r.usuario_id } }
       reservas_recurrentes_test = app.repositorio_reservas_recurrentes.all.filter { |rr| usuarios_test.any? { |u| u.id == rr.usuario.id } }
 
-      @app.logger.debug("Resetting acceptance test data: #{usuarios_test.size} usuarios, #{participaciones_test.size} participaciones, #{reservas_test.size} reservas,
+      app.logger.debug("Resetting acceptance test data: #{usuarios_test.size} usuarios, #{participaciones_test.size} participaciones, #{reservas_test.size} reservas,
       #{reservas_recurrentes_test.size} reservas recurrentes.")
 
       participaciones_test.each do |participacion|
