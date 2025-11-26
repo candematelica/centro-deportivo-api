@@ -42,7 +42,7 @@ def reset_acceptance
   raise StandardError, "Error resetting acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
   # Preconfiguro alguna fecha cualquiera para que se habilite el proveedor de test
   # en caso de estar habilitado el real
-  response = faraday.post("/test/proveedores/pronostico-clima", {
+  response = faraday.post("test/proveedores/pronostico-clima", {
     fecha: "2025-11-01",
     horario: "10:00",
     apto: true
@@ -72,7 +72,7 @@ end
 
 AfterAll do
   if IS_ACCEPTANCE
-    response = faraday.delete("/test/proveedores/pronostico-clima")
+    response = faraday.delete("test/proveedores/pronostico-clima")
     raise StandardError, "Error setting up acceptance test data: #{response.status} - #{response.body}" unless response.status == 200
   end
 end
