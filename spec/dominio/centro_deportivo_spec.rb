@@ -147,7 +147,7 @@ describe CentroDeportivo do
       allow(proveedor_fecha).to receive(:obtener_fecha_actual).and_return(fecha_actual)
       dias_disponibles = centro_deportivo.buscar_fechas_disponibles(id_actividad)
       expect(dias_disponibles.map(&:to_s)).to eq(
-        %w[2024-01-01 2024-01-02 2024-01-03 2024-01-04 2024-01-05 2024-01-06 2024-01-07]
+        %w[2024-01-01 2024-01-02 2024-01-03 2024-01-04 2024-01-05 2024-01-08 2024-01-09]
       )
     end
 

@@ -67,7 +67,16 @@ class CentroDeportivo
     validar_actividad_existente(id_actividad)
 
     fecha_actual = @proveedor_fecha.obtener_fecha_actual
-    (0...RANGO_DIAS_RESERVA).map { |i| fecha_actual + i }
+
+    fechas = []
+    fecha = fecha_actual
+
+    while fechas.size < RANGO_DIAS_RESERVA
+      fechas << fecha if (1..5).cover?(fecha.wday)
+      fecha += 1
+    end
+
+    fechas
   end
 
   def obtener_participantes_de_reserva(reserva_id)
