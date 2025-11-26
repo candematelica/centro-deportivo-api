@@ -16,7 +16,7 @@
   ],
   "info": {
     "description": "Swagger para la OpenAPI del servidor REST",
-    "version": "0.17.6",
+    "version": "0.17.7",
     "title": "Servidor REST",
     "termsOfService": "",
     "contact": {
