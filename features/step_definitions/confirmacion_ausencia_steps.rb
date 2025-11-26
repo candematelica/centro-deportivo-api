@@ -23,6 +23,7 @@ def crear_usuario_con_reserva_para(nombre_actividad, fecha, horario)
     usuario_id: @usuario[:id],
     tipo_reserva: 'cerrada'
   }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  puts last_response.body
   expect(last_response.status).to eq(201)
   @reserva = JSON.parse(last_response.body, symbolize_names: true)
 end

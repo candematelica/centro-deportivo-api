@@ -18,20 +18,60 @@ class CrearReserva
   # rubocop:enable Metrics/ParameterLists
 
   def ejecutar(usuario_id, actividad_id, fecha, horario, tipo)
-    raise FechaNoValidaError if fecha < @proveedor_fecha.obtener_fecha_actual
-    raise HorarioNoDisponibleError unless generar_horarios_habilitados.include?(horario)
-
+    turno = validar_y_crear_turno(fecha, horario)
     usuario = obtener_y_validar_usuario(usuario_id)
-    # usuario.resetear_penalizacion_si_expiro(@proveedor_fecha.obtener_fecha_actual)
     actividad = obtener_y_validar_actividad(actividad_id)
-    turno = Turno.new(horario, fecha)
+
     @servicio_validador_disponibilidad_usuario.validar_disponibilidad(usuario_id, turno)
     verificar_condicion_climatica(turno)
+
     cancha = @servicio_buscador_canchas_disponibles.obtener_cancha_a_asignar(actividad, turno, tipo)
     crear_reserva(usuario, actividad, turno, tipo, cancha)
   end
 
   private
+
+  def validar_y_crear_turno(fecha, horario)
+    fecha_date = convertir_a_date(fecha)
+    validar_fecha(fecha_date)
+    validar_horario(fecha_date, horario)
+
+    Turno.new(horario, fecha)
+  end
+
+  def convertir_a_date(fecha)
+    fecha.respond_to?(:to_date) ? fecha.to_date : fecha
+  end
+
+  def validar_fecha(fecha_date)
+    raise FechaNoValidaError if fecha_date < @proveedor_fecha.obtener_fecha_actual
+  end
+
+  def validar_horario(fecha_date, horario)
+    # Primero validamos que el horario no sea pasado en la misma fecha,
+    # luego comprobamos que esté dentro del rango de horarios habilitados.
+    validar_horario_no_pasado(fecha_date, horario)
+    raise HorarioNoDisponibleError unless generar_horarios_habilitados.include?(horario)
+  end
+
+  def validar_horario_no_pasado(fecha_date, horario)
+    return unless fecha_date == @proveedor_fecha.obtener_fecha_actual
+
+    turno_time = crear_time_desde_horario(fecha_date, horario)
+    hora_actual = normalizar_hora_actual
+
+    raise HorarioNoValidoError if turno_time < hora_actual
+  end
+
+  def crear_time_desde_horario(fecha_date, horario)
+    h, m = horario.split(':').map(&:to_i)
+    Time.new(fecha_date.year, fecha_date.month, fecha_date.day, h, m)
+  end
+
+  def normalizar_hora_actual
+    hora_actual = @proveedor_fecha.obtener_hora_actual
+    hora_actual.respond_to?(:to_time) && !hora_actual.is_a?(Time) ? hora_actual.to_time : hora_actual
+  end
 
   def obtener_y_validar_actividad(actividad_id)
     @repositorio_actividades.find(actividad_id)
@@ -55,7 +95,6 @@ class CrearReserva
     @repositorio_reservas.save(reserva)
 
     actualizar_reservas_usuario(usuario)
-    # TODO: Delegar responsabilidad a ReservaAbierta, que internamente almacene sus participantes.
     agregar_participante_a_reserva(reserva, usuario)
 
     reserva
@@ -66,7 +105,6 @@ class CrearReserva
     @repositorio_usuarios.save(usuario)
   end
 
-  # TODO: Extraer a configuración modelada, quizás un método Configuracion.obtener_horarios_habilitados
   def generar_horarios_habilitados
     horarios = []
 
@@ -77,7 +115,6 @@ class CrearReserva
     horarios
   end
 
-  # TODO: Extraer a servicio para reutilizar con reservas recurrentes también
   def cancelar_reservas_incompletas_en_cancha(cancha, fecha, horario)
     @repositorio_reservas.find_by_fecha_horario_cancha_ids([cancha.id], fecha, horario).each do |reserva|
       next unless reserva.estado == Reserva::ESTADO_INCOMPLETA

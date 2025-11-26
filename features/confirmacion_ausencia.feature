@@ -6,7 +6,7 @@ Característica: Confirmación de ausencia
 
   Antecedentes:
     Dado que existe la actividad "Tenis" con 1 cancha
-    Y hoy es "01-11-2025" y son las "12:00"
+    Y hoy es "01-11-2025" y son las "09:00"
 
   Escenario: US9.1 - Confirmación de ausencia
     Dado que existe una reserva para la actividad "Tenis" el "01-11-2025" a las "10:00"
