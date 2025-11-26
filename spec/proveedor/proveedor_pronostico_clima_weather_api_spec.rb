@@ -2,7 +2,7 @@ require_relative '../../proveedor/proveedor_pronostico_clima_weather_api'
 require 'webmock/rspec'
 
 def stub_weather_api_forecast_response(token, status, turno, codigo_condicion)
-  stub_request(:get, "http://api.weatherapi.com/v1/forecast.json?key=#{token}&q=-34.603722,-58.381592&days=7&aqi=no&alerts=no").to_return(
+  stub_request(:get, "http://api.weatherapi.com/v1/forecast.json?key=#{token}&q=-34.603722,-58.381592&days=14&aqi=no&alerts=no").to_return(
     status:,
     body: {
       forecast: {
@@ -28,7 +28,7 @@ def stub_weather_api_forecast_response(token, status, turno, codigo_condicion)
 end
 
 def stub_weather_api_forecast_response_failure(token, status)
-  stub_request(:get, "http://api.weatherapi.com/v1/forecast.json?key=#{token}&q=-34.603722,-58.381592&days=7&aqi=no&alerts=no").to_return(
+  stub_request(:get, "http://api.weatherapi.com/v1/forecast.json?key=#{token}&q=-34.603722,-58.381592&days=14&aqi=no&alerts=no").to_return(
     status:,
     body: '',
     headers: { 'Content-Type' => 'application/json' }
