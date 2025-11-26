@@ -12,8 +12,8 @@ class ServicioValidadorDisponibilidadUsuario
       validar_disponibilidad_entre_recurrente(usuario_id, turno)
       validar_disponibilidad_entre_unica_y_recurrente(usuario_id, turno)
     else
-      validar_disponibilidad_entre_abierta(usuario_id, turno)
-      validar_disponibilidad_entre_cerrada(usuario_id, turno)
+      validar_disponibilidad_reservas_propias(usuario_id, turno)
+      validar_disponibilidad_reservas_participadas(usuario_id, turno)
     end
   end
 
@@ -27,7 +27,7 @@ class ServicioValidadorDisponibilidadUsuario
     end
   end
 
-  def validar_disponibilidad_entre_abierta(usuario_id, turno)
+  def validar_disponibilidad_reservas_participadas(usuario_id, turno)
     reservas = @repositorio_reservas.find_by_usuario(usuario_id) || []
     reservas.each do |reserva|
       raise ReservaSolapadaError if reserva_puntual_solapa?(reserva, usuario_id, turno)
@@ -39,7 +39,7 @@ class ServicioValidadorDisponibilidadUsuario
     end
   end
 
-  def validar_disponibilidad_entre_cerrada(usuario_id, turno)
+  def validar_disponibilidad_reservas_propias(usuario_id, turno)
     reservas = @repositorio_reservas.find_by_usuario(usuario_id) || []
     reservas.each do |reserva|
       raise ReservaSolapadaError if reserva_puntual_solapa?(reserva, usuario_id, turno)
