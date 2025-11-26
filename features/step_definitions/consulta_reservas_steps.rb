@@ -1,5 +1,3 @@
-centro_deportivo = app.settings.centro_deportivo
-
 Dado('no he realizado reservas') do
   # nada
 end
@@ -16,8 +14,8 @@ end
 Dado('he realizado la reserva para {string} el día {string} a las {string}') do |actividad, fecha, horario|
   @horario = horario
   @fecha = Date.strptime(fecha, '%d-%m-%Y').to_s
-  @usuario_id = centro_deportivo.usuarios.find { |u| u.username == @nombre_usuario }.id
-  actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
+  @usuario_id = app.settings.centro_deportivo.usuarios.find { |u| u.username == @nombre_usuario }.id
+  actividad_id = app.settings.centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
   post '/reservas', { actividad_id:,
                       fecha: @fecha,
                       horario: @horario,

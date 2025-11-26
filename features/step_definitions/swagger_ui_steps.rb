@@ -1,5 +1,5 @@
 Cuando('solicito la especificación de la API con estándar OpenAPI') do
-  @response = Faraday.get('/openapi.json')
+  @response = faraday.get('/openapi.json')
 end
 
 Entonces('la recibo exitosamente y sigue el estándar versión {string}') do |version_estandar|
@@ -10,7 +10,7 @@ Entonces('la recibo exitosamente y sigue el estándar versión {string}') do |ve
 end
 
 Cuando('solicito la interfaz Swagger') do
-  @response = Faraday.get('/swagger')
+  @response = faraday.get('/swagger')
 end
 
 Entonces('la recibo exitosamente') do

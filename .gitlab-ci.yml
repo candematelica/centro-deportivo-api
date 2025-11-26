@@ -75,6 +75,22 @@ deploy_test_job:
     - ./scripts/smoke_test.sh $TARGET_HOST $VERSION
   only:
     - tags
+
+acceptance_test_job:
+  stage: acceptance_test
+  environment: test
+  needs: ["deploy_test_job"]
+  script:
+    - gem install bundler --no-document
+    - bundle install --without staging production
+    - TARGET_HOST=$TARGET_HOST bundle exec rake acceptance
+  only:
+    - tags
+  artifacts:
+    when: always
+    paths:
+      - reports/
+
 deploy_prod_job:
   stage: deploy_prod
   image: nicopaez/kubectl:1.32.5

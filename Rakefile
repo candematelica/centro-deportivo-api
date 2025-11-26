@@ -45,6 +45,11 @@ Cucumber::Rake::Task.new(:acceptance_report) do |task|
                         '--format html -o reports/cucumber.html']
 end
 
+Cucumber::Rake::Task.new(:acceptance_test) do |task|
+  task.cucumber_opts = ['features', '--publish-quiet', '--tags \'not @wip and @acceptance\'', '--format pretty',
+                        '--format html -o reports/cucumber.html']
+end
+
 require 'rspec/core/rake_task'
 RSpec::Core::RakeTask.new(:spec) do |task|
   task.rspec_opts = '--color --format d'
@@ -61,3 +66,5 @@ end
 task ci: %i[acceptance_report spec_report rubocop_report]
 
 task default: %i[cucumber spec rubocop]
+
+task acceptance: %i[acceptance_test]

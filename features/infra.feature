@@ -1,6 +1,7 @@
 # language: es
 Característica: Infraestructura
 
+@acceptance
 Escenario: infra-1: endpoint /version incluye la version
   Cuando pido get version
   Entonces obtengo la version de la api

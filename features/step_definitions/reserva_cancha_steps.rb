@@ -1,5 +1,3 @@
-centro_deportivo = app.settings.centro_deportivo
-
 Dado('que existe un usuario registrado {string}') do |nombre_usuario|
   post '/usuarios', {
     username: nombre_usuario,
@@ -57,8 +55,8 @@ end
 Cuando('el usuario {string} hace una reserva para {string} a las {string} de la actividad {string}') do |username, fecha, horario, actividad|
   @horario = horario
   @fecha = formatear_fecha_visible_a_iso(fecha)
-  @usuario_id = centro_deportivo.usuarios.find { |u| u.username == username }.id
-  @actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
+  @usuario_id = app.settings.centro_deportivo.usuarios.find { |u| u.username == username }.id
+  @actividad_id = app.settings.centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
   post '/reservas', { actividad_id: @actividad_id,
                       fecha: @fecha,
                       horario: @horario,
@@ -75,7 +73,7 @@ Dado('que no existen reservas realizadas para el día {string}') do |string|
 end
 
 Cuando('se consulta los turnos disponibles para la actividad {string} el día {string}') do |actividad, fecha|
-  actividad_id = centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
+  actividad_id = app.settings.centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }.id
   get("/actividades/#{actividad_id}/horarios-disponibles", { fecha: Date.strptime(fecha, '%d-%m-%Y') })
   expect(last_response.status).to eq(200)
   @turnos = JSON.parse(last_response.body, symbolize_names: true)
