@@ -48,4 +48,21 @@ describe ServicioValidadorDisponibilidadUsuario do
 
     expect { servicio.validar_disponibilidad(1, turno) }.to raise_error(ReservaSolapadaError)
   end
+
+  it 'levanta error para reserva recurrente solapada con un turno unico' do
+    turno = instance_double('TurnoRecurrente', dia_semana: 'miercoles', horario: '10:00') # same object used in reservation so == works with doubles
+    reserva = instance_double('Reserva', turno:, usuario_id: 1, estado: 'confirmada')
+
+    allow(repositorios[:reservas]).to receive(:find_by_usuario).with(1).and_return([reserva])
+    allow(repositorios[:reservas_recurrentes]).to receive(:find_by_usuario).with(1).and_return([])
+
+    expect { servicio.validar_disponibilidad(1, turno) }.to raise_error(ReservaSolapadaError)
+  end
 end
+
+# CASOS:
+# abierta - abierta
+# recurrente - recurrente
+# abierta - recurrente
+# recurrente - cerrada
+# cerrada - cerrada
