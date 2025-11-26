@@ -15,9 +15,9 @@ Característica: Reserva de cancha recurrente
     Entonces veo la reserva recurrente para "Tenis" los "lunes" a las "15:00" con próxima fecha "10-11-2025"
 
   Escenario: US15.2 - Reservas recurrente y única en misma actividad y fecha
-    Dado que existe la actividad "Tenis" con 2 canchas
-    Cuando el usuario "agus" hace una reserva recurrente para "Tenis" los "martes" a las "15:00"
-    Y el usuario "dani" hace una reserva para "Tenis" el "04-11-2025" a las "15:00"
+    Dado que existe la actividad "Futbol 5" con 2 canchas
+    Cuando el usuario "agus" hace una reserva recurrente para "Futbol 5" los "martes" a las "15:00"
+    Y el usuario "dani" hace una reserva para "Futbol 5" el "04-11-2025" a las "15:00"
     Entonces se reserva exitosamente
 
   Escenario: US15.3 - Reserva recurente fallida por falta de disponibilidad con reserva única

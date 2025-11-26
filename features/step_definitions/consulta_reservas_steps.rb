@@ -3,11 +3,12 @@ Dado('no he realizado reservas') do
 end
 
 Cuando('consulto mi historial de reservas') do
-  get "/usuarios/#{@usuario_id}/reservas"
+  @response = faraday.get "/usuarios/#{@usuario_id}/reservas"
+  expect(@response.status).to eq 200
 end
 
 Entonces('no obtengo reservas') do
-  reservas = JSON.parse(last_response.body, symbolize_names: true)
+  reservas = JSON.parse(@response.body, symbolize_names: true)
   expect(reservas).to be_empty
 end
 
@@ -24,8 +25,7 @@ Dado('he realizado la reserva para {string} el día {string} a las {string}') do
 end
 
 Entonces('veo la reserva para {string} el día {string} a las {string}') do |nombre, fecha, horario|
-  expect(last_response.status).to eq(200)
-  reservas = JSON.parse(last_response.body, symbolize_names: true)
+  reservas = JSON.parse(@response.body, symbolize_names: true)
 
   # Convertir la fecha del parámetro al mismo formato que se usó al crear la reserva
   fecha_iso = Date.strptime(fecha, '%d-%m-%Y').to_s

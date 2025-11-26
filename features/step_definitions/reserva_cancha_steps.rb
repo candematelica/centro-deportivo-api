@@ -9,7 +9,7 @@ Dado('que existe un usuario registrado {string}') do |nombre_usuario|
 end
 
 Dado('hoy es {string} y son las {string}') do |dia, hora|
-  response = Faraday.post('/test/proveedores/fecha', {
+  response = faraday.post('/test/proveedores/fecha', {
     fecha_actual: formatear_fecha_visible_a_iso(dia),
     hora_actual: hora
   }.to_json, { 'CONTENT_TYPE' => 'application/json' })
@@ -18,13 +18,7 @@ Dado('hoy es {string} y son las {string}') do |dia, hora|
 end
 
 Dado('que existe la actividad {string} con {int} canchas') do |nombre_actividad, cantidad_canchas|
-  post '/actividades', { nombre: nombre_actividad, participantes: 2, precio: 100 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  expect(last_response.status).to eq(201)
-  actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
-  (1..cantidad_canchas).each do |_i|
-    post '/canchas', { id_actividad: actividad_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-    expect(last_response.status).to eq(201)
-  end
+  obtener_o_crear_actividad_por_nombre(nombre_actividad, cantidad_canchas)
 end
 
 Entonces('se reserva exitosamente') do
@@ -44,12 +38,8 @@ Entonces('no se realiza la reserva') do
 end
 
 Dado('que existe la actividad {string} con 1 cancha') do |nombre_actividad|
-  post '/actividades', { nombre: nombre_actividad, participantes: 2, precio: 100 }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  expect(last_response.status).to eq(201)
-
-  @actividad_id = JSON.parse(last_response.body, symbolize_names: true)[:id]
-  post '/canchas', { id_actividad: @actividad_id }.to_json, { 'CONTENT_TYPE' => 'application/json' }
-  expect(last_response.status).to eq(201)
+  actividad = obtener_o_crear_actividad_por_nombre(nombre_actividad, 1)
+  @actividad_id = actividad[:id]
 end
 
 Cuando('el usuario {string} hace una reserva para {string} a las {string} de la actividad {string}') do |username, fecha, horario, actividad|

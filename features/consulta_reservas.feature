@@ -3,11 +3,12 @@
 Característica: Consulta de reservas
   Antecedentes:
     Dado que soy un usuario registrado
-    Y que existe la actividad "Tenis" con 2 canchas
+    Y que existe la actividad "Tenis" con 1 cancha
     Y que existe la actividad "Futbol 5" con 2 canchas
     Y hoy es "03-11-2025" y son las "12:00"
     Y que el centro deportivo está configurado en el horario de "08" a "22" horas
 
+  @acceptance
   Escenario: US6.1 - Consulta de historial sin reservas
     Dado no he realizado reservas
     Cuando consulto mi historial de reservas

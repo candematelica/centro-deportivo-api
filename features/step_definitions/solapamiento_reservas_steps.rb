@@ -3,7 +3,7 @@ MENSAJE_ERROR = 'Ya tienes una reserva para el turno seleccionado.'.freeze
 Dado('que el usuario {string} hizo reserva abierta para {string} el {string} a las {string}') do |username, actividad, dia, horario|
   usuario = obtener_usuario_por_username(username)
   actividad = buscar_actividad_por_nombre(actividad)
-  @actividad_id = actividad.id
+  @actividad_id = actividad[:id]
   @fecha = formatear_fecha_visible_a_iso(dia)
   crear_reserva_abierta_para_usuario(usuario[:id], actividad[:id], dia, horario)
 end
