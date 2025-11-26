@@ -8,8 +8,6 @@ class ServicioValidadorDisponibilidadUsuario
   end
 
   def validar_disponibilidad(usuario_id, turno)
-    puts "DEBUG: Usuario #{usuario_id} validado para la reserva ."
-    puts turno.inspect
     if turno.respond_to?(:dia_semana) && !turno.respond_to?(:fecha)
       validar_disponibilidad_entre_recurrente(usuario_id, turno)
     else

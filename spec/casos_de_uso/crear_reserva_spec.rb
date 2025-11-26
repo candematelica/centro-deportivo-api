@@ -3,14 +3,6 @@ require_relative '../../proveedor/proveedor_pronostico_clima_test'
 
 describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
   let(:proveedor_fecha) { ProveedorFechaTest.new }
-  let(:proveedor_clima) { ProveedorPronosticoClimaTest.new }
-  let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
-  let(:repositorio_actividades) { instance_double('RepositorioActividades') }
-  let(:servicio_buscador_canchas_disponibles) { instance_double('ServicioBuscadorCanchasDisponibles') }
-  let(:repositorio_reservas) { instance_double('RepositorioReservas') }
-  let(:repositorio_participantes_reserva) { instance_double('RepositorioParticipantesReserva') }
-  let(:servicio_validador_disponibilidad_usuario) { instance_double('ServicioValidadorDisponibilidadUsuario') }
-
   let(:casos_de_uso) do
     described_class.new(
       proveedor_fecha,
@@ -22,6 +14,17 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       servicio_buscador_canchas_disponibles,
       servicio_validador_disponibilidad_usuario
     )
+  end
+  let(:proveedor_clima) { ProveedorPronosticoClimaTest.new }
+  let(:repositorio_usuarios) { instance_double('RepositorioUsuarios') }
+  let(:repositorio_actividades) { instance_double('RepositorioActividades') }
+  let(:servicio_buscador_canchas_disponibles) { instance_double('ServicioBuscadorCanchasDisponibles') }
+  let(:repositorio_reservas) { instance_double('RepositorioReservas') }
+  let(:repositorio_participantes_reserva) { instance_double('RepositorioParticipantesReserva') }
+  let(:servicio_validador_disponibilidad_usuario) { instance_double('ServicioValidadorDisponibilidadUsuario') }
+
+  before(:each) do
+    allow(servicio_validador_disponibilidad_usuario).to receive(:validar_disponibilidad)
   end
 
   describe 'ejecutar' do # rubocop:disable RSpec/MultipleMemoizedHelpers
@@ -124,6 +127,7 @@ describe CrearReserva do # rubocop:disable RSpec/MultipleMemoizedHelpers
       allow(repositorio_actividades).to receive(:find).with(1).and_return(Actividad.new('Tenis', 2, 1000.0, 1))
       allow(repositorio_reservas).to receive(:save).with(reserva)
       allow(repositorio_reservas).to receive(:find_by_usuario).with(1).and_return([reserva])
+      allow(servicio_validador_disponibilidad_usuario).to receive(:validar_disponibilidad).and_raise(ReservaSolapadaError)
       expect { casos_de_uso.ejecutar(1, 1, Date.new(2025, 1, 9), '10:00', ReservaCerrada::TIPO) }.to raise_error(ReservaSolapadaError)
     end
   end

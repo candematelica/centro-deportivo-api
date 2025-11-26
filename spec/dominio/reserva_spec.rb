@@ -17,12 +17,5 @@ describe Reserva do
       reserva = described_class.new(actividad, Turno.new('18:00', '19:00'), 44, 2)
       expect(reserva).to have_attributes(actividad:, turno: an_instance_of(Turno), usuario_id: 44, cancha_id: 2)
     end
-
-    it 'se solapan dos reservas con mismo turno' do
-      turno = Turno.new('10:00', '11:00')
-      reserva1 = described_class.new(actividad, turno, 1, 1)
-
-      expect(reserva1.se_solapa_con?(1, turno)).to be true
-    end
   end
 end

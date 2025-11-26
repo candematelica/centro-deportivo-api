@@ -77,12 +77,12 @@ Entonces('el último turno disponible es a las {string}') do |horario|
   expect(@turnos.last).to eq(horario)
 end
 
-Dado('que el centro deportivo tiene habilitado los dias {string}') do |string|
+Dado('que el centro deportivo tiene habilitado los dias {string}') do |_string|
   pending # Write code here that turns the phrase above into concrete actions
 end
 
 Dado('que hoy es {string} y son las {string}') do |dia, hora|
-response = faraday.post('test/proveedores/fecha', {
+  response = faraday.post('test/proveedores/fecha', {
     fecha_actual: formatear_fecha_visible_a_iso(dia),
     hora_actual: hora
   }.to_json, { 'CONTENT_TYPE' => 'application/json' })
@@ -95,7 +95,7 @@ Cuando('reservo un turno para {string} para el día {string} a las {string}') do
   @fecha = formatear_fecha_visible_a_iso(fecha)
   actividad_obj = app.settings.centro_deportivo.buscar_actividades.find { |a| a.nombre == actividad }
   @actividad_id = actividad_obj.id
-  @usuario_id = 1 
+  @usuario_id = 1
   @response = faraday.post('reservas', { actividad_id: @actividad_id,
                                          fecha: @fecha,
                                          horario: @horario,

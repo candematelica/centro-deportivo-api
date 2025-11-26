@@ -7,7 +7,7 @@ class Reserva
   ESTADO_AUSENTE = 'ausente'.freeze
   ESTADO_INCOMPLETA = 'incompleta'.freeze
 
-  attr_accessor :actividad, :turno, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :estado_actualizado_en, :estado, :pariticipantes
+  attr_accessor :actividad, :turno, :usuario_id, :cancha_id, :id, :created_on, :updated_on, :estado_actualizado_en, :estado
 
   def initialize(actividad, turno, usuario_id, cancha_id)
     @actividad = actividad
@@ -15,8 +15,6 @@ class Reserva
     @usuario_id = usuario_id
     @cancha_id = cancha_id
     @estado = ESTADO_CONFIRMADA
-    @pariticipantes = []
-    @pariticipantes << usuario_id
   end
 
   def modificar_estado(nuevo_estado, estado_actualizado_en = Time.now)
@@ -39,16 +37,6 @@ class Reserva
   def tipo
     raise NotImplementedError, 'Este método debe ser implementado en las subclases'
   end
-
-  def se_solapa_con?(usuario_id, turno)
-    raise NotImplementedError, 'Este método debe ser implementado en las subclases'
-  end
-
-  private
-
-  def mismo_turno_y_estado_no_cancelado?(turno)
-    @turno == turno && @estado != ESTADO_CANCELADA
-  end
 end
 
 class ReservaAbierta < Reserva
@@ -62,10 +50,6 @@ class ReservaAbierta < Reserva
   def tipo
     TIPO
   end
-
-  def se_solapa_con?(usuario_id, turno)
-    mismo_turno_y_estado_no_cancelado?(turno) && @pariticipantes.include?(usuario_id) ? true : false
-  end
 end
 
 class ReservaCerrada < Reserva
@@ -73,9 +57,5 @@ class ReservaCerrada < Reserva
 
   def tipo
     TIPO
-  end
-
-  def se_solapa_con?(usuario_id, turno)
-    @usuario_id == usuario_id && mismo_turno_y_estado_no_cancelado?(turno) ? true : false
   end
 end
