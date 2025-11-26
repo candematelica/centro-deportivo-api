@@ -6,15 +6,15 @@ Característica: Confirmación de ausencia
 
   Antecedentes:
     Dado que existe la actividad "Tenis" con 1 cancha
-    Y hoy es "01-11-2025" y son las "09:00"
+    Y hoy es "03-11-2025" y son las "09:00"
 
   Escenario: US9.1 - Confirmación de ausencia
-    Dado que existe una reserva para la actividad "Tenis" el "01-11-2025" a las "10:00"
+    Dado que existe una reserva para la actividad "Tenis" el "03-11-2025" a las "10:00"
     Cuando confirmo la ausencia de esa reserva
     Entonces el estado de la reserva es "ausente"
 
   Escenario: US9.2 - Confirmación fallida de turno futuro
-    Dado que existe una reserva para la actividad "Tenis" el "02-11-2025" a las "10:00"
+    Dado que existe una reserva para la actividad "Tenis" el "04-11-2025" a las "10:00"
     Cuando confirmo la ausencia de esa reserva
     Entonces no es posible confirmar la ausencia
 

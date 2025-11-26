@@ -10,12 +10,12 @@ Característica: Cancelación de reservas recurrentes
     Y hoy es "03-11-2025" y son las "10:00"
 
   Escenario: US12.1 - Cancelación de reserva recurrente exitosa
-    Dado que el día "01-11-2025" realicé una reserva recurrente para "Tenis" los días "viernes" a las "15:00"
+    Dado que el día "03-11-2025" realicé una reserva recurrente para "Tenis" los días "viernes" a las "15:00"
     Cuando cancelo mi reserva recurrente para "Tenis" los días "viernes" a las "15:00"
     Entonces se cancela exitosamente
 
   Escenario: US12.2 - Reservar luego de cancelación de reserva recurrente exitosa
-    Dado que el día "01-11-2025" realicé una reserva recurrente para "Tenis" los días "viernes" a las "15:00"
+    Dado que el día "03-11-2025" realicé una reserva recurrente para "Tenis" los días "viernes" a las "15:00"
     Cuando cancelo mi reserva recurrente para "Tenis" los días "viernes" a las "15:00"
     Y realizo una reserva única para "Tenis" para el día "07-11-2025" a las "15:00"
     Entonces se reserva exitosamente

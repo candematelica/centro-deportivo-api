@@ -9,12 +9,12 @@ Dado('el usuario {string} con reputacion {float} a causa de {int} asistencias y 
   @usuario_id = @usuario[:id]
   (1..asistencias).each do |i|
     horario = format('%02d:00', 10 + i)
-    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario, Date.new(2025, 11, 8))
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario, Date.new(2025, 11, 10))
   end
   (1..inasistencias).each do |i|
     horario = format('%02d:00', 10 + asistencias + i)
-    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario, Date.new(2025, 11, 8))
-    app.settings.proveedor_fecha.today = Date.new(2025, 11, 8)
+    crear_cancha_y_reserva_para_usuario(@usuario_id, @actividad_id, horario, Date.new(2025, 11, 10))
+    app.settings.proveedor_fecha.today = Date.new(2025, 11, 10)
     app.settings.proveedor_fecha.now = Time.parse(horario)
     put "/reservas/#{@reserva[:id]}/estado/ausente"
     expect(last_response.status).to eq(200)
@@ -24,11 +24,13 @@ Dado('el usuario {string} con reputacion {float} a causa de {int} asistencias y 
 end
 
 Dado('ha realizado una reserva cerrada para {string} para el día {string} a las {string}') do |_actividad, fecha, horario|
+  app.settings.proveedor_fecha.today = formatear_fecha_visible_a_iso(fecha)
   post '/reservas', { actividad_id: @actividad_id,
                       fecha: formatear_fecha_visible_a_iso(fecha),
                       horario:,
                       usuario_id: @usuario_id,
                       tipo_reserva: 'cerrada' }.to_json, { 'CONTENT_TYPE' => 'application/json' }
+  puts "last_response body: #{last_response.body} "
   expect(last_response.status).to eq(201)
   @reserva = JSON.parse(last_response.body, symbolize_names: true)
 end
@@ -80,6 +82,7 @@ Entonces('el turno para {string} del {string} a las {string} vuelve a estar disp
 end
 
 Y('ha realizado una reserva recurrente para {string} para los días {string} a las {string}') do |_actividad, dia_semana, horario|
+  app.settings.proveedor_fecha.today = Date.new(2025, 11, 6)
   post '/reservas-recurrentes', { actividad_id: @actividad_id,
                                   dia_semana:,
                                   horario:,

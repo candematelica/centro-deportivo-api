@@ -38,6 +38,6 @@ Antecedentes:
   Escenario: US21.1 Reiniciar reputación
     Dado que he sido penalizado el día "22-10-2025" teniendo 0 asistencias, 1 inasistencia y 0 cancelacion
     Cuando transcurre un mes
-    Entonces puedo realizar una reserva para "Tenis" para el día "23-11-2025" a las "15:00"
+    Entonces puedo realizar una reserva para "Tenis" para el día "24-11-2025" a las "15:00"
     Y mi reputación se reinicia
 

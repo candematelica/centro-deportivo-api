@@ -11,9 +11,9 @@ Característica: Reserva abierta de cancha
 
   Escenario: US13.1 - Creación exitosa de reserva abierta
     Dado que no existen turnos reservados
-    Cuando creo una reserva abierta para "Tenis" el "09-11-2025" a las "15:00"
+    Cuando creo una reserva abierta para "Tenis" el "10-11-2025" a las "15:00"
     Entonces se crea la reserva abierta exitosamente
-    Y puedo ver la reserva abierta para "Tenis" el "09-11-2025" a las "15:00" en mis reservas
+    Y puedo ver la reserva abierta para "Tenis" el "10-11-2025" a las "15:00" en mis reservas
 
   Escenario: US13.2 - Búsqueda de reservas abiertas
     Dado que el usuario "agus" creó una reserva abierta para "Tenis" el "03-11-2025" a las "15:00"

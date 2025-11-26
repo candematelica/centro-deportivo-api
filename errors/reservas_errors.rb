@@ -9,3 +9,5 @@ class ReservaSolapadaError < CentroDeportivoError; end
 class FechaNoValidaError < CentroDeportivoError; end
 
 class HorarioNoValidoError < CentroDeportivoError; end
+
+class DiaNoHabilitadoError < FechaNoValidaError; end

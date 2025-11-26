@@ -20,8 +20,8 @@ Característica: Consulta de reservas
     Entonces veo la reserva para "Tenis" el día "03-11-2025" a las "15:00"
 
   Escenario: US6.3 - Consulta de historial con múltiples reservas
-    Dado he realizado la reserva para "Tenis" el día "08-11-2025" a las "16:00"
-    Y he realizado la reserva para "Futbol 5" el día "10-11-2025" a las "15:00"
+    Dado he realizado la reserva para "Tenis" el día "10-11-2025" a las "16:00"
+    Y he realizado la reserva para "Futbol 5" el día "12-11-2025" a las "15:00"
     Cuando consulto mi historial de reservas
-    Entonces veo la reserva para "Tenis" el día "08-11-2025" a las "16:00"
-    Y veo la reserva para "Futbol 5" el día "10-11-2025" a las "15:00"
+    Entonces veo la reserva para "Tenis" el día "10-11-2025" a las "16:00"
+    Y veo la reserva para "Futbol 5" el día "12-11-2025" a las "15:00"

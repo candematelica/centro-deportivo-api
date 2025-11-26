@@ -7,5 +7,6 @@ module DiaSemana
   SABADO = 'sabado'.freeze
   DOMINGO = 'domingo'.freeze
 
+  HABILITADOS = [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES].freeze
   TODOS = [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO].freeze
 end

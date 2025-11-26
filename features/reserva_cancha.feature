@@ -58,7 +58,6 @@ Característica: Reserva de cancha
     Cuando reservo un turno para "Tenis" para el día "03-11-2025" a las "10:00"
     Entonces no se realiza la reserva
 
-@wip
   Escenario: US24.3 - Reserva de cancha en día no habilitado
     Dado que hoy es "03-11-2025" y son las "12:00"
     Cuando reservo un turno para "Tenis" para el día "08-11-2025" a las "10:00"

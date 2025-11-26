@@ -1,7 +1,17 @@
+# rubocop:disable Metrics/ClassLength
 class CrearReserva
   # TODO: Obtener desde alguna configuración dependiente de env, unificar con centro_deportivo
   HORA_APERTURA = 8
   HORA_CIERRE = 22
+  DIAS_POR_WDAY = [
+    DiaSemana::DOMINGO,
+    DiaSemana::LUNES,
+    DiaSemana::MARTES,
+    DiaSemana::MIERCOLES,
+    DiaSemana::JUEVES,
+    DiaSemana::VIERNES,
+    DiaSemana::SABADO
+  ].freeze
 
   # rubocop:disable Metrics/ParameterLists
   def initialize(proveedor_fecha, repositorio_reservas, repositorio_usuarios, repositorio_actividades, repositorio_participantes_reserva, proveedor_clima, servicio_buscador_canchas_disponibles,
@@ -45,6 +55,13 @@ class CrearReserva
 
   def validar_fecha(fecha_date)
     raise FechaNoValidaError if fecha_date < @proveedor_fecha.obtener_fecha_actual
+
+    dia = dia_semana_desde_fecha(fecha_date)
+    raise DiaNoHabilitadoError unless DiaSemana::HABILITADOS.include?(dia)
+  end
+
+  def dia_semana_desde_fecha(fecha_date)
+    DIAS_POR_WDAY.fetch(fecha_date.wday)
   end
 
   def validar_horario(fecha_date, horario)
@@ -131,3 +148,5 @@ class CrearReserva
     raise CondicionClimaticaNoAptaParaReservaError if @proveedor_clima.obtener_pronostico(turno).puede_reservar? == false
   end
 end
+
+# rubocop:enable Metrics/ClassLength
