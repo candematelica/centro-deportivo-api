@@ -123,7 +123,8 @@ configure do # rubocop:disable Metrics/BlockLength
     settings.repositorio_reservas,
     settings.repositorio_usuarios,
     settings.repositorio_participaciones,
-    settings.servicio_enviador_notificaciones
+    settings.servicio_enviador_notificaciones,
+    settings.servicio_validador_disponibilidad_usuario
   )
   set :cancelar_reserva_recurrente, CancelarReservaRecurrente.new(
     settings.repositorio_reservas_recurrentes,

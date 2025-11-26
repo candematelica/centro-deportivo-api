@@ -8,13 +8,15 @@ class ServicioValidadorDisponibilidadUsuario
   end
 
   def validar_disponibilidad(usuario_id, turno)
-    if turno.respond_to?(:dia_semana)
+    puts "DEBUG: Usuario #{usuario_id} validado para la reserva ."
+    puts turno.inspect
+    if turno.respond_to?(:dia_semana) && !turno.respond_to?(:fecha)
       validar_disponibilidad_entre_recurrente(usuario_id, turno)
-      validar_disponibilidad_entre_unica_y_recurrente(usuario_id, turno)
     else
       validar_disponibilidad_reservas_propias(usuario_id, turno)
       validar_disponibilidad_reservas_participadas(usuario_id, turno)
     end
+    validar_disponibilidad_entre_unica_y_recurrente(usuario_id, turno)
   end
 
   private
@@ -28,11 +30,6 @@ class ServicioValidadorDisponibilidadUsuario
   end
 
   def validar_disponibilidad_reservas_participadas(usuario_id, turno)
-    reservas = @repositorio_reservas.find_by_usuario(usuario_id) || []
-    reservas.each do |reserva|
-      raise ReservaSolapadaError if reserva_puntual_solapa?(reserva, usuario_id, turno)
-    end
-
     participaciones = @repositorio_participaciones.find_by_usuario(usuario_id) || []
     participaciones.each do |participacion|
       raise ReservaSolapadaError if participacion_reserva_solapa?(participacion, turno)

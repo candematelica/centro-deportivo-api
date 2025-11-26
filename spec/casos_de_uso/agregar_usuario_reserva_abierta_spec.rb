@@ -3,20 +3,22 @@ require 'spec_helper'
 require_relative '../../casos_de_uso/agregar_usuario_reserva_abierta'
 
 describe AgregarUsuarioReservaAbierta do
-  let(:repositorios) do
-    {
+  def repositorios
+    @repositorios ||= {
       reservas: instance_double('RepositorioReservas'),
       usuarios: instance_double('RepositorioUsuarios'),
       participantes: instance_double('RepositorioParticipantesReserva')
     }
   end
   let(:servicio_enviador_notificaciones) { instance_double('ServicioEnviadorNotificaciones') }
+  let(:servicio_validador_disponibilidad_usuario) { instance_double('ServicioValidadorDisponibilidadUsuario') }
   let(:caso_de_uso) do
     described_class.new(
       repositorios[:reservas],
       repositorios[:usuarios],
       repositorios[:participantes],
-      servicio_enviador_notificaciones
+      servicio_enviador_notificaciones,
+      servicio_validador_disponibilidad_usuario
     )
   end
 
@@ -28,8 +30,8 @@ describe AgregarUsuarioReservaAbierta do
     allow(repositorios[:reservas]).to receive(:find).with(10).and_return(reserva)
     allow(repositorios[:usuarios]).to receive(:find).with(2).and_return(usuario)
     allow(repositorios[:participantes]).to receive(:find_by_reserva).with(10).and_return([])
-    allow(reserva).to receive(:agregar_participante)
-    allow(reserva).to receive(:se_solapa_con?)
+    allow(reserva).to receive(:turno).and_return(instance_double('Turno', horario: '19:00', fecha: 2025 - 11 - 15))
+    allow(servicio_validador_disponibilidad_usuario).to receive(:validar_disponibilidad)
   end
 
   describe 'ejecutar' do
@@ -67,6 +69,7 @@ describe AgregarUsuarioReservaAbierta do
       allow(reserva).to receive(:modificar_estado).with(Reserva::ESTADO_CONFIRMADA)
       allow(repositorios[:reservas]).to receive(:save).with(reserva)
       allow(repositorios[:participantes]).to receive(:save)
+      allow(reserva).to receive(:turno)
 
       # El nuevo participante también será notificado.
       participantes_finales.each do |participante|
@@ -87,7 +90,6 @@ describe AgregarUsuarioReservaAbierta do
       allow(reserva).to receive(:modificar_estado).with(Reserva::ESTADO_CONFIRMADA)
       allow(repositorios[:reservas]).to receive(:save).with(reserva)
       allow(repositorios[:participantes]).to receive(:save)
-      allow(reserva).to receive(:turno)
       usuario2 = instance_double('Usuario', id: 5)
       allow(usuario2).to receive(:penalizado?).and_return(false)
       allow(repositorios[:usuarios]).to receive(:find).with(5).and_return(usuario2)
